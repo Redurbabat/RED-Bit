@@ -144,7 +144,23 @@ struct HomeMemoriesSection: View {
                 row(title: "Long Time No Hear", symbol: "heart.text.square", tracks: memories.forgotten)
             }
         }
-        .task { memories = HomeMemories.load() }
+        .task {
+            memories = HomeMemories.load()
+            // Cover vorladen, damit beim Wischen durch die Reihen keine leeren
+            // Kästen aufblitzen. Nacheinander und niedrig priorisiert.
+            // Dieselbe Größe wie ArtworkView sie anfragt, sonst trifft der Cache nicht.
+            let scale = Double(PlatformScale.current)
+            let cards = (memories.yearAgo + memories.forgotten).compactMap(\.art)
+                .compactMap { SharedArtwork.sized($0, Int((132 * scale).rounded())) }
+            let artists = memories.artistMixes.compactMap { $0.artist.art ?? $0.tracks.first?.art }
+                .compactMap { SharedArtwork.sized($0, Int((104 * scale).rounded())) }
+            for url in (cards + artists).prefix(40) {
+                guard !Task.isCancelled else { return }
+                if ArtworkCache.shared.get(url) == nil {
+                    _ = await ArtworkCache.shared.load(url)
+                }
+            }
+        }
     }
 
     /// Kleine Zeile mit Serie und Minuten heute; Tippen öffnet die Hörstatistik.
