@@ -12,8 +12,17 @@ struct HomeMemories {
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []
     var forgotten: [ListeningStore.Track] = []
+    /// „Mehr davon“: deine Top-Künstler der letzten zwei Monate mit deinen
+    /// meistgehörten Songs von ihnen.
+    var artistMixes: [ArtistMix] = []
 
-    var isEmpty: Bool { yearAgo.isEmpty && forgotten.isEmpty }
+    struct ArtistMix: Identifiable {
+        let artist: ListeningStore.NameEntry
+        let tracks: [ListeningStore.Track]
+        var id: String { artist.name }
+    }
+
+    var isEmpty: Bool { yearAgo.isEmpty && forgotten.isEmpty && artistMixes.isEmpty }
 
     static func load(now: Date = Date()) -> HomeMemories {
         var result = HomeMemories()
@@ -63,6 +72,37 @@ struct HomeMemories {
                 }
             }
         }
+        // Mehr davon: Top-Künstler der letzten zwei Monate.
+        let recentKeys = Set([0, -1].compactMap { offset in
+            calendar.date(byAdding: .month, value: offset, to: now).map { ListeningStore.monthKey($0) }
+        })
+        var recentArtists: [String: ListeningStore.NameEntry] = [:]
+        for bucket in months where recentKeys.contains(bucket.month) {
+            for artist in bucket.artists {
+                let key = artist.name.lowercased()
+                if var known = recentArtists[key] {
+                    known.ms += artist.ms
+                    known.plays += artist.plays
+                    if known.art == nil { known.art = artist.art }
+                    recentArtists[key] = known
+                } else {
+                    recentArtists[key] = artist
+                }
+            }
+        }
+        let allTracks = Array(totals.values)
+        result.artistMixes = recentArtists.values
+            .sorted { $0.ms > $1.ms }
+            .prefix(8)
+            .compactMap { artist in
+                let key = artist.name.lowercased()
+                let tracks = allTracks
+                    .filter { ListeningStore.primaryArtist($0.artist)?.lowercased() == key }
+                    .sorted { $0.plays > $1.plays }
+                guard tracks.count >= 2 else { return nil }
+                return ArtistMix(artist: artist, tracks: Array(tracks.prefix(20)))
+            }
+
         let cutoff = (now.timeIntervalSince1970 - 60 * 24 * 60 * 60) * 1000
         result.forgotten = Array(
             totals.values
@@ -84,6 +124,9 @@ struct HomeMemoriesSection: View {
         VStack(alignment: .leading, spacing: 26) {
             if !memories.yearAgo.isEmpty {
                 row(title: memories.yearAgoTitle, symbol: "clock.arrow.circlepath", tracks: memories.yearAgo)
+            }
+            if !memories.artistMixes.isEmpty {
+                mixRow
             }
             if !memories.forgotten.isEmpty {
                 row(title: "Long Time No Hear", symbol: "heart.text.square", tracks: memories.forgotten)
@@ -113,6 +156,48 @@ struct HomeMemoriesSection: View {
                 }
             }
         }
+    }
+
+    /// Runde Karten je Künstler; Tippen mischt deine Songs von ihm, danach
+    /// führt das Autoplay mit verwandter Musik weiter.
+    private var mixRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("More Like This", systemImage: "sparkles")
+                .font(.title3.weight(.bold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 16) {
+                    ForEach(memories.artistMixes) { mix in
+                        Button { playMix(mix) } label: {
+                            VStack(spacing: 6) {
+                                ArtworkView(url: mix.artist.art ?? mix.tracks.first?.art, data: nil, side: 104,
+                                            fallbackInitials: String(mix.artist.name.prefix(1)))
+                                    .clipShape(Circle())
+                                Text(mix.artist.name)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                Text("\(mix.tracks.count) songs")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(width: 110)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Mix: \(mix.artist.name)"))
+                    }
+                }
+            }
+        }
+    }
+
+    private func playMix(_ mix: HomeMemories.ArtistMix) {
+        let entries = mix.tracks.shuffled().map { song in
+            QueueEntry.youtube(
+                videoId: song.id, title: song.title, artist: song.artist,
+                thumbnailUrl: song.art, albumName: song.album,
+                artistId: song.artistId, albumId: song.albumId
+            )
+        }
+        controller.play(entries, at: 0, context: "Mix: \(mix.artist.name)")
     }
 
     private func card(_ track: ListeningStore.Track) -> some View {

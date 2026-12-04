@@ -304,12 +304,32 @@
         }
       }
     },
+    "Mix: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mix: %@"
+          }
+        }
+      }
+    },
     "Months" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monate"
+          }
+        }
+      }
+    },
+    "More Like This" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr davon"
           }
         }
       }
