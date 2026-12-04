@@ -26,6 +26,8 @@ struct ListeningInsights {
     var months: [MonthRow] = []
     /// Alle Songs über alle Monate, meistgespielt zuerst.
     var songs: [ListeningStore.Track] = []
+    /// Alle Künstler über alle Monate, meistgehört zuerst.
+    var artists: [ListeningStore.NameEntry] = []
     var totalMinutes: Double = 0
     var totalPlays: Int = 0
     var thisYearMinutes: Double = 0
@@ -61,6 +63,7 @@ struct ListeningInsights {
         let calendar = Calendar.current
         let thisYear = calendar.component(.year, from: now)
         var songs: [String: ListeningStore.Track] = [:]
+        var artistTotals: [String: ListeningStore.NameEntry] = [:]
         var seenArtists = Set<String>()
 
         let buckets = ListeningStore.shared.allMonths().sorted { $0.month < $1.month }
@@ -84,6 +87,18 @@ struct ListeningInsights {
             let monthPlays = bucket.tracks.reduce(0) { $0 + $1.plays }
             let top = bucket.tracks.max { lhs, rhs in
                 lhs.plays == rhs.plays ? lhs.ms < rhs.ms : lhs.plays < rhs.plays
+            }
+            for artist in bucket.artists {
+                let key = artist.name.lowercased()
+                if var known = artistTotals[key] {
+                    known.ms += artist.ms
+                    known.plays += artist.plays
+                    if known.art == nil { known.art = artist.art }
+                    if known.id == nil { known.id = artist.id }
+                    artistTotals[key] = known
+                } else {
+                    artistTotals[key] = artist
+                }
             }
             var fresh: [String] = []
             for artist in bucket.artists.sorted(by: { $0.ms > $1.ms }) {
@@ -114,6 +129,9 @@ struct ListeningInsights {
             lhs.plays == rhs.plays ? lhs.ms > rhs.ms : lhs.plays > rhs.plays
         }
         result.totalPlays = result.songs.reduce(0) { $0 + $1.plays }
+        result.artists = artistTotals.values.sorted { lhs, rhs in
+            lhs.ms == rhs.ms ? lhs.plays > rhs.plays : lhs.ms > rhs.ms
+        }
         let runs = Self.streaks(in: result.days, now: now)
         result.currentStreak = runs.current
         result.longestStreak = runs.longest
@@ -198,6 +216,35 @@ struct SongInsights {
         if let peak = hourCounts.max(), peak > 0 {
             result.favouriteHour = hourCounts.firstIndex(of: peak)
         }
+        return result
+    }
+}
+
+/// Auswertung eines Künstlers über alle Monate und das Protokoll.
+struct ArtistInsights {
+    let artist: ListeningStore.NameEntry
+    /// Seine Songs, meistgespielt zuerst.
+    var songs: [ListeningStore.Track] = []
+    /// Minuten je Monat, älteste zuerst.
+    var perMonth: [(key: String, date: Date, minutes: Double)] = []
+    var events: [PlayEvent] = []
+    var firstHeard: Date?
+
+    static func load(_ artist: ListeningStore.NameEntry, songs allSongs: [ListeningStore.Track]) -> ArtistInsights {
+        var result = ArtistInsights(artist: artist)
+        let key = artist.name.lowercased()
+        result.songs = allSongs.filter { track in
+            ListeningStore.primaryArtist(track.artist)?.lowercased() == key
+        }
+        for bucket in ListeningStore.shared.allMonths().sorted(by: { $0.month < $1.month }) {
+            guard let date = ListeningInsights.monthDate(bucket.month),
+                  let row = bucket.artists.first(where: { $0.name.lowercased() == key }) else { continue }
+            result.perMonth.append((key: bucket.month, date: date, minutes: row.ms / 60_000))
+        }
+        result.events = PlayHistoryLog.shared.allEvents().filter { event in
+            ListeningStore.primaryArtist(event.artist)?.lowercased() == key
+        }
+        result.firstHeard = result.events.first?.startDate ?? result.perMonth.first?.date
         return result
     }
 }

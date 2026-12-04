@@ -5,6 +5,11 @@ struct InsightSongRoute: Hashable {
     let id: String
 }
 
+/// Ziel für die Künstlerseite innerhalb der Hörstatistik.
+struct InsightArtistRoute: Hashable {
+    let name: String
+}
+
 /// Ein ausgewählter Kalendertag.
 struct InsightDay: Identifiable {
     let date: Date
@@ -45,6 +50,7 @@ struct ListeningInsightsView: View {
                     }
                     monthSection
                     yearComparison
+                    artistsSection
                     songsSection
                     recentSection
                 }
@@ -57,6 +63,11 @@ struct ListeningInsightsView: View {
         .navigationDestination(for: InsightSongRoute.self) { route in
             if let track = insights.songs.first(where: { $0.id == route.id }) {
                 SongInsightView(track: track)
+            }
+        }
+        .navigationDestination(for: InsightArtistRoute.self) { route in
+            if let artist = insights.artists.first(where: { $0.name == route.name }) {
+                ArtistInsightView(artist: artist, allSongs: insights.songs)
             }
         }
         .sheet(item: $selectedDay) { day in
@@ -208,6 +219,19 @@ struct ListeningInsightsView: View {
                 ForEach(Array(insights.songs.prefix(50).enumerated()), id: \.element.id) { index, track in
                     NavigationLink(value: InsightSongRoute(id: track.id)) {
                         InsightSongRow(rank: index + 1, track: track)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var artistsSection: some View {
+        InsightSection(title: "Top Artists") {
+            LazyVStack(spacing: 10) {
+                ForEach(Array(insights.artists.prefix(20).enumerated()), id: \.element.name) { index, artist in
+                    NavigationLink(value: InsightArtistRoute(name: artist.name)) {
+                        InsightArtistRow(rank: index + 1, artist: artist)
                     }
                     .buttonStyle(.plain)
                 }
@@ -768,5 +792,124 @@ struct SongInsightView: View {
         }
         .font(.subheadline)
         .foregroundStyle(.white)
+    }
+}
+
+// MARK: - Künstler
+
+struct InsightArtistRow: View {
+    let rank: Int
+    let artist: ListeningStore.NameEntry
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("\(rank)")
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: 28, alignment: .trailing)
+            ArtworkView(url: artist.art, data: nil, side: 46, fallbackInitials: String(artist.name.prefix(1)))
+                .clipShape(Circle())
+            Text(artist.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(Int((artist.ms / 60_000).rounded())) min").font(.subheadline.weight(.bold).monospacedDigit())
+                Text("\(artist.plays)×").font(.caption2).foregroundStyle(.secondary)
+            }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+        }
+        .foregroundStyle(.white)
+        .contentShape(Rectangle())
+    }
+}
+
+struct ArtistInsightView: View {
+    let artist: ListeningStore.NameEntry
+    let allSongs: [ListeningStore.Track]
+    @State private var insights: ArtistInsights?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                header
+                HStack(spacing: 12) {
+                    InsightTile(value: artist.plays, label: "Plays", symbol: "play.fill")
+                    InsightTile(value: Int((artist.ms / 60_000).rounded()), label: "Minutes", symbol: "clock.fill")
+                }
+                if let insights {
+                    if let first = insights.firstHeard {
+                        HStack {
+                            Text("First heard").foregroundStyle(.secondary)
+                            Spacer()
+                            Text(first.formatted(date: .long, time: .omitted))
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                    }
+                    if insights.perMonth.count > 1 {
+                        InsightSection(title: "Minutes per Month") {
+                            InsightBars(
+                                values: insights.perMonth.suffix(12).map { $0.minutes },
+                                labels: insights.perMonth.suffix(12).map { $0.date.formatted(.dateTime.month(.narrow)) },
+                                unit: "min",
+                                height: 100
+                            )
+                        }
+                    }
+                    InsightSection(title: "Your Songs") {
+                        LazyVStack(spacing: 10) {
+                            ForEach(Array(insights.songs.prefix(30).enumerated()), id: \.element.id) { index, track in
+                                NavigationLink(value: InsightSongRoute(id: track.id)) {
+                                    InsightSongRow(rank: index + 1, track: track)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    if !insights.events.isEmpty {
+                        InsightSection(title: "When You Played Them") {
+                            LazyVStack(spacing: 8) {
+                                ForEach(insights.events.suffix(60).reversed()) { event in
+                                    InsightEventRow(event: event, showDate: true)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(artist.name)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .task {
+            insights = ArtistInsights.load(artist, songs: allSongs)
+            if reduceMotion {
+                appeared = true
+            } else {
+                withAnimation(.spring(response: 0.7, dampingFraction: 0.78)) { appeared = true }
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 16) {
+            ArtworkView(url: artist.art, data: nil, side: 110, fallbackInitials: String(artist.name.prefix(1)))
+                .clipShape(Circle())
+                .shadow(color: RedPalette.accent.opacity(0.4), radius: 20, y: 8)
+                .scaleEffect(appeared ? 1 : 0.7)
+                .opacity(appeared ? 1 : 0)
+            Text(artist.name)
+                .font(.title.weight(.heavy))
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(.white)
+            Spacer(minLength: 0)
+        }
     }
 }

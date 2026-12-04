@@ -64,6 +64,16 @@
         }
       }
     },
+    "%lld×" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld×"
+          }
+        }
+      }
+    },
     "Automatic Backup" : {
       "localizations" : {
         "de" : {
@@ -224,6 +234,16 @@
         }
       }
     },
+    "Minutes per Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten pro Monat"
+          }
+        }
+      }
+    },
     "Months" : {
       "localizations" : {
         "de" : {
@@ -374,6 +394,16 @@
         }
       }
     },
+    "Top Artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Künstler"
+          }
+        }
+      }
+    },
     "Turn Off" : {
       "localizations" : {
         "de" : {
@@ -400,6 +430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wann du ihn gehört hast"
+          }
+        }
+      }
+    },
+    "When You Played Them" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann du sie gehört hast"
           }
         }
       }
