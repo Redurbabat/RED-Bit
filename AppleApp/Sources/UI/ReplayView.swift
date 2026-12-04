@@ -229,7 +229,7 @@ struct ReplayView: View {
                     .padding(.horizontal, 24)
 
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
+                        LazyHStack(spacing: 12) {
                             ForEach(model.cards) { card in
                                 ReplayCreditCardView(
                                     card: card,

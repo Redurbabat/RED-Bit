@@ -281,6 +281,12 @@
             "state" : "translated",
             "value" : "Abstürze und Hänger"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crashes and Hangs"
+          }
         }
       }
     },
@@ -450,6 +456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das System meldet Abstürze, Hänger und hohen Energieverbrauch höchstens einmal am Tag, meist beim nächsten Start. Die Berichte bleiben auf diesem Gerät, bis du sie teilst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system reports crashes, hangs and high energy use at most once a day, usually at the next launch. Reports stay on this device until you share them."
           }
         }
       }
@@ -1521,7 +1533,14 @@
 
     },
     "„Installiert“ bedeutet auf Datenträger geprüft, nicht automatisch in der letzten Analyse verwendet. Eine Core-ML-Datei kann installiert sein, ohne dass eine Core-ML-Inferenz ausgeführt wurde. Die Prüfsummenprüfung liest die Dateien erneut." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Installed” means verified on disk, not automatically used in the last analysis. A Core ML file can be installed without any Core ML inference having run. The checksum check reads the files again."
+          }
+        }
+      }
     },
     "(…)" : {
 
@@ -1725,6 +1744,12 @@
             "state" : "translated",
             "value" : "%lld Messpunkte · %lld/%lld automatisch geprüft · %lld Fehler"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld measurements · %lld/%lld checked automatically · %lld errors"
+          }
         }
       }
     },
@@ -1824,6 +1849,12 @@
             "state" : "translated",
             "value" : "%lld Titel aus deiner Musik"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tracks from your music"
+          }
         }
       }
     },
@@ -1831,10 +1862,24 @@
 
     },
     "%lld von 15" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 15"
+          }
+        }
+      }
     },
     "%lld von 15 echten Screenshots gespeichert" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 15 real screenshots saved"
+          }
+        }
+      }
     },
     "%lld." : {
 
@@ -1862,7 +1907,14 @@
 
     },
     "0:00 allein beweist keine bestimmte Ursache. Der folgende Bericht zeigt, ob Stream-Auflösung, Netzwerk oder Audioausgabe einen Fehler gemeldet haben." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0:00 alone does not prove a specific cause. The report below shows whether stream resolution, network or audio output reported an error."
+          }
+        }
+      }
     },
     "1" : {
 
@@ -1897,7 +1949,14 @@
 
     },
     "15 Beispiel-Vorschauen prüfen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check 15 sample previews"
+          }
+        }
+      }
     },
     "15 Liquid-Motion-Designs automatisch prüfen" : {
       "localizations" : {
@@ -1906,11 +1965,24 @@
             "state" : "translated",
             "value" : "15 Liquid-Motion-Designs automatisch prüfen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check 15 Liquid Motion designs automatically"
+          }
         }
       }
     },
     "15 Stationen: wohin tippen, wann fotografieren und was bereits erledigt ist" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 stations: where to tap, when to take a photo and what is already done"
+          }
+        }
+      }
     },
     "15 Vorschauen als PNG gerendert" : {
       "localizations" : {
@@ -1980,6 +2052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abgeschlossene Tests und letzte Speicherstände öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open finished tests and last saved states"
           }
         }
       }
@@ -2627,17 +2705,37 @@
             "state" : "translated",
             "value" : "Aktionen für %@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions for %@"
+          }
         }
       }
     },
     "Aktuelle Aufnahmen löschen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete current recordings"
+          }
+        }
+      }
     },
     "Aktuelle Position" : {
 
     },
     "Aktuelle SHA-256-Datei nicht bestätigt" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current SHA-256 file not confirmed"
+          }
+        }
+      }
     },
     "Aktuellen Song neu laden" : {
 
@@ -2773,6 +2871,12 @@
             "state" : "translated",
             "value" : "Album-Vorschau und Sammlungsaktionen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album preview and collection actions"
+          }
         }
       }
     },
@@ -2892,17 +2996,44 @@
             "state" : "translated",
             "value" : "Alle"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
         }
       }
     },
     "Alle 15 Designs prüfen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check all 15 designs"
+          }
+        }
+      }
     },
     "Alle 15 Fotos erstellen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create all 15 photos"
+          }
+        }
+      }
     },
     "Alle 15 Fotostationen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All 15 photo stations"
+          }
+        }
+      }
     },
     "Already in %@" : {
 
@@ -2917,6 +3048,12 @@
             "state" : "translated",
             "value" : "Als Nächstes"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up Next"
+          }
         }
       }
     },
@@ -2926,6 +3063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes eingereiht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queued to play next"
           }
         }
       }
@@ -2937,6 +3080,12 @@
             "state" : "translated",
             "value" : "Als Nächstes: %@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up next: %@"
+          }
         }
       }
     },
@@ -2946,6 +3095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Älterer Bericht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older report"
           }
         }
       }
@@ -3126,7 +3281,14 @@
       }
     },
     "Ansicht auswählen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose view"
+          }
+        }
+      }
     },
     "API key" : {
 
@@ -3149,6 +3311,12 @@
             "state" : "translated",
             "value" : "App-Fehler während Test"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App errors during test"
+          }
         }
       }
     },
@@ -3158,6 +3326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App-Fehlerüberwachung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App error monitoring"
           }
         }
       }
@@ -3179,6 +3353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App-Test, Checkliste und gespeicherte Berichte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App test, checklist and saved reports"
           }
         }
       }
@@ -3645,7 +3825,14 @@
 
     },
     "Audio-Pipeline und DSP ansehen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View audio pipeline and DSP"
+          }
+        }
+      }
     },
     "Audioausgabe" : {
 
@@ -3660,6 +3847,12 @@
             "state" : "translated",
             "value" : "Audiodaten sind noch nicht vollständig verfügbar."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio data is not fully available yet."
+          }
         }
       }
     },
@@ -3667,19 +3860,47 @@
 
     },
     "Auf diesem iPhone gerendert. Kein echter Screenshot eines Songübergangs, einer Party oder eines Handoff-Ereignisses." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendered on this iPhone. Not a real screenshot of a song transition, a party or a Handoff event."
+          }
+        }
+      }
     },
     "Aufnahme beenden" : {
 
     },
     "Aufnahme läuft – jetzt zurück zur App wechseln und die Änderungen öffnen." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording – switch back to the app now and open the changes."
+          }
+        }
+      }
     },
     "Aufnahme nicht aktiv." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording not active."
+          }
+        }
+      }
     },
     "Aufnahme starten, diese Seite verlassen und die neuen Funktionen in RED Bit öffnen. Bei jeder sichtbaren Liquid-Motion-Funktion speichert die App automatisch den tatsächlichen Bildschirm als PNG." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start recording, leave this page and open the new features in RED Bit. For every visible Liquid Motion feature, the app automatically saves the actual screen as a PNG."
+          }
+        }
+      }
     },
     "Aufzeichnung beendet" : {
 
@@ -3691,6 +3912,12 @@
             "state" : "translated",
             "value" : "Aufzeichnung läuft"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
         }
       }
     },
@@ -3701,11 +3928,24 @@
             "state" : "translated",
             "value" : "Aufzeichnung läuft – App weiter nutzen oder Test abschließen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording – keep using the app or finish the test"
+          }
         }
       }
     },
     "Aufzeichnung läuft – auch beim Wechsel zu anderen App-Seiten" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording – also when switching to other app pages"
+          }
+        }
+      }
     },
     "Aus Audiodaten gemessen" : {
       "localizations" : {
@@ -3723,6 +3963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus Hörverlauf und Feed"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From listening history and feed"
           }
         }
       }
@@ -3759,11 +4005,24 @@
             "state" : "translated",
             "value" : "Automatisch geprüft"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked automatically"
+          }
         }
       }
     },
     "Automatische App-Prüfung" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic app check"
+          }
+        }
+      }
     },
     "Automatische App-Prüfung und gespeicherte Berichte" : {
       "localizations" : {
@@ -3772,11 +4031,24 @@
             "state" : "translated",
             "value" : "Automatische App-Prüfung und gespeicherte Berichte"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic app check and saved reports"
+          }
         }
       }
     },
     "Automatische Aufnahme bei sichtbaren Funktionen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic capture of visible features"
+          }
+        }
+      }
     },
     "Automatische Aufnahmen" : {
 
@@ -3801,6 +4073,12 @@
             "state" : "translated",
             "value" : "Automatische Ergebnisse belegen die jeweils beobachteten Softwareprüfungen. Nicht verwendete Funktionen bleiben nicht beobachtet. Physische Hörbarkeit, vollständige Bildschirmqualität und externe Builds werden damit nicht bestätigt."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic results confirm the software checks that were observed. Unused features stay unobserved. Physical audibility, full screen quality and external builds are not confirmed by this."
+          }
         }
       }
     },
@@ -3811,6 +4089,12 @@
             "state" : "translated",
             "value" : "Automatische Mac-Updates sind noch nicht eingerichtet."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic Mac updates are not set up yet."
+          }
         }
       }
     },
@@ -3820,6 +4104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatische Mac-Updates sind noch nicht eingerichtet. Verwende ein geprüftes RED-Bit-DMG für die manuelle Installation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic Mac updates are not set up yet. Use a verified RED Bit DMG for manual installation."
           }
         }
       }
@@ -4103,6 +4393,12 @@
             "state" : "translated",
             "value" : "Bass · Mitten · Höhen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bass · Mids · Treble"
+          }
         }
       }
     },
@@ -4139,6 +4435,12 @@
             "state" : "translated",
             "value" : "Beat-Datei und SHA-256"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beat file and SHA-256"
+          }
         }
       }
     },
@@ -4169,6 +4471,12 @@
             "state" : "translated",
             "value" : "Beenden und speichern"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish and save"
+          }
         }
       }
     },
@@ -4189,6 +4497,12 @@
             "state" : "translated",
             "value" : "Beispielbilder – keine echten App-Screenshots"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample images – not real app screenshots"
+          }
         }
       }
     },
@@ -4199,11 +4513,24 @@
             "state" : "translated",
             "value" : "Beobachtet – Prüfung offen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observed – check pending"
+          }
         }
       }
     },
     "Bericht für die Fehlersuche" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report for troubleshooting"
+          }
+        }
+      }
     },
     "Berichte bleiben auf diesem Gerät. Eine unterbrochene Aufzeichnung enthält den letzten gespeicherten Stand und gilt nicht als abgeschlossen." : {
       "localizations" : {
@@ -4211,6 +4538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berichte bleiben auf diesem Gerät. Eine unterbrochene Aufzeichnung enthält den letzten gespeicherten Stand und gilt nicht als abgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports stay on this device. An interrupted recording contains the last saved state and does not count as finished."
           }
         }
       }
@@ -5413,6 +5746,12 @@
             "state" : "translated",
             "value" : "Core-ML-Datei und SHA-256"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core ML file and SHA-256"
+          }
         }
       }
     },
@@ -5465,6 +5804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover zur Warteschlange ziehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag cover to the queue"
           }
         }
       }
@@ -5873,6 +6218,12 @@
             "state" : "translated",
             "value" : "Datei konnte nicht gespeichert werden"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File could not be saved"
+          }
         }
       }
     },
@@ -5945,6 +6296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Feed wird geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your feed…"
           }
         }
       }
@@ -6150,6 +6507,12 @@
             "state" : "translated",
             "value" : "Der Bericht bleibt in der App gespeichert. Bitte erneut versuchen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report stays saved in the app. Please try again."
+          }
         }
       }
     },
@@ -6159,6 +6522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Bericht enthält automatische Prüfergebnisse und technische Statuswerte, aber keine Songtitel, Suchtexte, Dateipfade oder Zugangsdaten. Er bleibt lokal, bis du ihn ausdrücklich teilst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report contains automatic check results and technical status values, but no song titles, search text, file paths or credentials. It stays local until you explicitly share it."
           }
         }
       }
@@ -6170,11 +6539,24 @@
             "state" : "translated",
             "value" : "Der Bericht konnte nicht geöffnet werden. Die Datei bleibt erhalten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report could not be opened. The file is kept."
+          }
         }
       }
     },
     "Der Bericht wird automatisch bereinigt, kann aber Songtitel und technische Angaben enthalten. Vor dem Weitergeben prüfen. Niemals Passwörter oder Zugangscodes senden." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report is cleaned automatically but can contain song titles and technical details. Check it before sharing. Never send passwords or access codes."
+          }
+        }
+      }
     },
     "Der Mac-Updater prüft den signierten RED-Bit-Feed vor der Installation." : {
       "localizations" : {
@@ -6182,6 +6564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Mac-Updater prüft den signierten RED-Bit-Feed vor der Installation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac updater verifies the signed RED Bit feed before installing."
           }
         }
       }
@@ -6192,6 +6580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Testbericht konnte nicht lokal gespeichert werden. Bitte erneut versuchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The test report could not be saved locally. Please try again."
           }
         }
       }
@@ -6263,7 +6657,14 @@
       }
     },
     "Die App rendert alle 15 Liquid-Motion-Designs mit Beispieldaten und speichert die Fotos auf deinem iPhone. Für echte Screenshots eines laufenden Players brauchst du weiterhin eine entsprechende aktive Ansicht." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app renders all 15 Liquid Motion designs with sample data and saves the photos on your iPhone. For real screenshots of a running player you still need the matching active view."
+          }
+        }
+      }
     },
     "Die Prüfung bestätigt Engine-Ereignisse und Zeitfortschritt. Physische Hörbarkeit ist damit nicht messbar." : {
       "localizations" : {
@@ -6271,6 +6672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Prüfung bestätigt Engine-Ereignisse und Zeitfortschritt. Physische Hörbarkeit ist damit nicht messbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check confirms engine events and time progress. Physical audibility cannot be measured this way."
           }
         }
       }
@@ -6282,6 +6689,12 @@
             "state" : "translated",
             "value" : "Die RED-Bit-Veröffentlichungen konnten nicht geprüft werden. Bitte später erneut versuchen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The RED Bit releases could not be checked. Please try again later."
+          }
         }
       }
     },
@@ -6291,6 +6704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Sammlung konnte nicht vollständig geladen werden. Bitte öffne sie und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The collection could not be loaded completely. Please open it and try again."
           }
         }
       }
@@ -6302,6 +6721,12 @@
             "state" : "translated",
             "value" : "Die Vorschau ist gerade nicht verfügbar."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The preview is not available right now."
+          }
         }
       }
     },
@@ -6312,14 +6737,34 @@
             "state" : "translated",
             "value" : "Die Wiedergabe oder das Konto wurde geändert. Bitte erneut einreihen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback or the account changed. Please queue again."
+          }
         }
       }
     },
     "Dies sind echte Zustandsmeldungen, keine künstlichen Testergebnisse. Ein offener Ausgabestream und ein laufender Zeitwert beweisen keinen hörbaren Ton. Ein noch nicht beobachteter Zustand ist kein automatischer Fehler." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are real status messages, not artificial test results. An open output stream and a running time value do not prove audible sound. A state not yet observed is not automatically an error."
+          }
+        }
+      }
     },
     "Diese 15 Änderungen werden dokumentiert" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These 15 changes are documented"
+          }
+        }
+      }
     },
     "Diese Sammlung enthält keine abspielbaren Titel." : {
       "localizations" : {
@@ -6327,6 +6772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Sammlung enthält keine abspielbaren Titel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This collection contains no playable tracks."
           }
         }
       }
@@ -6337,6 +6788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Testbericht konnte nicht gelesen werden. Die Datei bleibt erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This test report could not be read. The file is kept."
           }
         }
       }
@@ -6988,7 +7445,14 @@
       }
     },
     "Ein erfolgreicher Design-Test bestätigt nur das Rendern der Vorschau. Er prüft nicht das Abspielen, echte Songübergänge, Downloads, andere Geräte oder sämtliche App-Funktionen." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A successful design test only confirms that the preview renders. It does not test playback, real song transitions, downloads, other devices or every app feature."
+          }
+        }
+      }
     },
     "Einige Berichte konnten nicht gelesen werden. Ihre Dateien wurden nicht gelöscht." : {
       "localizations" : {
@@ -6996,6 +7460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einige Berichte konnten nicht gelesen werden. Ihre Dateien wurden nicht gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some reports could not be read. Their files were not deleted."
           }
         }
       }
@@ -7021,11 +7491,24 @@
             "state" : "translated",
             "value" : "Einstellungen, Sprache und Updates"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings, language and updates"
+          }
         }
       }
     },
     "Einzelergebnisse · Antippen für die Vorschau" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual results · Tap for the preview"
+          }
+        }
+      }
     },
     "Enable %@" : {
 
@@ -7069,6 +7552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Engine-Übergang gemeldet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine transition reported"
           }
         }
       }
@@ -7196,6 +7685,12 @@
             "state" : "translated",
             "value" : "Entdecke Musik für deinen Start"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discover music to get started"
+          }
         }
       }
     },
@@ -7316,6 +7811,12 @@
             "state" : "translated",
             "value" : "Ergebnisse dieses älteren Berichts bleiben in der Originaldatei erhalten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results of this older report stay in the original file."
+          }
         }
       }
     },
@@ -7325,6 +7826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ergebnisse stammen aus echten Ereignissen und Prüfungen. Unbenutzte Funktionen bleiben nicht beobachtet. Ein gemeldeter Ausgabestream bestätigt nicht die physische Hörbarkeit; Vorschau-PNGs bestätigen nur das Rendern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results come from real events and checks. Unused features stay unobserved. A reported output stream does not confirm physical audibility; preview PNGs only confirm rendering."
           }
         }
       }
@@ -7350,10 +7857,24 @@
       }
     },
     "Es werden ausschließlich echte RED-Bit-App-Fenster aufgenommen. Manche Funktionen sind nur bei aktiver Musik, Downloads, Canvas oder einer Handoff-/Party-Sitzung sichtbar. Die App öffnet diese Funktionen nicht heimlich und erzeugt keine Fake-Screenshots." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only real RED Bit app windows are captured. Some features are only visible with music playing, downloads, Canvas or a Handoff or party session. The app does not open these features secretly and creates no fake screenshots."
+          }
+        }
+      }
     },
     "Es werden keine vorhandenen Fotos gelesen und keine Bilder hochgeladen. Die Berechtigung zum Hinzufügen wird erst nach deiner Aktion angefragt." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No existing photos are read and no images are uploaded. Permission to add is only requested after your action."
+          }
+        }
+      }
     },
     "Every cached song is removed from this device. They will download again when played." : {
 
@@ -7772,6 +8293,12 @@
             "state" : "translated",
             "value" : "Fortschritt bei gemeldetem Offline-Status"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress while reported offline"
+          }
         }
       }
     },
@@ -7833,6 +8360,12 @@
             "state" : "translated",
             "value" : "Fortsetzen und persönliche Home-Karten"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume and personal Home cards"
+          }
         }
       }
     },
@@ -7856,13 +8389,27 @@
 
     },
     "Foto-Wegweiser mit Pfeilen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo guide with arrows"
+          }
+        }
+      }
     },
     "Fotos teilen oder in Dateien sichern" : {
 
     },
     "Fotos werden erstellt …" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating photos…"
+          }
+        }
+      }
     },
     "Found" : {
 
@@ -8113,6 +8660,12 @@
             "state" : "translated",
             "value" : "Für dich"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For You"
+          }
         }
       }
     },
@@ -8122,6 +8675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für diesen Filter sind noch keine Inhalte geladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing loaded for this filter yet."
           }
         }
       }
@@ -8137,7 +8696,14 @@
       }
     },
     "Geführter Rundgang" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided tour"
+          }
+        }
+      }
     },
     "Gemischt" : {
       "localizations" : {
@@ -8150,7 +8716,14 @@
       }
     },
     "Geplanter Übergang" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned transition"
+          }
+        }
+      }
     },
     "German" : {
       "localizations" : {
@@ -8299,6 +8872,12 @@
             "state" : "translated",
             "value" : "Glass Bloom schließen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Glass Bloom"
+          }
         }
       }
     },
@@ -8430,6 +9009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier erscheinen neue Titel aus deinem geladenen Feed."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tracks from your loaded feed appear here."
           }
         }
       }
@@ -8775,11 +9360,24 @@
             "state" : "translated",
             "value" : "Höre Musik oder lade deinen Feed, um deinen Mix zu füllen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen to music or load your feed to fill your mix."
+          }
         }
       }
     },
     "Horizontal wischen wechselt Titel; nach oben ausklappen und nach unten schließen." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe horizontally to change tracks; swipe up to expand and down to close."
+          }
+        }
+      }
     },
     "Host" : {
       "localizations" : {
@@ -9016,7 +9614,14 @@
       }
     },
     "Im Hintergrund kann iOS die App pausieren. Aufzeichnung läuft nur, solange die App tatsächlich ausgeführt wird." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS may pause the app in the background. Recording only runs while the app is actually running."
+          }
+        }
+      }
     },
     "Import a CSV, TSV or M3U playlist file" : {
 
@@ -9476,7 +10081,14 @@
       }
     },
     "JETZT LÄUFT" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOW PLAYING"
+          }
+        }
+      }
     },
     "Join" : {
       "localizations" : {
@@ -9945,6 +10557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine öffentlich erreichbare RED-Bit-App-Veröffentlichung vorhanden. Private GitHub-Releases benötigen eine Anmeldung im Browser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No publicly reachable RED Bit app release available. Private GitHub releases require signing in in the browser."
           }
         }
       }
@@ -11348,6 +11966,12 @@
             "state" : "translated",
             "value" : "Lokale Wiedergabe mit Fortschritt"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local playback with progress"
+          }
         }
       }
     },
@@ -11379,6 +12003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loslassen für Als Nächstes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release to play next"
           }
         }
       }
@@ -11530,6 +12160,12 @@
             "state" : "translated",
             "value" : "Lyrics-Sternbild und Musikinteraktionen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics constellation and music interactions"
+          }
         }
       }
     },
@@ -11576,6 +12212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuell geprüft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked manually"
           }
         }
       }
@@ -11733,6 +12375,12 @@
             "state" : "translated",
             "value" : "Medienfilter und Feed nachladen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media filter and feed loading"
+          }
         }
       }
     },
@@ -11752,6 +12400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mehr als 50 neue Titel gefunden. Ladeumfang vor dem Start bestätigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than 50 new tracks found. Confirm the amount before starting."
           }
         }
       }
@@ -11891,6 +12545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit Pfeilen durch alle 15 Änderungen – echte Fotos automatisch aufnehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step through all 15 changes with arrows – take real photos automatically"
           }
         }
       }
@@ -12167,13 +12827,27 @@
       }
     },
     "Musik läuft" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music playing"
+          }
+        }
+      }
     },
     "Musik pausiert" : {
 
     },
     "Musik spielt nicht?" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music not playing?"
+          }
+        }
+      }
     },
     "Musik- und Streamdiagnose ansehen" : {
       "localizations" : {
@@ -12182,6 +12856,12 @@
             "state" : "translated",
             "value" : "Musik- und Streamdiagnose ansehen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View music and stream diagnostics"
+          }
         }
       }
     },
@@ -12189,10 +12869,24 @@
 
     },
     "Nach einem fehlgeschlagenen Abspielversuch zuerst „Diagnosebericht speichern“ antippen, danach den Bericht teilen. Technische Ereignisse bleiben bis zum Teilen lokal auf diesem Gerät." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed playback attempt, first tap “Save Diagnostic Report”, then share the report. Technical events stay on this device until you share them."
+          }
+        }
+      }
     },
     "Nächste Titel" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next tracks"
+          }
+        }
+      }
     },
     "Name (optional)" : {
 
@@ -12217,6 +12911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Native Suche, Mini-Player und Zoom"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native search, mini player and zoom"
           }
         }
       }
@@ -12257,6 +12957,12 @@
             "state" : "translated",
             "value" : "Neu entdecken"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discover again"
+          }
         }
       }
     },
@@ -12286,6 +12992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neue Titel bei aktiver App ergänzen; gelöschte Downloads bleiben gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add new tracks while the app is active; deleted downloads stay deleted"
           }
         }
       }
@@ -12585,6 +13297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
           }
         }
       }
@@ -12899,6 +13617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch keine Testberichte gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No test reports saved yet."
           }
         }
       }
@@ -13504,6 +14228,12 @@
             "state" : "translated",
             "value" : "Nur Beispielbilder prüfen – kein echter App-Funktionstest"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check sample images only – not a real app feature test"
+          }
         }
       }
     },
@@ -13688,7 +14418,14 @@
       }
     },
     "Öffne echte RED-Bit-Ansichten. Der Recorder fotografiert sichtbare Änderungen automatisch. Fehlende Fotos bleiben offen." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open real RED Bit views. The recorder photographs visible changes automatically. Missing photos stay open."
+          }
+        }
+      }
     },
     "Öffnet deine Musikauswahl" : {
       "localizations" : {
@@ -13696,6 +14433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffnet deine Musikauswahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens your music selection"
           }
         }
       }
@@ -13707,11 +14450,24 @@
             "state" : "translated",
             "value" : "Öffnet den Vollplayer"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the full player"
+          }
         }
       }
     },
     "Öffnet Songtexte, Warteschlange und Audio-Werkzeuge" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens lyrics, queue and audio tools"
+          }
+        }
+      }
     },
     "OK" : {
 
@@ -14728,6 +15484,12 @@
             "state" : "translated",
             "value" : "Pause und Fortsetzen beobachtet"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause and resume observed"
+          }
         }
       }
     },
@@ -15513,7 +16275,14 @@
       }
     },
     "Playback-Fehler während Test" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback errors during test"
+          }
+        }
+      }
     },
     "Playback-Fehlerüberwachung" : {
       "localizations" : {
@@ -15521,6 +16290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Playback-Fehlerüberwachung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback error monitoring"
           }
         }
       }
@@ -16180,11 +16955,24 @@
             "state" : "translated",
             "value" : "Prüfe drei Titel über langes Drücken und das sichtbare Menü. Eine reine Vorschau darf nichts starten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check three tracks via long press and the visible menu. A preview alone must not start anything."
+          }
         }
       }
     },
     "Prüfe hier während der normalen Wiedergabe, welche Modelle wirklich verwendet werden." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check here during normal playback which models are really used."
+          }
+        }
+      }
     },
     "Prüfe Lyrics-Liste/Sternbild, Verlauf und Schlusszoom mit echten Textzeiten. Fehlende Daten bleiben offen." : {
       "extractionState" : "stale",
@@ -16193,6 +16981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfe Lyrics-Liste/Sternbild, Verlauf und Schlusszoom mit echten Textzeiten. Fehlende Daten bleiben offen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the lyrics list and constellation, history and final zoom with real lyric timings. Missing data stays open."
           }
         }
       }
@@ -16205,11 +16999,24 @@
             "state" : "translated",
             "value" : "Prüfe Sprachwahl, gespeicherte Einstellungen, Build-Revision und Updateanzeige ohne eine Installation auszulösen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check language selection, saved settings, build revision and update display without triggering an installation."
+          }
         }
       }
     },
     "Prüfung läuft …" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        }
+      }
     },
     "Public" : {
 
@@ -16344,6 +17151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queue-Index und aktuelle Auswahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue index and current selection"
           }
         }
       }
@@ -16637,7 +17450,14 @@
       }
     },
     "RED Bit rendert alle 15 Design-Vorschauen auf deinem iPhone und prüft, ob jeweils ein gültiges PNG entsteht. Es werden keine Musikdateien, Konten oder Fotos gelesen." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RED Bit renders all 15 design previews on your iPhone and checks that each produces a valid PNG. No music files, accounts or photos are read."
+          }
+        }
+      }
     },
     "RED Bit spatial effect" : {
       "localizations" : {
@@ -16653,7 +17473,14 @@
 
     },
     "RED Bit Testzentrale öffnen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open RED Bit Test Center"
+          }
+        }
+      }
     },
     "RED Bit will still prefer its copy when the match is the same recording. It will not when it is not." : {
 
@@ -16664,6 +17491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RED Bit: Glass Bloom öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RED Bit: Open Glass Bloom"
           }
         }
       }
@@ -17269,6 +18102,12 @@
             "state" : "translated",
             "value" : "Sammlung öffnen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open collection"
+          }
         }
       }
     },
@@ -17278,6 +18117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sammlung wird geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading collection…"
           }
         }
       }
@@ -17547,13 +18392,27 @@
 
     },
     "Schließen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
     },
     "Screenshots als ZIP teilen" : {
 
     },
     "Screenshots können Songtitel, Albumcover oder andere persönliche Inhalte enthalten. Sie werden nur lokal gespeichert und erst durch „Teilen“ an eine ausgewählte App übergeben." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots can contain song titles, album covers or other personal content. They are only saved locally and handed to a chosen app only when you tap “Share”."
+          }
+        }
+      }
     },
     "Scrobble Tracks" : {
 
@@ -17717,6 +18576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrolle in beide Richtungen, öffne die Such-Tastatur und den Vollplayer. Prüfe einen einzigen Player und den Rückzoom."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll in both directions, open the search keyboard and the full player. Check that there is a single player and the zoom back."
           }
         }
       }
@@ -18128,6 +18993,12 @@
             "state" : "translated",
             "value" : "Separate Designprüfung mit gekennzeichneten Beispieldaten"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate design check with labeled sample data"
+          }
         }
       }
     },
@@ -18251,6 +19122,12 @@
             "state" : "translated",
             "value" : "Setze eine pausierte Sitzung fort und öffne deine echten Pins oder Feed-Sammlungen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume a paused session and open your real pins or feed collections."
+          }
         }
       }
     },
@@ -18260,6 +19137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setzt die vorhandene Wiedergabesitzung fort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumes the existing playback session"
           }
         }
       }
@@ -18271,7 +19154,14 @@
 
     },
     "SHA-256 und Dateigröße der aktuellen Version bestätigt" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256 and file size of the current version confirmed"
+          }
+        }
+      }
     },
     "SHA-256: %@" : {
 
@@ -19436,7 +20326,14 @@
       }
     },
     "Song wird geladen – bitte nicht mehrfach Play/Pause drücken." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading song – please don't press Play/Pause repeatedly."
+          }
+        }
+      }
     },
     "Songs" : {
       "localizations" : {
@@ -20128,7 +21025,14 @@
 
     },
     "Start des Übergangs" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start of the transition"
+          }
+        }
+      }
     },
     "Start Picture in Picture" : {
 
@@ -20144,6 +21048,12 @@
             "state" : "translated",
             "value" : "Starte den App-Test, schließe die Einstellungen und nutze RED Bit wie gewohnt. Kehre hierher zurück, bewerte die tatsächlich geprüften Funktionen und beende den Test. Zwischenstände werden alle 30 Messpunkte sowie beim Wechsel in den Hintergrund gespeichert. Die Aufzeichnung endet nach 30 Minuten, sobald die App ausgeführt wird. Deine Wiedergabe bleibt unverändert."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the app test, close Settings and use RED Bit as usual. Come back here, rate the features you actually checked and finish the test. Progress is saved every 30 measurements and when moving to the background. Recording ends after 30 minutes of the app running. Your playback stays unchanged."
+          }
         }
       }
     },
@@ -20153,6 +21063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starte den automatischen App-Test und nutze RED Bit wie gewohnt. Modell-Dateien und Vorschauen werden automatisch geprüft; während deiner Nutzung kommen Ergebnisse der ausgeführten Funktionen dazu. Es gibt keine manuelle Bewertung. Beende und speichere den Lauf, wenn du fertig bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the automatic app test and use RED Bit as usual. Model files and previews are checked automatically; results of the features you use are added while you use the app. There is no manual rating. Finish and save the run when you are done."
           }
         }
       }
@@ -20164,6 +21080,12 @@
             "state" : "translated",
             "value" : "Starte den automatischen Test, nutze die App weiter und sichere am Ende deinen Bericht. Ergebnisse werden ohne Bewertung durch dich erfasst."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the automatic test, keep using the app and save your report at the end. Results are recorded without any rating from you."
+          }
         }
       }
     },
@@ -20174,6 +21096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starte einen Test, nutze die App weiter und sichere am Ende deinen Bericht. Nicht geprüfte Funktionen bleiben offen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a test, keep using the app and save your report at the end. Features not checked stay open."
           }
         }
       }
@@ -21073,6 +22001,12 @@
             "state" : "translated",
             "value" : "Tagesmix in Queue übernommen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily mix added to the queue"
+          }
         }
       }
     },
@@ -21093,6 +22027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tagesmix und Mixauswahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily mix and mix selection"
           }
         }
       }
@@ -21215,6 +22155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tatsächliche App-Bildschirme automatisch aufnehmen und teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically capture and share actual app screens"
           }
         }
       }
@@ -21372,6 +22318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teste Gemischt, Vertraut und Neugierig; öffne und starte die Liste bewusst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test Mixed, Familiar and Curious; open and start the list deliberately."
           }
         }
       }
@@ -21919,7 +22871,14 @@
       }
     },
     "Tippen für die Musikblase, halten oder nach unten ziehen für die Musiksteuerung. Beim Hochscrollen erscheint sie auch automatisch." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap for the music bubble, hold or drag down for music controls. It also appears automatically when scrolling up."
+          }
+        }
+      }
     },
     "Titel werden geladen …" : {
       "localizations" : {
@@ -21927,6 +22886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titel werden geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading tracks…"
           }
         }
       }
@@ -21937,6 +22902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titelwechsel mit Fortschritt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track change with progress"
           }
         }
       }
@@ -22219,6 +23190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Überblendung %.1f s · Tempo ×%.3f"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crossfade %.1f s · Tempo ×%.3f"
           }
         }
       }
@@ -22742,6 +23719,12 @@
             "state" : "translated",
             "value" : "Verwende während Gemeinsam hören bitte die gemeinsame Warteschlange."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During Listen Together, please use the shared queue."
+          }
         }
       }
     },
@@ -22797,6 +23780,12 @@
             "state" : "translated",
             "value" : "Vocal-Datei und SHA-256"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocal file and SHA-256"
+          }
         }
       }
     },
@@ -22832,6 +23821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorhandene Modell-Dateien werden automatisch geprüft. Optionale fehlende Modelle erscheinen als nicht verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing model files are checked automatically. Optional missing models appear as not available."
           }
         }
       }
@@ -22889,7 +23884,14 @@
 
     },
     "Warum spielt die Musik nicht?" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why isn't the music playing?"
+          }
+        }
+      }
     },
     "Watching" : {
       "localizations" : {
@@ -23011,6 +24013,12 @@
             "state" : "translated",
             "value" : "Wechsle Alle, Musik und Videos. Lade weitere Inhalte, auch bei langsamem Netz und nach Kontowechsel."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between All, Music and Videos. Load more content, also on slow networks and after switching accounts."
+          }
         }
       }
     },
@@ -23044,6 +24052,12 @@
             "state" : "translated",
             "value" : "Weiterhören"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Listening"
+          }
         }
       }
     },
@@ -23064,6 +24078,12 @@
             "state" : "translated",
             "value" : "Wellenform des nächsten Titels"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waveform of the next track"
+          }
         }
       }
     },
@@ -23083,6 +24103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wellenformen werden geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading waveforms…"
           }
         }
       }
@@ -23329,7 +24355,14 @@
 
     },
     "Wiedergabezeit läuft" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback time running"
+          }
+        }
+      }
     },
     "Wikimedia URL (optional)" : {
 
@@ -23952,14 +24985,34 @@
             "state" : "translated",
             "value" : "Ziehe Titel und Album auf den Mini-Player. Prüfe Reihenfolge und Bestätigung ohne Neustart des laufenden Songs."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag a track and an album onto the mini player. Check order and confirmation without restarting the current song."
+          }
         }
       }
     },
     "Zuerst oben die Screenshot-Aufnahme starten." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First start the screenshot recording above."
+          }
+        }
+      }
     },
     "Zum nächsten fehlenden Foto" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the next missing photo"
+          }
+        }
+      }
     },
     "Zum Player" : {
       "localizations" : {
@@ -23972,7 +25025,14 @@
       }
     },
     "Zurück" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
     },
     "Cover side" : {
       "localizations" : {
