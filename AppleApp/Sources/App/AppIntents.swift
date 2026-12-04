@@ -377,6 +377,43 @@ struct AddToQueueIntent: AppIntent {
     }
 }
 
+/// Spielt die eigenen meistgehörten Songs gemischt, aus den Hördaten auf dem
+/// Gerät. Kein Netz für die Auswahl; nur die Wiedergabe selbst lädt.
+struct PlayTopSongsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Play My Top Songs"
+    static var description = IntentDescription("Shuffle the songs you listen to most in RED Bit.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AppServices.shared.waitUntilReady()
+        let songs = ListeningInsights.load().songs.prefix(30)
+        guard !songs.isEmpty else { throw RedBitIntentError.refused(String(localized: "Play a few songs first, then RED Bit knows your favourites.")) }
+        let entries = songs.shuffled().map { song in
+            QueueEntry.youtube(
+                videoId: song.id, title: song.title, artist: song.artist,
+                thumbnailUrl: song.art, albumName: song.album,
+                artistId: song.artistId, albumId: song.albumId
+            )
+        }
+        AppServices.shared.controller.play(entries, at: 0, context: "Siri")
+        return .result(dialog: "Playing your top songs in RED Bit")
+    }
+}
+
+/// Öffnet die Hörstatistik (den Rückblick) – derselbe Weg wie das Widget.
+struct OpenListeningStatsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Show My Listening Stats"
+    static var description = IntentDescription("Open your Replay and listening stats in RED Bit.")
+    static var openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        AppServices.shared.appModel.replayPresented = true
+        return .result()
+    }
+}
+
 // MARK: - Siri and Spotlight phrases
 
 /// The phrases Siri answers to, and the entry points Spotlight lists.
@@ -421,6 +458,18 @@ struct RedBitShortcuts: AppShortcutsProvider {
             phrases: ["Add \(\.$song) to the queue in \(.applicationName)"],
             shortTitle: "Add to Queue",
             systemImageName: "text.badge.plus"
+        )
+        AppShortcut(
+            intent: PlayTopSongsIntent(),
+            phrases: ["Play my top songs in \(.applicationName)"],
+            shortTitle: "My Top Songs",
+            systemImageName: "star.fill"
+        )
+        AppShortcut(
+            intent: OpenListeningStatsIntent(),
+            phrases: ["Show my listening stats in \(.applicationName)"],
+            shortTitle: "Listening Stats",
+            systemImageName: "chart.bar.fill"
         )
     }
 }

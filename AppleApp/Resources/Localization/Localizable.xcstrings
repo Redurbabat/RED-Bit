@@ -514,6 +514,16 @@
         }
       }
     },
+    "My Top Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Top-Songs"
+          }
+        }
+      }
+    },
     "New to you this year" : {
       "localizations" : {
         "de" : {
@@ -594,12 +604,42 @@
         }
       }
     },
+    "Open your Replay and listening stats in RED Bit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet deinen Rückblick und deine Hörstatistik in RED Bit."
+          }
+        }
+      }
+    },
     "Play All" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle abspielen"
+          }
+        }
+      }
+    },
+    "Play My Top Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Top-Songs abspielen"
+          }
+        }
+      }
+    },
+    "Play a few songs first, then RED Bit knows your favourites." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hör zuerst ein paar Songs, dann kennt RED Bit deine Favoriten."
           }
         }
       }
@@ -640,6 +680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ganz gehört"
+          }
+        }
+      }
+    },
+    "Playing your top songs in RED Bit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Top-Songs laufen in RED Bit"
           }
         }
       }
@@ -704,12 +754,32 @@
         }
       }
     },
+    "Show My Listening Stats" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Hörstatistik zeigen"
+          }
+        }
+      }
+    },
     "Shows frames per second and hitches in the corner, to check how smooth RED Bit runs." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeigt Bilder pro Sekunde und Hänger in der Ecke, um zu prüfen, wie flüssig RED Bit läuft."
+          }
+        }
+      }
+    },
+    "Shuffle the songs you listen to most in RED Bit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mischt die Songs, die du in RED Bit am meisten hörst."
           }
         }
       }
