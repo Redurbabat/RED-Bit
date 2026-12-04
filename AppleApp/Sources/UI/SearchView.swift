@@ -338,6 +338,10 @@ struct SearchView: View {
     /// one that promotes a card. A first search should answer the question rather
     /// than hand back a list.
     @State private var scope: Scope = .all
+    /// „Nur Musik“: keine Video-Uploads, keine Podcasts, Reiter Videos und
+    /// Podcasts ausgeblendet. „Alles“ zeigt die Suche wie YouTube Music. Die Wahl
+    /// bleibt gespeichert (Nutzerwunsch BBT-032).
+    @AppStorage("redbit.search.music_only") private var musicOnly = false
     @State private var searching = false
     @State private var hits: [SearchHitDTO] = []
     @State private var suggestions: [String] = []
@@ -858,6 +862,9 @@ struct SearchView: View {
             // "pick a filter that finds nothing" is exactly when the chips are
             // the only way out, so hiding them would trap the reader.
             if showsFilters {
+                contentFilter
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 6)
                 filterChips
                     .padding(.bottom, 6)
             }
@@ -872,6 +879,11 @@ struct SearchView: View {
                 }
             } else if attempted && !searching && hits.isEmpty && searchError == nil {
                 EmptyStateView(icon: Image(.bchSearch), title: "No results", subtitle: "Nothing found for “\(query)”.", buttonTitle: nil, action: nil)
+            } else if attempted && !searching && musicOnly && searchError == nil && topResult == nil && listHits.isEmpty {
+                // Es gab Treffer, aber nur Videos oder Podcasts.
+                EmptyStateView(icon: Image(.bchSearch), title: "No music found",
+                               subtitle: "There are only videos or podcasts for this search. Switch to Everything to see them.",
+                               buttonTitle: "Show Everything", action: { musicOnly = false })
             } else if let searchError {
                 EmptyStateView(icon: Image(.bchSearch), title: "Search unavailable", subtitle: searchError, buttonTitle: nil, action: nil)
             } else if isEditing {
@@ -1570,7 +1582,7 @@ struct SearchView: View {
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(Scope.allCases) { entry in
+                ForEach(visibleScopes) { entry in
                     let selected = entry == scope
                     Button {
                         if !selected {
@@ -1600,6 +1612,34 @@ struct SearchView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 4)
         }
+    }
+
+    /// Die Reiter, die zum Umschalter passen.
+    private var visibleScopes: [Scope] {
+        musicOnly ? Scope.allCases.filter { $0 != .videos && $0 != .podcasts } : Scope.allCases
+    }
+
+    /// Umschalter „Nur Musik“ / „Alles“ über den Reitern.
+    private var contentFilter: some View {
+        Picker("Search content", selection: $musicOnly) {
+            Text("Music Only").tag(true)
+            Text("Everything").tag(false)
+        }
+        .pickerStyle(.segmented)
+        .onChange(of: musicOnly) { _, onlyMusic in
+            // Ein Reiter, den es im neuen Modus nicht gibt, fällt auf „Alle“ zurück.
+            if onlyMusic && (scope == .videos || scope == .podcasts) {
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { scope = .all }
+            }
+        }
+    }
+
+    /// Ob ein Treffer unter „Nur Musik“ wegfällt: Video-Uploads und Podcasts.
+    private func hiddenByMusicOnly(_ hit: SearchHitDTO) -> Bool {
+        guard musicOnly else { return false }
+        if hit.isVideo == true { return true }
+        if hit.browseId?.hasPrefix("MPSP") == true { return true }
+        return hit.browseType?.uppercased() == "PODCAST"
     }
 
     private var history: some View {
@@ -1867,14 +1907,15 @@ struct SearchView: View {
     /// promotion, and a card's track is frequently absent from the results entirely.
     private var topResult: SearchHitDTO? {
         guard scope.showsTopResult else { return nil }
-        return hits.first { $0.isTopResult }
+        return hits.first { $0.isTopResult && !hiddenByMusicOnly($0) }
     }
 
     /// Everything that is not the promoted row — the promoted one is not repeated
     /// in the list, so showing both would put the same track on screen twice.
     private var listHits: [SearchHitDTO] {
-        guard scope.showsTopResult else { return hits }
-        return hits.filter { !$0.isTopResult }
+        let visible = hits.filter { !hiddenByMusicOnly($0) }
+        guard scope.showsTopResult else { return visible }
+        return visible.filter { !$0.isTopResult }
     }
 
     /// Records a tapped track with its real artwork and artist, so recents

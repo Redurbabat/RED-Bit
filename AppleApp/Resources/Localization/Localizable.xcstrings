@@ -154,6 +154,16 @@
         }
       }
     },
+    "Everything" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles"
+          }
+        }
+      }
+    },
     "Favourite time" : {
       "localizations" : {
         "de" : {
@@ -264,6 +274,26 @@
         }
       }
     },
+    "Music Only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Musik"
+          }
+        }
+      }
+    },
+    "No music found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Musik gefunden"
+          }
+        }
+      }
+    },
     "Nothing played on this day." : {
       "localizations" : {
         "de" : {
@@ -344,6 +374,26 @@
         }
       }
     },
+    "Search content" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchinhalt"
+          }
+        }
+      }
+    },
+    "Show Everything" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles zeigen"
+          }
+        }
+      }
+    },
     "Single plays with their time are recorded from %@. For earlier days only the total is known." : {
       "localizations" : {
         "de" : {
@@ -360,6 +410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf einen Tag, um zu sehen, was du gehört hast."
+          }
+        }
+      }
+    },
+    "There are only videos or podcasts for this search. Switch to Everything to see them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Suche gibt es nur Videos oder Podcasts. Wechsle zu „Alles“, um sie zu sehen."
           }
         }
       }
