@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreSpotlight
 import Observation
 import RedBitShared
 
@@ -250,6 +251,8 @@ struct RedBitApp: App {
                         ListeningWidgetPublisher.publish()
                         // Monatsrückblick für den nächsten Monatsersten neu planen.
                         MonthlyRecap.reschedule()
+                        // Lieblingssongs in der Spotlight-Suche, einmal am Tag.
+                        ListeningSpotlight.refreshIfDue()
                         // Keep the offer current as the app goes away. The
                         // playhead is written at save time, so this is about the
                         // track and the paused/running state.
@@ -333,6 +336,9 @@ struct RedBitApp: App {
                 .onContinueUserActivity(PlaybackHandoffPayload.activityType) { activity in
                     guard let payload = PlaybackHandoffPayload(userInfo: activity.userInfo) else { return }
                     PlaybackHandoff.shared.continuePlayback(payload: payload, controller: controller)
+                }
+                .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                    ListeningSpotlight.handle(activity, controller: controller)
                 }
         }
 #if os(macOS)
