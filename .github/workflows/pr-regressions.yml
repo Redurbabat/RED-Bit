@@ -133,6 +133,16 @@ jobs:
         run: bash scripts/check-test-model-integrity.sh
       - name: Original-Parität für Seeds, Playlist-Journal und Wellenformen prüfen
         run: bash scripts/check-original-parity.sh
+      - name: CSV-Export der Hörstatistik prüfen
+        run: |
+          dir="$RUNNER_TEMP/listening-csv"
+          mkdir -p "$dir"
+          xcrun swiftc -swift-version 5 \
+            AppleApp/Sources/UI/Insights/ListeningCSVExport.swift \
+            scripts/listening-csv-verify/Stubs.swift \
+            scripts/listening-csv-verify/main.swift \
+            -o "$dir/check"
+          "$dir/check"
       - name: Ungefragten zweiten Player beim Scrollen ausschließen
         run: bash scripts/check-phone-layout.sh
       - name: Gemeinsamen Vorschau-Schlüssel mit macOS-SwiftUI typprüfen
