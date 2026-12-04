@@ -66,6 +66,9 @@ struct LyricsPane: View {
     /// True while the listener is scrolling the list themselves, which stands the
     /// auto-scroll down until they have been still for a moment.
     @State private var reading = false
+    /// Farbe des gerade gesungenen Worts: der Akzent des Covers, aufgehellt, damit
+    /// er auf dem dunklen Grund lesbar bleibt. Weiß, solange kein Cover da ist.
+    @State private var wordAccent: Color = .white
     /// Bound the quote by characters so a short line does not use up the same
     /// budget as a long one. Count the original text that the card quotes.
     private let maxSharedCharacters = 250
@@ -216,7 +219,8 @@ struct LyricsPane: View {
                                             } else {
                                                 onSeek?(seekTarget(for: line))
                                             }
-                                        }
+                                        },
+                                        accent: wordAccent
                                     )
                                     .overlay(alignment: .topTrailing) {
                                         if selection.contains(index) {
@@ -430,6 +434,11 @@ struct LyricsPane: View {
         .padding(.vertical, 8)
         .background(.white.opacity(0.10), in: Capsule())
         .task(id: shareCardKey) { renderShareCard() }
+        .task(id: trackId) {
+            let accent = await ArtworkPalette.accent(data: artworkData, url: artworkUrl, seed: trackTitle.hashValue)
+            guard !Task.isCancelled else { return }
+            wordAccent = accent.map { $0.mix(with: .white, by: 0.4) } ?? .white
+        }
     }
 
     /// What makes the card worth re-rendering: the pick, and whether the
@@ -601,6 +610,8 @@ private struct WordSyncedLine: View {
     let distance: Int
     let position: Double
     var onTap: (() -> Void)? = nil
+    /// Farbe des gerade gesungenen Worts (Coverakzent).
+    var accent: Color = .white
 
     /// Which side of the panel this line is sung from.
     ///
@@ -703,7 +714,7 @@ private struct WordSyncedLine: View {
             let current = sung && ms < word.endMs
             run.font = .system(size: 34, weight: current ? .bold : .semibold, design: .default)
             if glowing && current {
-                run.foregroundColor = Color.white
+                run.foregroundColor = accent
                 run.underlineStyle = .single
             } else {
                 run.foregroundColor = Color.white.opacity(sung ? 1 : 0.38)

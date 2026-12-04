@@ -96,6 +96,26 @@ enum ArtworkPalette {
         var elevated: Color
     }
 
+    /// Die Akzentfarbe eines Covers, aus eigenen Bilddaten oder sonst aus dem
+    /// Bild-Cache (kleine Fassung). Nil, wenn kein Bild zu bekommen ist; dann soll
+    /// der Aufrufer bei seiner neutralen Farbe bleiben, statt eine Zufallsfarbe
+    /// aus dem Hash zu zeigen, die nicht zum Cover passt.
+    static func accent(data: Data?, url: String?, seed: Int) async -> Color? {
+        var bytes = data
+        if bytes == nil, let url {
+            let sized = SharedArtwork.sized(url, 120) ?? url
+            if let image = await ArtworkCache.shared.load(sized) {
+                #if os(iOS)
+                bytes = image.jpegData(compressionQuality: 0.6)
+                #else
+                bytes = image.tiffRepresentation
+                #endif
+            }
+        }
+        guard let bytes else { return nil }
+        return pageTint(from: bytes, seed: seed).accent
+    }
+
     static func pageTint(from data: Data?, seed: Int, dark: Bool = true) -> PageTint {
         let colors = from(data: data, seed: seed)
         let accent = vibrant(in: colors) ?? colors.first ?? Color.accentColor
