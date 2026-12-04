@@ -284,6 +284,16 @@
         }
       }
     },
+    "A ring for today's listening goal, badges for milestones and a recap of the last seven days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ring für dein Tagesziel, Abzeichen für Meilensteine und ein Rückblick auf die letzten sieben Tage."
+          }
+        }
+      }
+    },
     "Abstürze und Hänger" : {
       "localizations" : {
         "de" : {
@@ -326,6 +336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Und so **hörst** du."
+          }
+        }
+      }
+    },
+    "Ask Siri to play your top songs, and find your favourite songs in Spotlight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass Siri deine Top-Songs spielen und finde deine Lieblingssongs in Spotlight."
           }
         }
       }
@@ -410,6 +430,16 @@
         }
       }
     },
+    "Correct covers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Cover"
+          }
+        }
+      }
+    },
     "Could not write to this folder." : {
       "localizations" : {
         "de" : {
@@ -460,6 +490,16 @@
         }
       }
     },
+    "Daily goal and milestones" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesziel und Meilensteine"
+          }
+        }
+      }
+    },
     "Das System meldet Abstürze, Hänger und hohen Energieverbrauch höchstens einmal am Tag, meist beim nächsten Start. Die Berichte bleiben auf diesem Gerät, bis du sie teilst." : {
       "localizations" : {
         "de" : {
@@ -502,6 +542,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Double-tap the cover in the player to like the song." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe im Player doppelt aufs Cover, um den Song zu liken."
+          }
+        }
+      }
+    },
+    "Double-tap to like" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltippen zum Liken"
           }
         }
       }
@@ -726,6 +786,16 @@
         }
       }
     },
+    "Listening Stats shows whether you are a night owl, explorer or loyal soul, plus this year against last year." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hörstatistik zeigt, ob du Nachteule, Entdecker oder treue Seele bist, und vergleicht dieses Jahr mit dem letzten."
+          }
+        }
+      }
+    },
     "Loading artwork…" : {
       "localizations" : {
         "de" : {
@@ -896,6 +966,16 @@
         }
       }
     },
+    "New widgets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Widgets"
+          }
+        }
+      }
+    },
     "Night Owl" : {
       "localizations" : {
         "de" : {
@@ -947,6 +1027,16 @@
       }
     },
     "Often Skipped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oft übersprungen"
+          }
+        }
+      }
+    },
+    "Often skipped" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1012,6 +1102,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffnet deinen Rückblick und deine Hörstatistik in RED Bit."
+          }
+        }
+      }
+    },
+    "Pause statistics, history and scrobbling for six hours." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hörstatistik, Verlauf und Scrobbeln für sechs Stunden pausieren."
           }
         }
       }
@@ -1166,6 +1266,16 @@
         }
       }
     },
+    "Replay as a video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückblick als Video"
+          }
+        }
+      }
+    },
     "Search content" : {
       "localizations" : {
         "de" : {
@@ -1176,12 +1286,32 @@
         }
       }
     },
+    "See which songs you keep skipping." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, welche Songs du immer wieder überspringst."
+          }
+        }
+      }
+    },
     "Share video" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video teilen"
+          }
+        }
+      }
+    },
+    "Share your Replay as a short video for stories." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile deinen Rückblick als kurzes Video für Storys."
           }
         }
       }
@@ -1236,6 +1366,16 @@
         }
       }
     },
+    "Siri and Spotlight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri und Spotlight"
+          }
+        }
+      }
+    },
     "Skipped means stopped within the first 30 seconds." : {
       "localizations" : {
         "de" : {
@@ -1252,6 +1392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liedspeicher geleert"
+          }
+        }
+      }
+    },
+    "Songs no longer show another song's cover after an automatic transition. Wrong covers of downloads can be reloaded in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach einem automatischen Übergang zeigt kein Song mehr das Cover eines anderen. Falsche Cover von Downloads lassen sich in den Einstellungen neu laden."
           }
         }
       }
@@ -1436,6 +1586,16 @@
         }
       }
     },
+    "What's New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist neu"
+          }
+        }
+      }
+    },
     "When You Played It" : {
       "localizations" : {
         "de" : {
@@ -1542,6 +1702,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Musik erwacht nach 22 Uhr."
+          }
+        }
+      }
+    },
+    "Your top 3 of the week, Lock Screen widgets and a Control Center button for your top songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Top 3 der Woche, Widgets für den Sperrbildschirm und ein Knopf im Kontrollzentrum für deine Top-Songs."
           }
         }
       }

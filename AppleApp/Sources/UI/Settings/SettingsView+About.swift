@@ -228,6 +228,9 @@ extension SettingsView {
     // MARK: - About
 
     func buildAboutRows(_ rows: inout SettingsRows) {
+        rows.row("What's New", "new", "changes", "release notes", "features", "update") {
+            PushLink("What's New") { WhatsNewView() }
+        }
         rows.row("Engine", "native core", "version", "engine") {
             LabeledContent("Engine", value: "native-core v\(coreVersion())")
         }
