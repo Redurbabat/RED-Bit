@@ -105,7 +105,7 @@ extension PlaybackController {
                 fetchLyrics(for: entry)
                 fetchCanvas(for: entry)
             }
-            nerd =dolbyRenderer?.nerd ?? engine.nerdStats()
+            nerd = dolbyRenderer?.nerd ?? engine.nerdStats()
             racingLossless = QualityUpgrade.isRacing(entry.id)
             scrobbleArmed = false
             scrobbleSent = false
@@ -126,7 +126,7 @@ extension PlaybackController {
                 duration: info.durationSeconds, artworkData: entry.artworkData,
                 thumbnailUrl: entry.thumbnailUrl, isPlaying: isPlaying, position: position
             )
-            loadedSourceHeaders =sourceHeadersByPath.removeValue(forKey: info.source) ?? [:]
+            loadedSourceHeaders = sourceHeadersByPath.removeValue(forKey: info.source) ?? [:]
             beginSmartMixIfNeeded()
             if dolbyRenderer == nil { lookForBetterCopy(entry, codec: info.codec, kbps: info.kbps) }
         }
