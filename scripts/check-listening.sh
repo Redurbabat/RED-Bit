@@ -42,6 +42,7 @@ xcrun swiftc \
   -Xlinker -rpath -Xlinker "$FW/RedBitShared.framework/Versions/A" \
   -o "$CHECK_DIR/check" \
   "$APP/Sources/PlaybackSession/ListeningStore.swift" \
+  "$APP/Sources/PlaybackSession/PlayHistoryLog.swift" \
   "$ROOT/scripts/listening-verify/main.swift"
 
 "$CHECK_DIR/check"

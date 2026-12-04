@@ -243,6 +243,9 @@ struct RedBitApp: App {
                         // and serves Automix from its disk cache instead.
                         MusicUnderstandingAnalyzer.noteBackground()
                         controller.persistSession()
+                        // Hördaten in den gewählten Sicherungsordner, höchstens alle 6 h.
+                        ListeningStore.shared.persist()
+                        AutoBackup.backupIfDue()
                         // Keep the offer current as the app goes away. The
                         // playhead is written at save time, so this is about the
                         // track and the paused/running state.

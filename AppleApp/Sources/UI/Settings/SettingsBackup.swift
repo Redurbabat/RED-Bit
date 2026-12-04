@@ -35,7 +35,10 @@ enum RedBitBackup {
             prefs = prefs == "{}" ? "{\(insert)}" : String(prefs.dropLast()) + ",\(insert)}"
         }
         let listening = ListeningStore.shared.exportJSON().flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        return "{\"app\":\"redbit\",\"version\":1,\"prefs\":\(prefs),\"listening\":\(listening)}"
+        // Jeder einzelne Abspielvorgang mit Uhrzeit; ältere Sicherungen haben das
+        // Feld nicht und werden weiter gelesen.
+        let plays = PlayHistoryLog.shared.exportJSON().flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        return "{\"app\":\"redbit\",\"version\":1,\"prefs\":\(prefs),\"listening\":\(listening),\"plays\":\(plays)}"
     }
 
     static func importText(_ raw: String) {
@@ -47,6 +50,10 @@ enum RedBitBackup {
         if let listening = obj["listening"],
            let payload = try? JSONSerialization.data(withJSONObject: listening) {
             ListeningStore.shared.importJSON(payload)
+        }
+        if let plays = obj["plays"],
+           let payload = try? JSONSerialization.data(withJSONObject: plays) {
+            PlayHistoryLog.shared.importJSON(payload)
         }
         if let prefs = obj["prefs"],
            let payload = try? JSONSerialization.data(withJSONObject: prefs),

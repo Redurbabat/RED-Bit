@@ -272,6 +272,10 @@ final class ListeningStore {
         let counts = !playCounted && playedThisTrack >= threshold
         if counts { playCounted = true }
         let playedMs = step * 1000
+        PlayHistoryLog.shared.sample(
+            id: id, title: title, artist: artist, album: album, art: art,
+            duration: length, playedMs: playedMs, at: now
+        )
         record(
             id: id, title: title, artist: artist, album: album,
             albumId: albumId, artistId: artistId, art: art,
@@ -284,6 +288,7 @@ final class ListeningStore {
         currentId = nil
         lastSampleAt = nil
         persist()
+        PlayHistoryLog.shared.stop()
     }
 
     func persist() {
@@ -878,6 +883,9 @@ final class ListeningStore {
             ?? FileManager.default.temporaryDirectory
         return root.appendingPathComponent("RedBit/listening", isDirectory: true)
     }
+
+    /// Ordner des Abspielprotokolls (`PlayHistoryLog`), neben den Monatsdateien.
+    static var playsFolder: URL { folder.appendingPathComponent("plays", isDirectory: true) }
 
     nonisolated static func monthKey(_ date: Date = Date()) -> String {
         let cal = Calendar.current

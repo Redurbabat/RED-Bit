@@ -78,6 +78,9 @@ extension SettingsView {
             }
             .buttonStyle(.plain)
         }
+        rows.row("Automatic Backup", "backup", "icloud", "automatic", "folder", "history", "listening", "restore") {
+            AutoBackupRow()
+        }
     }
 
     // MARK: - Miscellaneous
