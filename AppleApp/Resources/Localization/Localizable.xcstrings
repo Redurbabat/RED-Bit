@@ -14,6 +14,16 @@
         }
       }
     },
+    "%@ · %lld plays this week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld Wiedergaben diese Woche"
+          }
+        }
+      }
+    },
     "%lld %% less than last year" : {
       "localizations" : {
         "de" : {
@@ -30,6 +40,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld %% mehr als letztes Jahr"
+          }
+        }
+      }
+    },
+    "%lld %% vs. last week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% ggü. Vorwoche"
           }
         }
       }
@@ -140,6 +160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld×"
+          }
+        }
+      }
+    },
+    "+%lld %% vs. last week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld %% ggü. Vorwoche"
           }
         }
       }
@@ -460,6 +490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ab jetzt erscheint hier jede Wiedergabe mit Uhrzeit."
+          }
+        }
+      }
+    },
+    "Last 7 Days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
           }
         }
       }

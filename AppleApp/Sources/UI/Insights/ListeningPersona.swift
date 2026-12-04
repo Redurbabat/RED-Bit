@@ -309,3 +309,86 @@ struct MilestoneGrid: View {
         }
     }
 }
+
+/// Die letzten sieben Tage: Minuten pro Tag, Summe, Vergleich zur Woche davor
+/// und der meistgespielte Song der Woche aus dem Abspielprotokoll.
+struct WeekRecap {
+    var days: [(label: String, minutes: Double)] = []
+    var total: Double = 0
+    var previous: Double = 0
+    var topTitle: String?
+    var topArtist: String?
+    var topCount = 0
+
+    static func load(_ insights: ListeningInsights, now: Date = Date()) -> WeekRecap {
+        var result = WeekRecap()
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        for offset in (0..<7).reversed() {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let minutes = insights.days[day] ?? 0
+            result.days.append((symbols[calendar.component(.weekday, from: day) - 1], minutes))
+            result.total += minutes
+        }
+        for offset in 7..<14 {
+            if let day = calendar.date(byAdding: .day, value: -offset, to: today) {
+                result.previous += insights.days[day] ?? 0
+            }
+        }
+        if let start = calendar.date(byAdding: .day, value: -6, to: today) {
+            var counts: [String: (Int, PlayEvent)] = [:]
+            for event in insights.events where event.startDate >= start {
+                counts[event.trackId] = ((counts[event.trackId]?.0 ?? 0) + 1, event)
+            }
+            if let best = counts.values.max(by: { $0.0 < $1.0 }) {
+                result.topTitle = best.1.title
+                result.topArtist = best.1.artist
+                result.topCount = best.0
+            }
+        }
+        return result
+    }
+}
+
+struct WeekRecapView: View {
+    let recap: WeekRecap
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(Int(recap.total.rounded())) min")
+                    .font(.title2.weight(.heavy))
+                    .foregroundStyle(.white)
+                if recap.previous >= 1 {
+                    let change = Int(((recap.total - recap.previous) / recap.previous * 100).rounded())
+                    if change >= 0 {
+                        Text("+\(change) % vs. last week")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(RedPalette.accent)
+                    } else {
+                        Text("\(change) % vs. last week")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            InsightBars(values: recap.days.map(\.minutes), labels: recap.days.map(\.label), unit: "min", height: 90)
+            if let title = recap.topTitle {
+                HStack(spacing: 8) {
+                    Image(systemName: "trophy.fill").foregroundStyle(RedPalette.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text("\(recap.topArtist ?? "") · \(recap.topCount) plays this week")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+    }
+}

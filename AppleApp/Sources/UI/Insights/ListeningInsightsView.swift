@@ -42,6 +42,9 @@ struct ListeningInsightsView: View {
                 } else {
                     headline
                     PersonaCard(persona: ListeningPersona.from(insights))
+                    InsightSection(title: "Last 7 Days") {
+                        WeekRecapView(recap: WeekRecap.load(insights))
+                    }
                     calendarSection
                     streakSection
                     InsightSection(title: "Weekdays") {
