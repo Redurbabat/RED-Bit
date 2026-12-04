@@ -229,6 +229,10 @@ struct ArtistInsights {
     var perMonth: [(key: String, date: Date, minutes: Double)] = []
     var events: [PlayEvent] = []
     var firstHeard: Date?
+    /// In wie vielen Monaten der Künstler unter deinen Top 5 war, und wie viele
+    /// Monate davon zuletzt am Stück.
+    var topFiveMonths = 0
+    var topFiveRun = 0
 
     static func load(_ artist: ListeningStore.NameEntry, songs allSongs: [ListeningStore.Track]) -> ArtistInsights {
         var result = ArtistInsights(artist: artist)
@@ -236,7 +240,16 @@ struct ArtistInsights {
         result.songs = allSongs.filter { track in
             ListeningStore.primaryArtist(track.artist)?.lowercased() == key
         }
+        var run = 0
         for bucket in ListeningStore.shared.allMonths().sorted(by: { $0.month < $1.month }) {
+            let topFive = bucket.artists.sorted { $0.ms > $1.ms }.prefix(5)
+            if topFive.contains(where: { $0.name.lowercased() == key }) {
+                result.topFiveMonths += 1
+                run += 1
+            } else {
+                run = 0
+            }
+            result.topFiveRun = run
             guard let date = ListeningInsights.monthDate(bucket.month),
                   let row = bucket.artists.first(where: { $0.name.lowercased() == key }) else { continue }
             result.perMonth.append((key: bucket.month, date: date, minutes: row.ms / 60_000))

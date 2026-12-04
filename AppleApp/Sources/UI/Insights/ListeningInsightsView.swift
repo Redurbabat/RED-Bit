@@ -871,6 +871,18 @@ struct ArtistInsightView: View {
                         .font(.subheadline)
                         .foregroundStyle(.white)
                     }
+                    if insights.topFiveMonths > 0 {
+                        HStack(spacing: 8) {
+                            Image(systemName: "medal.fill").foregroundStyle(RedPalette.accent)
+                            if insights.topFiveRun > 1 {
+                                Text("In your Top 5 for \(insights.topFiveRun) months in a row")
+                            } else {
+                                Text("In your Top 5 in \(insights.topFiveMonths) months")
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    }
                     if insights.perMonth.count > 1 {
                         InsightSection(title: "Minutes per Month") {
                             InsightBars(
