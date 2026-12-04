@@ -2,7 +2,7 @@ import SwiftUI
 import RedBitShared
 
 enum ReplayStoryPage: Int, CaseIterable, Identifiable {
-    case intro, minutes, artists, songs, albums, genres, habits, summary
+    case intro, minutes, artists, songs, albums, genres, habits, persona, summary
     var id: Int { rawValue }
 }
 
@@ -679,6 +679,8 @@ private struct ReplayStoriesView: View {
     /// When the current page's countdown began. The progress bars derive their
     /// width from this against the display clock, so nothing has to poll.
     @State private var pageStartedAt: Date?
+    /// Hörtyp aus allen Hördaten, für die eigene Story-Seite.
+    @State private var persona: ListeningPersona = .allRounder
 
     private var pages: [ReplayStoryPage] {
         ReplayStoryPage.allCases.filter { page in
@@ -767,6 +769,7 @@ private struct ReplayStoriesView: View {
             if !isHeld { pageStartedAt = Date() }
         }
         .onChange(of: index) { _, _ in pageStartedAt = Date() }
+        .task { persona = ListeningPersona.from(ListeningInsights.load()) }
         .environment(\.colorScheme, .dark)
     }
 
@@ -839,6 +842,8 @@ private struct ReplayStoriesView: View {
             Text("There was one **genre** you came back to again and again.")
         case .habits:
             Text("You got through **\(s.distinctSongs) songs** by **\(s.distinctArtists) artists**.")
+        case .persona:
+            Text("And this is how you **listen**.")
         case .summary:
             Text("That was **\(s.label)**.")
         }
@@ -860,6 +865,23 @@ private struct ReplayStoriesView: View {
             // Die meistgehörten Cover regnen ins Bild.
             StoryCoverRain(arts: s.songs.map(\.art))
                 .frame(height: 320)
+        case .persona:
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: persona.symbol)
+                    .font(.system(size: 56, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 104, height: 104)
+                    .background(Color(red: 0.86, green: 0.14, blue: 0.24).gradient,
+                                in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                Text(persona.title)
+                    .font(.system(size: 44, weight: .heavy))
+                    .foregroundStyle(.white)
+                Text(persona.detail)
+                    .font(.title3)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         case .summary:
             if let song = s.songs.first {
                 ArtworkView(url: song.art, data: nil, side: 180)

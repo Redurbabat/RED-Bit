@@ -184,6 +184,16 @@
         }
       }
     },
+    "And this is how you **listen**." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und so **hörst** du."
+          }
+        }
+      }
+    },
     "Automatic Backup" : {
       "localizations" : {
         "de" : {
