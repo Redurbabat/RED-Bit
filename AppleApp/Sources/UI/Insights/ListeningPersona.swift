@@ -297,7 +297,7 @@ struct MilestoneGrid: View {
                     Text(milestone.title)
                         .font(.caption.weight(.semibold))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(milestone.reached ? .white : .secondary)
+                        .foregroundStyle(milestone.reached ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
                         .lineLimit(2)
                 }
                 .accessibilityElement(children: .ignore)
