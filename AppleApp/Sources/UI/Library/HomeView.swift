@@ -149,6 +149,8 @@ struct HomeView: View {
                             HomeDayMixSection(entries: entries, title: title, mood: mixMood)
                         }
                     }
+                    // Aus den eigenen Hördaten: vor einem Jahr, lange nicht gehört.
+                    HomeMemoriesSection()
                 }
                 if loading {
                     ProgressView("Dein Feed wird geladen …").frame(maxWidth: .infinity, minHeight: 80)

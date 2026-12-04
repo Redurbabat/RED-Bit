@@ -94,6 +94,16 @@
         }
       }
     },
+    "A Year Ago" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor einem Jahr"
+          }
+        }
+      }
+    },
     "Automatic Backup" : {
       "localizations" : {
         "de" : {
@@ -254,6 +264,16 @@
         }
       }
     },
+    "Long Time No Hear" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange nicht gehört"
+          }
+        }
+      }
+    },
     "Longest streak" : {
       "localizations" : {
         "de" : {
@@ -340,6 +360,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch nichts zu sehen"
+          }
+        }
+      }
+    },
+    "On This Day Last Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute vor einem Jahr"
+          }
+        }
+      }
+    },
+    "Play All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle abspielen"
           }
         }
       }
@@ -460,6 +500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für diese Suche gibt es nur Videos oder Podcasts. Wechsle zu „Alles“, um sie zu sehen."
+          }
+        }
+      }
+    },
+    "This Month Last Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Monat vor einem Jahr"
           }
         }
       }
