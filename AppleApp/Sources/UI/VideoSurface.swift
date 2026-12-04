@@ -492,6 +492,13 @@ struct VideoSurface<Fallback: View>: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("show_music_videos") private var showMusicVideos = false
+
+    /// Bild zeigen, wenn Musikvideos eingeschaltet sind oder der laufende Eintrag
+    /// selbst ein Video ist (etwa aus dem Videos-Reiter). Wer gezielt ein Video
+    /// spielt, will es sehen, auch ohne den Schalter zu kennen (BBT-031).
+    private var wantsVideo: Bool {
+        showMusicVideos || controller.current?.isVideo == true
+    }
     @AppStorage("video_over_cellular") private var videoOverCellular = false
     @State private var registered = false
     @State private var theaterPresented = false
@@ -577,10 +584,10 @@ struct VideoSurface<Fallback: View>: View {
                         .controlSize(.small)
                         .padding(10)
                     }
-            } else if announcesLoading, showMusicVideos, VideoPlayback.shared.isLoading {
+            } else if announcesLoading, wantsVideo, VideoPlayback.shared.isLoading {
                 caption("Loading music video", loading: true)
                     .accessibilityIdentifier("player.musicVideoLoading")
-            } else if announcesLoading, showMusicVideos, let notice = VideoPlayback.shared.notice {
+            } else if announcesLoading, wantsVideo, let notice = VideoPlayback.shared.notice {
                 caption(notice, loading: false)
                     .accessibilityIdentifier("player.musicVideoNotice")
             }
@@ -625,7 +632,7 @@ struct VideoSurface<Fallback: View>: View {
             )
             VideoPlayback.shared.setActive(scenePhase == .active)
             VideoPlayback.shared.refreshNetworkPolicy()
-            VideoPlayback.shared.setEnabled(showMusicVideos)
+            VideoPlayback.shared.setEnabled(wantsVideo)
             VideoPlayback.shared.setSurfaceVisible(true, videoId: controller.current?.videoId)
         }
         .onDisappear {
@@ -641,7 +648,7 @@ struct VideoSurface<Fallback: View>: View {
             guard registered else { return }
             VideoPlayback.shared.setActive(phase == .active)
         }
-        .onChange(of: showMusicVideos) { _, on in
+        .onChange(of: wantsVideo) { _, on in
             guard registered else { return }
             VideoPlayback.shared.setEnabled(on)
         }
