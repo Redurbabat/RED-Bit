@@ -252,6 +252,16 @@ struct ReplayView: View {
                     .buttonStyle(.plain)
                     .padding(.horizontal, 24)
 
+                    // Alles im Detail: Kalender, jeder Abspielvorgang mit Uhrzeit,
+                    // Serien, Wochentage, Monate und Songseiten.
+                    NavigationLink {
+                        ListeningInsightsView()
+                    } label: {
+                        actionRow(system: "calendar", title: "Listening Stats")
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 24)
+
                     chart("Top songs", rows: model.summary.songs.prefix(10).map {
                         ReplayChartRow(id: $0.id, rank: 0, title: $0.title, subtitle: $0.artist, art: $0.art, ms: $0.ms)
                     }) { row in
@@ -388,7 +398,7 @@ struct ReplayView: View {
     private func actionRow(system: String, title: String) -> some View {
         HStack {
             Image(systemName: system)
-            Text(title).font(.body.weight(.semibold))
+            Text(LocalizedStringKey(title)).font(.body.weight(.semibold))
             Spacer()
         }
         .foregroundStyle(.white)
@@ -785,6 +795,9 @@ private struct ReplayStoriesView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 middle
+                    // Jede Seite spielt ihre Bewegung neu ab.
+                    .id(index)
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 Spacer()
                 Button {
                     onShare(current)
@@ -843,40 +856,32 @@ private struct ReplayStoriesView: View {
     private var middle: some View {
         let s = model.summary
         switch current {
-        case .intro, .summary:
+        case .intro:
+            // Die meistgehörten Cover regnen ins Bild.
+            StoryCoverRain(arts: s.songs.map(\.art))
+                .frame(height: 320)
+        case .summary:
             if let song = s.songs.first {
                 ArtworkView(url: song.art, data: nil, side: 180)
                     .clipShape(.rect(cornerRadius: 12, style: .continuous))
             }
         case .minutes:
-            Text("\(ReplayModel.grouped(s.minutes))")
-                // Same reasoning as the stat card, and the failure was more
-                // obvious here: the sibling cases of this switch use `.title2`
-                // and `.largeTitle`, so at an accessibility text size they grew
-                // past a fixed 56pt and the number became the smallest thing on
-                // screen — the one element whose whole job is to be read first.
-                .font(.system(size: min(150, max(56, heroNumberSize)), weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+            // Zählt von null hoch; Größe wie zuvor an Dynamic Type gebunden.
+            StoryCountUp(target: s.minutes, size: min(150, max(56, heroNumberSize)))
         case .songs:
-            if let song = s.songs.first {
-                VStack(spacing: 8) {
-                    ArtworkView(url: song.art, data: nil, side: 160)
-                        .clipShape(.rect(cornerRadius: 12, style: .continuous))
-                    Text(song.title).font(.title2.weight(.bold)).foregroundStyle(.white)
-                    Text(song.artist).foregroundStyle(.white.opacity(0.75))
-                }
-            }
+            // Platz 5 bis 1 klappen nacheinander aus der Tiefe nach vorn.
+            StoryTopFive(songs: s.songs)
         case .artists:
             if let artist = s.artists.first {
-                Text(artist.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: artist.name)
             }
         case .albums:
             if let album = s.albums.first {
-                Text(album.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: album.name)
             }
         case .genres:
             if let genre = s.genres.first {
-                Text(genre.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: genre.name)
             }
         case .habits:
             VStack(alignment: .leading, spacing: 8) {

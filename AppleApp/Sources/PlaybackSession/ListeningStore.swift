@@ -612,6 +612,11 @@ final class ListeningStore {
         return result
     }
 
+    /// Alle Monate (gespeicherte und der offene), für die Hörstatistik.
+    func allMonths() -> [StoredBucket] {
+        collected(period: .allTime)
+    }
+
     func exportJSON() -> Data? {
         persist()
         let months = collected(period: .allTime)
