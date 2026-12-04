@@ -312,6 +312,12 @@ struct PlayerPositionControls: View {
         return "-\(NowPlayingView.timestamp(max(0, controller.duration - controller.position)))"
     }
 
+    /// In den letzten zehn Sekunden: was als Nächstes kommt.
+    private var upcoming: QueueEntry? {
+        guard controller.duration > 20, controller.duration - controller.position <= 10 else { return nil }
+        return controller.upNextEntry
+    }
+
     var body: some View {
         VStack(spacing: 6) {
             ThinSlider(
@@ -330,6 +336,21 @@ struct PlayerPositionControls: View {
             )
             .tint(.white)
             .animation(.easeInOut(duration: 0.6), value: accent)
+            .overlay(alignment: .top) {
+                if let next = upcoming {
+                    Text("Up next: \(next.title)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .offset(y: -24)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.35), value: upcoming?.id)
             // Zeitangaben und Automix-Status teilen sich eine feste Zeile.
             // Ein eintreffendes Übergangsfenster darf den Seek-/Transportblock
             // nicht mehr durch eine zusätzliche Zeile verschieben.

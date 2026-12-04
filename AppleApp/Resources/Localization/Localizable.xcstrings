@@ -1184,6 +1184,16 @@
         }
       }
     },
+    "Up next: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: %@"
+          }
+        }
+      }
+    },
     "Weekdays" : {
       "localizations" : {
         "de" : {
