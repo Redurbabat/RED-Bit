@@ -13,6 +13,10 @@ struct TopResultSection: View {
     /// typed.
     let onGoToAlbum: (String) -> Void
 
+    /// Farbe aus dem Cover, als leichte Tönung hinter dem Material.
+    @State private var accent: Color?
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Top result")
@@ -52,7 +56,21 @@ struct TopResultSection: View {
             actionsRow
         }
         .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.regularMaterial)
+                if let accent, !reduceTransparency {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(LinearGradient(colors: [accent.opacity(0.45), accent.opacity(0.08)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.4), value: accent)
+        }
+        .task(id: hit.thumbnailUrl) {
+            accent = await ArtworkPalette.accent(data: nil, url: hit.thumbnailUrl, seed: hit.title.hashValue)
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(.separator.opacity(0.35), lineWidth: 0.5)
