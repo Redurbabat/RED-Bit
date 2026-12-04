@@ -31,10 +31,14 @@ enum ListeningWidgetPublisher {
                 let previous = counts[event.trackId]?.count ?? 0
                 counts[event.trackId] = (previous + 1, event)
             }
-            if let best = counts.values.max(by: { $0.count < $1.count }) {
+            let ranked = counts.values.sorted { $0.count > $1.count }
+            if let best = ranked.first {
                 weekTitle = best.event.title
                 weekArtist = best.event.artist
             }
+            // Top 3 der Woche für das große Widget: Titel, Künstler, Anzahl.
+            let top = ranked.prefix(3).map { ["title": $0.event.title, "artist": $0.event.artist, "plays": String($0.count)] }
+            defaults.set(top, forKey: "stats.weekTop")
         }
         if weekTitle == nil, let top = insights.months.last?.top {
             weekTitle = top.title
