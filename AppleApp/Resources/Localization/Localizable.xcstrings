@@ -74,6 +74,16 @@
         }
       }
     },
+    "%lld more plays than last year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Wiedergaben mehr als letztes Jahr"
+          }
+        }
+      }
+    },
     "%lld ms" : {
       "localizations" : {
         "de" : {
@@ -134,6 +144,26 @@
         }
       }
     },
+    "A bit of everything, at any time of day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von allem etwas, zu jeder Tageszeit."
+          }
+        }
+      }
+    },
+    "All-Rounder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allrounder"
+          }
+        }
+      }
+    },
     "Automatic Backup" : {
       "localizations" : {
         "de" : {
@@ -160,6 +190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beste Serie"
+          }
+        }
+      }
+    },
+    "Biggest climber" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größter Aufsteiger"
           }
         }
       }
@@ -214,12 +254,32 @@
         }
       }
     },
+    "Daily Ritual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliches Ritual"
+          }
+        }
+      }
+    },
     "Days in a row now" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tage am Stück bis heute"
+          }
+        }
+      }
+    },
+    "Early Bird" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühaufsteher"
           }
         }
       }
@@ -240,6 +300,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles"
+          }
+        }
+      }
+    },
+    "Explorer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entdecker"
           }
         }
       }
@@ -334,6 +404,16 @@
         }
       }
     },
+    "Loyal Soul" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treue Seele"
+          }
+        }
+      }
+    },
     "Made with RED Bit" : {
       "localizations" : {
         "de" : {
@@ -420,6 +500,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nur Musik"
+          }
+        }
+      }
+    },
+    "Music is part of every day for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik gehört für dich zu jedem Tag."
+          }
+        }
+      }
+    },
+    "New to you this year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Jahr neu entdeckt"
+          }
+        }
+      }
+    },
+    "Night Owl" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachteule"
           }
         }
       }
@@ -694,6 +804,26 @@
         }
       }
     },
+    "Top song last year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Song letztes Jahr"
+          }
+        }
+      }
+    },
+    "Top song this year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Song dieses Jahr"
+          }
+        }
+      }
+    },
     "Top song: %@ – %@" : {
       "localizations" : {
         "de" : {
@@ -754,6 +884,26 @@
         }
       }
     },
+    "You keep finding new artists." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entdeckst ständig neue Künstler."
+          }
+        }
+      }
+    },
+    "You know what you love and play it again and again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du weißt, was du liebst, und hörst es immer wieder."
+          }
+        }
+      }
+    },
     "You listened to" : {
       "localizations" : {
         "de" : {
@@ -764,12 +914,42 @@
         }
       }
     },
+    "You start the day with music, often before 9 am." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du startest mit Musik in den Tag, oft vor 9 Uhr."
+          }
+        }
+      }
+    },
     "Your %@ in RED Bit" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein %@ in RED Bit"
+          }
+        }
+      }
+    },
+    "Your listening type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Hörtyp"
+          }
+        }
+      }
+    },
+    "Your music comes alive after 10 pm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Musik erwacht nach 22 Uhr."
           }
         }
       }

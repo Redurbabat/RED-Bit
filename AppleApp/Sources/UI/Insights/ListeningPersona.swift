@@ -1,0 +1,248 @@
+import SwiftUI
+
+/// Hör-Persönlichkeit aus den eigenen Daten, ähnlich einer Jahresbilanz:
+/// Nachteule, Frühaufsteher, Entdecker, treue Seele, tägliches Ritual oder
+/// Allrounder. Jede Regel liefert eine Stärke von 0 bis 1; die stärkste gewinnt,
+/// unter 0,5 bleibt es beim Allrounder. Rein rechnerisch, ohne Server.
+enum ListeningPersona: String, CaseIterable {
+    case nightOwl, earlyBird, explorer, loyal, ritual, allRounder
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .nightOwl: "Night Owl"
+        case .earlyBird: "Early Bird"
+        case .explorer: "Explorer"
+        case .loyal: "Loyal Soul"
+        case .ritual: "Daily Ritual"
+        case .allRounder: "All-Rounder"
+        }
+    }
+
+    var detail: LocalizedStringKey {
+        switch self {
+        case .nightOwl: "Your music comes alive after 10 pm."
+        case .earlyBird: "You start the day with music, often before 9 am."
+        case .explorer: "You keep finding new artists."
+        case .loyal: "You know what you love and play it again and again."
+        case .ritual: "Music is part of every day for you."
+        case .allRounder: "A bit of everything, at any time of day."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .nightOwl: "moon.stars.fill"
+        case .earlyBird: "sunrise.fill"
+        case .explorer: "safari.fill"
+        case .loyal: "heart.fill"
+        case .ritual: "flame.fill"
+        case .allRounder: "circle.hexagongrid.fill"
+        }
+    }
+
+    static func from(_ insights: ListeningInsights) -> ListeningPersona {
+        let hourTotal = insights.hours.reduce(0, +)
+        guard hourTotal > 0, insights.totalPlays >= 10 else { return .allRounder }
+        func share(_ hours: [Int]) -> Double { hours.reduce(0) { $0 + insights.hours[$1] } / hourTotal }
+
+        let topFive = insights.songs.prefix(5).reduce(0) { $0 + $1.plays }
+        let distinctArtists = Double(insights.artists.count)
+        let scores: [(ListeningPersona, Double)] = [
+            (.nightOwl, share([22, 23, 0, 1, 2, 3]) / 0.35),
+            (.earlyBird, share([5, 6, 7, 8]) / 0.30),
+            (.explorer, distinctArtists / Double(insights.totalPlays) / 0.35),
+            (.loyal, Double(topFive) / Double(insights.totalPlays) / 0.35),
+            (.ritual, Double(insights.longestStreak) / 21),
+        ]
+        guard let best = scores.max(by: { $0.1 < $1.1 }), best.1 >= 1 else {
+            // Schwächere Treffer ab halber Stärke zählen noch, sonst Allrounder.
+            if let soft = scores.max(by: { $0.1 < $1.1 }), soft.1 >= 0.5 { return soft.0 }
+            return .allRounder
+        }
+        return best.0
+    }
+}
+
+/// Dieses Jahr gegen das Vorjahr: Top-Song beider Jahre, Aufsteiger und neu
+/// entdeckte Künstler (dieses Jahr gehört, vorher nie).
+struct YearOverYear {
+    var thisYear: Int
+    var topThisYear: ListeningStore.Track?
+    var topLastYear: ListeningStore.Track?
+    var riser: (track: ListeningStore.Track, gained: Int)?
+    var newArtists: [ListeningStore.NameEntry] = []
+
+    var isEmpty: Bool { topThisYear == nil && topLastYear == nil }
+
+    static func load(now: Date = Date()) -> YearOverYear {
+        let year = Calendar.current.component(.year, from: now)
+        var result = YearOverYear(thisYear: year)
+        var current: [String: ListeningStore.Track] = [:]
+        var previous: [String: ListeningStore.Track] = [:]
+        var artistsNow: [String: ListeningStore.NameEntry] = [:]
+        var artistsBefore = Set<String>()
+
+        for bucket in ListeningStore.shared.allMonths() {
+            guard let bucketYear = Int(bucket.month.prefix(4)) else { continue }
+            if bucketYear == year {
+                for track in bucket.tracks { current[track.id] = Self.merge(current[track.id], track) }
+                for artist in bucket.artists {
+                    let key = artist.name.lowercased()
+                    if var known = artistsNow[key] {
+                        known.ms += artist.ms
+                        known.plays += artist.plays
+                        if known.art == nil { known.art = artist.art }
+                        artistsNow[key] = known
+                    } else {
+                        artistsNow[key] = artist
+                    }
+                }
+            } else if bucketYear < year {
+                if bucketYear == year - 1 {
+                    for track in bucket.tracks { previous[track.id] = Self.merge(previous[track.id], track) }
+                }
+                for artist in bucket.artists { artistsBefore.insert(artist.name.lowercased()) }
+            }
+        }
+
+        result.topThisYear = current.values.max { $0.plays < $1.plays }
+        result.topLastYear = previous.values.max { $0.plays < $1.plays }
+        if let rise = current.values
+            .map({ ($0, $0.plays - (previous[$0.id]?.plays ?? 0)) })
+            .filter({ $0.1 >= 3 && previous[$0.0.id] != nil })
+            .max(by: { $0.1 < $1.1 }) {
+            result.riser = (rise.0, rise.1)
+        }
+        // Neue Künstler nur, wenn es überhaupt ältere Daten gibt.
+        if !artistsBefore.isEmpty {
+            result.newArtists = Array(
+                artistsNow.filter { !artistsBefore.contains($0.key) }
+                    .values.sorted { $0.ms > $1.ms }
+                    .prefix(6)
+            )
+        }
+        return result
+    }
+
+    private static func merge(_ known: ListeningStore.Track?, _ track: ListeningStore.Track) -> ListeningStore.Track {
+        guard var known else { return track }
+        known.plays += track.plays
+        known.ms += track.ms
+        if known.art == nil { known.art = track.art }
+        return known
+    }
+}
+
+/// Karte oben in der Hörstatistik: Persönlichkeit mit Symbol, das beim
+/// Erscheinen sanft aufspringt (unter Reduce Motion ruhig).
+struct PersonaCard: View {
+    let persona: ListeningPersona
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: persona.symbol)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 64)
+                .background(RedPalette.accent.gradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .scaleEffect(shown || reduceMotion ? 1 : 0.6)
+                .rotationEffect(.degrees(shown || reduceMotion ? 0 : -12))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your listening type")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(RedPalette.accent)
+                Text(persona.title)
+                    .font(.title2.weight(.heavy))
+                    .foregroundStyle(.white)
+                Text(persona.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.6).delay(0.15)) {
+                shown = true
+            }
+        }
+    }
+}
+
+/// Ergänzt den Minutenvergleich um Top-Songs, Aufsteiger und neue Künstler.
+struct YearOverYearDetails: View {
+    let data: YearOverYear
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let top = data.topThisYear {
+                line(label: "Top song this year", track: top)
+            }
+            if let top = data.topLastYear {
+                line(label: "Top song last year", track: top)
+            }
+            if let riser = data.riser {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Biggest climber")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(RedPalette.accent)
+                    Text(verbatim: "\(riser.track.title) – \(riser.track.artist)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text("\(riser.gained) more plays than last year")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if !data.newArtists.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("New to you this year")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(RedPalette.accent)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 12) {
+                            ForEach(data.newArtists, id: \.name) { artist in
+                                VStack(spacing: 4) {
+                                    ArtworkView(url: artist.art, data: nil, side: 64,
+                                                fallbackInitials: String(artist.name.prefix(1)))
+                                        .clipShape(Circle())
+                                    Text(verbatim: artist.name)
+                                        .font(.caption)
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 72)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func line(label: LocalizedStringKey, track: ListeningStore.Track) -> some View {
+        HStack(spacing: 10) {
+            ArtworkView(url: track.art, data: nil, side: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(RedPalette.accent)
+                Text(verbatim: track.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(verbatim: track.artist)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+}
