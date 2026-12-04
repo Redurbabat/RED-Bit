@@ -300,6 +300,10 @@ struct RedBitApp: App {
                     if url.absoluteString.contains("open-replay") {
                         appModel.replayPresented = true
                     }
+                    // Steuerelement „Top-Songs“ im Kontrollzentrum.
+                    if url.absoluteString.contains("play-top") {
+                        Task { _ = try? await PlayTopSongsIntent().perform() }
+                    }
                     // An invite is not joined on the spot: it is carried to the
                     // Listen Together screen, which shows who is in the party before
                     // a slot is committed. Same as upstream, where a link is consent

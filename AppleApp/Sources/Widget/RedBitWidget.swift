@@ -175,6 +175,9 @@ struct RedBitWidgetBundle: WidgetBundle {
     var body: some Widget {
         RedBitMediaWidget()
         RedBitStatsWidget()
+        #if os(iOS)
+        RedBitTopSongsControl()
+        #endif
     }
 }
 
@@ -193,3 +196,20 @@ struct WidgetTransportIntent: AppIntent {
         return .result()
     }
 }
+
+#if os(iOS)
+/// Steuerelement für Kontrollzentrum, Sperrbildschirm und Aktionstaste: mischt
+/// die eigenen Top-Songs. Öffnet die App über `bbtbit://play-top`, weil die
+/// Hördaten nur dort liegen. Texte deutsch (kein Katalog in der Erweiterung).
+struct RedBitTopSongsControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "RedBitTopSongsControl") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "bbtbit://play-top")!)) {
+                Label("Top-Songs", systemImage: "star.fill")
+            }
+        }
+        .displayName("Meine Top-Songs")
+        .description("Mischt deine meistgehörten Songs in RED Bit.")
+    }
+}
+#endif
