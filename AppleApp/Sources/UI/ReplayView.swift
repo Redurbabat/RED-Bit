@@ -946,6 +946,8 @@ private struct ReplayShareSheet: View {
                 } else {
                     ProgressView()
                 }
+                // Der ganze Rückblick als kurzes Video zum Teilen.
+                ReplayVideoShareButton(model: item.model)
                 Spacer()
             }
             .navigationTitle("Share")

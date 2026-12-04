@@ -104,6 +104,16 @@
         }
       }
     },
+    "%lld plays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Wiedergaben"
+          }
+        }
+      }
+    },
     "%lld×" : {
       "localizations" : {
         "de" : {
@@ -180,6 +190,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In diesen Ordner konnte nicht geschrieben werden."
+          }
+        }
+      }
+    },
+    "Create video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Video erstellen"
+          }
+        }
+      }
+    },
+    "Creating video…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video wird erstellt …"
           }
         }
       }
@@ -300,6 +330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Längste Serie"
+          }
+        }
+      }
+    },
+    "Made with RED Bit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellt mit RED Bit"
           }
         }
       }
@@ -474,6 +514,16 @@
         }
       }
     },
+    "Played %lld times" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-mal gespielt"
+          }
+        }
+      }
+    },
     "Played to the end" : {
       "localizations" : {
         "de" : {
@@ -524,6 +574,16 @@
         }
       }
     },
+    "Share video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video teilen"
+          }
+        }
+      }
+    },
     "Show Everything" : {
       "localizations" : {
         "de" : {
@@ -560,6 +620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf einen Tag, um zu sehen, was du gehört hast."
+          }
+        }
+      }
+    },
+    "The video could not be created." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Video konnte nicht erstellt werden."
           }
         }
       }
@@ -684,6 +754,16 @@
         }
       }
     },
+    "You listened to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast"
+          }
+        }
+      }
+    },
     "Your %@ in RED Bit" : {
       "localizations" : {
         "de" : {
@@ -694,12 +774,62 @@
         }
       }
     },
+    "Your top 5" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Top 5"
+          }
+        }
+      }
+    },
+    "Your top artist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Top-Künstler"
+          }
+        }
+      }
+    },
+    "Your top song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Top-Song"
+          }
+        }
+      }
+    },
+    "Your year in music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Musikjahr"
+          }
+        }
+      }
+    },
     "minutes" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuten"
+          }
+        }
+      }
+    },
+    "minutes of music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten Musik gehört"
           }
         }
       }
