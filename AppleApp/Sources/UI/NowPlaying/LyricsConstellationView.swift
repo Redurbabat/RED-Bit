@@ -163,6 +163,9 @@ struct ConstellationStage: View {
                 audioPosition: audioPosition ?? Double(positionMs) / 1000,
                 beats: beatTimes, historyIndex: historyIndex, historyDrag: historyDrag, peek: peek,
                 overview: manualMap, finale: finale, finaleStart: finaleStart, reduced: reduceMotion)
+                // Die Sternkarte liegt beim Neigen leicht tiefer als Kopfzeile und
+                // Bedienung; unter Reduce Motion und im Energiesparmodus aus.
+                .tiltParallax(depth: 12)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 12) {
                 if finale != nil {
