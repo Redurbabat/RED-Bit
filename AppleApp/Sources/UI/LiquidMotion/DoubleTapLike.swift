@@ -28,8 +28,8 @@ struct DoubleTapLike: ViewModifier {
             .simultaneousGesture(
                 TapGesture(count: 2).onEnded {
                     guard enabled else { return }
-                    if !isLiked { like() }
-                    Haptics.play(.tap)
+                    // Das Liken selbst gibt die Haptik; schon geliked nur ein Tippen.
+                    if isLiked { Haptics.play(.tap) } else { like() }
                     burst += 1
                     let token = burst
                     withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.55)) {

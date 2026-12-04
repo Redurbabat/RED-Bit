@@ -15,6 +15,8 @@ extension PlaybackController {
     /// The heart in the player, for whatever is playing.
     func toggleLike() {
         guard let vid = current?.videoId else { return }
+        // Spürbare Bestätigung: kräftiger beim Liken, leiser beim Entfernen.
+        Haptics.play(isLiked ? .toggleOff : .toggleOn)
         toggleLike(videoId: vid)
     }
 
