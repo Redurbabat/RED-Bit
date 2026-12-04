@@ -62,6 +62,14 @@ struct ListeningInsightsView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Listening Stats")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ShareLink(item: ListeningCSVFile(), preview: SharePreview("All plays (CSV)")) {
+                    Label("Export as CSV", systemImage: "tablecells")
+                }
+                .disabled(insights.events.isEmpty)
+            }
+        }
         .navigationDestination(for: InsightSongRoute.self) { route in
             if let track = insights.songs.first(where: { $0.id == route.id }) {
                 SongInsightView(track: track)
