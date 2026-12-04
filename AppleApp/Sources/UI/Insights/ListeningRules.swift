@@ -1,0 +1,144 @@
+import Foundation
+
+// Reine Rechenregeln der Hörstatistik, ohne SwiftUI. Die Ansichten dazu stehen in
+// ListeningPersona.swift; die CI prüft diese Datei mit scripts/listening-rules-verify.
+
+/// Hör-Persönlichkeit aus den eigenen Daten, ähnlich einer Jahresbilanz:
+/// Nachteule, Frühaufsteher, Entdecker, treue Seele, tägliches Ritual oder
+/// Allrounder. Jede Regel liefert eine Stärke; ab 1 gewinnt die stärkste,
+/// ab 0,5 zählt sie noch, darunter bleibt es beim Allrounder.
+enum ListeningPersona: String, CaseIterable {
+    case nightOwl, earlyBird, explorer, loyal, ritual, allRounder
+
+    /// Die eigentliche Regel, ohne SwiftUI, damit die CI sie prüfen kann.
+    static func pick(hours: [Double], totalPlays: Int, topFivePlays: Int,
+                     distinctArtists: Int, longestStreak: Int) -> ListeningPersona {
+        let hourTotal = hours.reduce(0, +)
+        guard hours.count == 24, hourTotal > 0, totalPlays >= 10 else { return .allRounder }
+        func share(_ picked: [Int]) -> Double { picked.reduce(0) { $0 + hours[$1] } / hourTotal }
+
+        let scores: [(ListeningPersona, Double)] = [
+            (.nightOwl, share([22, 23, 0, 1, 2, 3]) / 0.35),
+            (.earlyBird, share([5, 6, 7, 8]) / 0.30),
+            (.explorer, Double(distinctArtists) / Double(totalPlays) / 0.35),
+            (.loyal, Double(topFivePlays) / Double(totalPlays) / 0.35),
+            (.ritual, Double(longestStreak) / 21),
+        ]
+        guard let best = scores.max(by: { $0.1 < $1.1 }), best.1 >= 1 else {
+            // Schwächere Treffer ab halber Stärke zählen noch, sonst Allrounder.
+            if let soft = scores.max(by: { $0.1 < $1.1 }), soft.1 >= 0.5 { return soft.0 }
+            return .allRounder
+        }
+        return best.0
+    }
+}
+
+/// Dieses Jahr gegen das Vorjahr: Top-Song beider Jahre, Aufsteiger und neu
+/// entdeckte Künstler (dieses Jahr gehört, vorher nie).
+struct YearOverYear {
+    var thisYear: Int
+    var topThisYear: ListeningStore.Track?
+    var topLastYear: ListeningStore.Track?
+    var riser: (track: ListeningStore.Track, gained: Int)?
+    var newArtists: [ListeningStore.NameEntry] = []
+
+    var isEmpty: Bool { topThisYear == nil && topLastYear == nil }
+
+    static func compute(months: [ListeningStore.StoredBucket], year: Int) -> YearOverYear {
+        var result = YearOverYear(thisYear: year)
+        var current: [String: ListeningStore.Track] = [:]
+        var previous: [String: ListeningStore.Track] = [:]
+        var artistsNow: [String: ListeningStore.NameEntry] = [:]
+        var artistsBefore = Set<String>()
+
+        for bucket in months {
+            guard let bucketYear = Int(bucket.month.prefix(4)) else { continue }
+            if bucketYear == year {
+                for track in bucket.tracks { current[track.id] = Self.merge(current[track.id], track) }
+                for artist in bucket.artists {
+                    let key = artist.name.lowercased()
+                    if var known = artistsNow[key] {
+                        known.ms += artist.ms
+                        known.plays += artist.plays
+                        if known.art == nil { known.art = artist.art }
+                        artistsNow[key] = known
+                    } else {
+                        artistsNow[key] = artist
+                    }
+                }
+            } else if bucketYear < year {
+                if bucketYear == year - 1 {
+                    for track in bucket.tracks { previous[track.id] = Self.merge(previous[track.id], track) }
+                }
+                for artist in bucket.artists { artistsBefore.insert(artist.name.lowercased()) }
+            }
+        }
+
+        result.topThisYear = current.values.max { $0.plays < $1.plays }
+        result.topLastYear = previous.values.max { $0.plays < $1.plays }
+        if let rise = current.values
+            .map({ ($0, $0.plays - (previous[$0.id]?.plays ?? 0)) })
+            .filter({ $0.1 >= 3 && previous[$0.0.id] != nil })
+            .max(by: { $0.1 < $1.1 }) {
+            result.riser = (rise.0, rise.1)
+        }
+        // Neue Künstler nur, wenn es überhaupt ältere Daten gibt.
+        if !artistsBefore.isEmpty {
+            result.newArtists = Array(
+                artistsNow.filter { !artistsBefore.contains($0.key) }
+                    .values.sorted { $0.ms > $1.ms }
+                    .prefix(6)
+            )
+        }
+        return result
+    }
+
+    private static func merge(_ known: ListeningStore.Track?, _ track: ListeningStore.Track) -> ListeningStore.Track {
+        guard var known else { return track }
+        known.plays += track.plays
+        known.ms += track.ms
+        if known.art == nil { known.art = track.art }
+        return known
+    }
+}
+
+/// Die letzten sieben Tage: Minuten pro Tag, Summe, Vergleich zur Woche davor
+/// und der meistgespielte Song der Woche aus dem Abspielprotokoll.
+struct WeekRecap {
+    var days: [(label: String, minutes: Double)] = []
+    var total: Double = 0
+    var previous: Double = 0
+    var topTitle: String?
+    var topArtist: String?
+    var topCount = 0
+
+    static func compute(days: [Date: Double], events: [PlayEvent], now: Date,
+                        calendar: Calendar = .current) -> WeekRecap {
+        var result = WeekRecap()
+        let today = calendar.startOfDay(for: now)
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        for offset in (0..<7).reversed() {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let minutes = days[day] ?? 0
+            result.days.append((symbols[calendar.component(.weekday, from: day) - 1], minutes))
+            result.total += minutes
+        }
+        for offset in 7..<14 {
+            if let day = calendar.date(byAdding: .day, value: -offset, to: today) {
+                result.previous += days[day] ?? 0
+            }
+        }
+        if let start = calendar.date(byAdding: .day, value: -6, to: today) {
+            var counts: [String: (Int, PlayEvent)] = [:]
+            for event in events where event.startDate >= start {
+                counts[event.trackId] = ((counts[event.trackId]?.0 ?? 0) + 1, event)
+            }
+            if let best = counts.values.max(by: { $0.0 < $1.0 }) {
+                result.topTitle = best.1.title
+                result.topArtist = best.1.artist
+                result.topCount = best.0
+            }
+        }
+        return result
+    }
+}

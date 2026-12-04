@@ -1,12 +1,22 @@
 import SwiftUI
 
-/// Hör-Persönlichkeit aus den eigenen Daten, ähnlich einer Jahresbilanz:
-/// Nachteule, Frühaufsteher, Entdecker, treue Seele, tägliches Ritual oder
-/// Allrounder. Jede Regel liefert eine Stärke von 0 bis 1; die stärkste gewinnt,
-/// unter 0,5 bleibt es beim Allrounder. Rein rechnerisch, ohne Server.
-enum ListeningPersona: String, CaseIterable {
-    case nightOwl, earlyBird, explorer, loyal, ritual, allRounder
+// Texte, Symbole und Ansichten der Hörstatistik. Die Rechenregeln stehen in
+// ListeningRules.swift, damit die CI sie ohne SwiftUI prüfen kann.
 
+extension YearOverYear {
+    static func load(now: Date = Date()) -> YearOverYear {
+        compute(months: ListeningStore.shared.allMonths(), year: Calendar.current.component(.year, from: now))
+    }
+}
+
+extension WeekRecap {
+    static func load(_ insights: ListeningInsights, now: Date = Date()) -> WeekRecap {
+        compute(days: insights.days, events: insights.events, now: now)
+    }
+}
+
+/// Titel, Beschreibung und Symbol der Hör-Persönlichkeit.
+extension ListeningPersona {
     var title: LocalizedStringKey {
         switch self {
         case .nightOwl: "Night Owl"
@@ -41,95 +51,13 @@ enum ListeningPersona: String, CaseIterable {
     }
 
     static func from(_ insights: ListeningInsights) -> ListeningPersona {
-        let hourTotal = insights.hours.reduce(0, +)
-        guard hourTotal > 0, insights.totalPlays >= 10 else { return .allRounder }
-        func share(_ hours: [Int]) -> Double { hours.reduce(0) { $0 + insights.hours[$1] } / hourTotal }
-
-        let topFive = insights.songs.prefix(5).reduce(0) { $0 + $1.plays }
-        let distinctArtists = Double(insights.artists.count)
-        let scores: [(ListeningPersona, Double)] = [
-            (.nightOwl, share([22, 23, 0, 1, 2, 3]) / 0.35),
-            (.earlyBird, share([5, 6, 7, 8]) / 0.30),
-            (.explorer, distinctArtists / Double(insights.totalPlays) / 0.35),
-            (.loyal, Double(topFive) / Double(insights.totalPlays) / 0.35),
-            (.ritual, Double(insights.longestStreak) / 21),
-        ]
-        guard let best = scores.max(by: { $0.1 < $1.1 }), best.1 >= 1 else {
-            // Schwächere Treffer ab halber Stärke zählen noch, sonst Allrounder.
-            if let soft = scores.max(by: { $0.1 < $1.1 }), soft.1 >= 0.5 { return soft.0 }
-            return .allRounder
-        }
-        return best.0
-    }
-}
-
-/// Dieses Jahr gegen das Vorjahr: Top-Song beider Jahre, Aufsteiger und neu
-/// entdeckte Künstler (dieses Jahr gehört, vorher nie).
-struct YearOverYear {
-    var thisYear: Int
-    var topThisYear: ListeningStore.Track?
-    var topLastYear: ListeningStore.Track?
-    var riser: (track: ListeningStore.Track, gained: Int)?
-    var newArtists: [ListeningStore.NameEntry] = []
-
-    var isEmpty: Bool { topThisYear == nil && topLastYear == nil }
-
-    static func load(now: Date = Date()) -> YearOverYear {
-        let year = Calendar.current.component(.year, from: now)
-        var result = YearOverYear(thisYear: year)
-        var current: [String: ListeningStore.Track] = [:]
-        var previous: [String: ListeningStore.Track] = [:]
-        var artistsNow: [String: ListeningStore.NameEntry] = [:]
-        var artistsBefore = Set<String>()
-
-        for bucket in ListeningStore.shared.allMonths() {
-            guard let bucketYear = Int(bucket.month.prefix(4)) else { continue }
-            if bucketYear == year {
-                for track in bucket.tracks { current[track.id] = Self.merge(current[track.id], track) }
-                for artist in bucket.artists {
-                    let key = artist.name.lowercased()
-                    if var known = artistsNow[key] {
-                        known.ms += artist.ms
-                        known.plays += artist.plays
-                        if known.art == nil { known.art = artist.art }
-                        artistsNow[key] = known
-                    } else {
-                        artistsNow[key] = artist
-                    }
-                }
-            } else if bucketYear < year {
-                if bucketYear == year - 1 {
-                    for track in bucket.tracks { previous[track.id] = Self.merge(previous[track.id], track) }
-                }
-                for artist in bucket.artists { artistsBefore.insert(artist.name.lowercased()) }
-            }
-        }
-
-        result.topThisYear = current.values.max { $0.plays < $1.plays }
-        result.topLastYear = previous.values.max { $0.plays < $1.plays }
-        if let rise = current.values
-            .map({ ($0, $0.plays - (previous[$0.id]?.plays ?? 0)) })
-            .filter({ $0.1 >= 3 && previous[$0.0.id] != nil })
-            .max(by: { $0.1 < $1.1 }) {
-            result.riser = (rise.0, rise.1)
-        }
-        // Neue Künstler nur, wenn es überhaupt ältere Daten gibt.
-        if !artistsBefore.isEmpty {
-            result.newArtists = Array(
-                artistsNow.filter { !artistsBefore.contains($0.key) }
-                    .values.sorted { $0.ms > $1.ms }
-                    .prefix(6)
-            )
-        }
-        return result
-    }
-
-    private static func merge(_ known: ListeningStore.Track?, _ track: ListeningStore.Track) -> ListeningStore.Track {
-        guard var known else { return track }
-        known.plays += track.plays
-        known.ms += track.ms
-        if known.art == nil { known.art = track.art }
-        return known
+        pick(
+            hours: insights.hours,
+            totalPlays: insights.totalPlays,
+            topFivePlays: insights.songs.prefix(5).reduce(0) { $0 + $1.plays },
+            distinctArtists: insights.artists.count,
+            longestStreak: insights.longestStreak
+        )
     }
 }
 
@@ -307,47 +235,6 @@ struct MilestoneGrid: View {
                     : Text("\(Int(min(1, milestone.progress) * 100)) percent"))
             }
         }
-    }
-}
-
-/// Die letzten sieben Tage: Minuten pro Tag, Summe, Vergleich zur Woche davor
-/// und der meistgespielte Song der Woche aus dem Abspielprotokoll.
-struct WeekRecap {
-    var days: [(label: String, minutes: Double)] = []
-    var total: Double = 0
-    var previous: Double = 0
-    var topTitle: String?
-    var topArtist: String?
-    var topCount = 0
-
-    static func load(_ insights: ListeningInsights, now: Date = Date()) -> WeekRecap {
-        var result = WeekRecap()
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        for offset in (0..<7).reversed() {
-            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            let minutes = insights.days[day] ?? 0
-            result.days.append((symbols[calendar.component(.weekday, from: day) - 1], minutes))
-            result.total += minutes
-        }
-        for offset in 7..<14 {
-            if let day = calendar.date(byAdding: .day, value: -offset, to: today) {
-                result.previous += insights.days[day] ?? 0
-            }
-        }
-        if let start = calendar.date(byAdding: .day, value: -6, to: today) {
-            var counts: [String: (Int, PlayEvent)] = [:]
-            for event in insights.events where event.startDate >= start {
-                counts[event.trackId] = ((counts[event.trackId]?.0 ?? 0) + 1, event)
-            }
-            if let best = counts.values.max(by: { $0.0 < $1.0 }) {
-                result.topTitle = best.1.title
-                result.topArtist = best.1.artist
-                result.topCount = best.0
-            }
-        }
-        return result
     }
 }
 
