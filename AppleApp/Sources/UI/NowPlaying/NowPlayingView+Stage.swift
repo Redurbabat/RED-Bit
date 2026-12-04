@@ -14,7 +14,8 @@ import AppKit
 // The stage: artwork or lyrics, the side panel, and the playback deck.
 extension NowPlayingView {
     /// Takt der Lyrics-Bühne; siehe die Begründung am iPhone-Pfad unten.
-    static let lyricsFrameInterval: Double = 1.0 / 60.0
+    /// 60 Bilder pro Sekunde, im Energiesparmodus 30 (siehe `PowerState`).
+    static var lyricsFrameInterval: Double { PowerState.shared.lyricsFrameInterval }
 
     var desktopLyricsPane: some View {
         TimelineView(.animation(minimumInterval: NowPlayingView.lyricsFrameInterval, paused: !controller.isPlaying)) { timeline in

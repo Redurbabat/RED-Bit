@@ -361,7 +361,7 @@ private struct VinylRecord: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: !isCurrent || !controller.isPlaying || reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: !isCurrent || !controller.isPlaying || reduceMotion || PowerState.shared.lowPower)) { timeline in
             ZStack {
                 Circle().fill(.black)
                 ForEach(1..<7) { groove in

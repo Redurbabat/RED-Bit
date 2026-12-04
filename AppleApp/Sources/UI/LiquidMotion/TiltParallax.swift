@@ -16,7 +16,7 @@ struct TiltParallax: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        if reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled {
+        if reduceMotion || PowerState.shared.lowPower {
             content
         } else {
             TiltParallaxLayer(depth: depth) { content }

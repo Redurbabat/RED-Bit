@@ -1096,7 +1096,7 @@ private struct MixSheenBar: View {
         // Automix transition in progress. With Reduce Motion on it would be the
         // single most active thing on screen, so it is replaced by a static tint
         // that still reads as "something is happening here".
-        if reduceMotion {
+        if reduceMotion || PowerState.shared.lowPower {
             Capsule().fill(Color.white.opacity(0.22))
         } else {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in

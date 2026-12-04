@@ -120,7 +120,7 @@ struct MeshBackdrop: View {
         // App-Schalter und bei der System-Einstellung „Bewegung reduzieren“.
         // Der Farbwechsel selbst bewegt nichts und bleibt erhalten.
         var duration = first || reduceAnimation ? 0.0 : 1.5
-        if drift, !first, !reduceAnimation, !reduceMotion {
+        if drift, !first, !reduceAnimation, !reduceMotion, !PowerState.shared.lowPower {
             phaseFrom += Self.eased(Self.progress(now, since: driftStart, duration: 8)) * .pi * 0.45
             driftStart = now
             duration = 8.1
