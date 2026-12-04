@@ -54,6 +54,16 @@
         }
       }
     },
+    "%lld min today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Min. heute"
+          }
+        }
+      }
+    },
     "%lld min · %lld plays" : {
       "localizations" : {
         "de" : {
@@ -260,6 +270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tägliches Ritual"
+          }
+        }
+      }
+    },
+    "Day %lld in a row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %lld in Folge"
           }
         }
       }

@@ -22,6 +22,10 @@ struct HomeMemories {
         var id: String { artist.name }
     }
 
+    /// Für die Begrüßungszeile: Minuten heute und aktuelle Serie.
+    var todayMinutes = 0
+    var streak = 0
+
     var isEmpty: Bool { yearAgo.isEmpty && forgotten.isEmpty && artistMixes.isEmpty }
 
     static func load(now: Date = Date()) -> HomeMemories {
@@ -103,6 +107,10 @@ struct HomeMemories {
                 return ArtistMix(artist: artist, tracks: Array(tracks.prefix(20)))
             }
 
+        let insights = ListeningInsights.load(now: now)
+        result.todayMinutes = Int((insights.days[calendar.startOfDay(for: now)] ?? 0).rounded())
+        result.streak = insights.currentStreak
+
         let cutoff = (now.timeIntervalSince1970 - 60 * 24 * 60 * 60) * 1000
         result.forgotten = Array(
             totals.values
@@ -118,10 +126,14 @@ struct HomeMemories {
 /// die ganze Reihe. Leere Reihen erscheinen nicht.
 struct HomeMemoriesSection: View {
     @Environment(PlaybackController.self) private var controller
+    @Environment(AppModel.self) private var appModel
     @State private var memories = HomeMemories()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
+            if memories.streak > 0 || memories.todayMinutes > 0 {
+                statusChip
+            }
             if !memories.yearAgo.isEmpty {
                 row(title: memories.yearAgoTitle, symbol: "clock.arrow.circlepath", tracks: memories.yearAgo)
             }
@@ -133,6 +145,36 @@ struct HomeMemoriesSection: View {
             }
         }
         .task { memories = HomeMemories.load() }
+    }
+
+    /// Kleine Zeile mit Serie und Minuten heute; Tippen öffnet die Hörstatistik.
+    private var statusChip: some View {
+        Button { appModel.replayPresented = true } label: {
+            HStack(spacing: 14) {
+                if memories.streak > 0 {
+                    Label {
+                        Text("Day \(memories.streak) in a row")
+                    } icon: {
+                        Image(systemName: "flame.fill").foregroundStyle(RedPalette.accent)
+                    }
+                }
+                Label {
+                    Text("\(memories.todayMinutes) min today")
+                } icon: {
+                    Image(systemName: "headphones")
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.white.opacity(0.07), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .contentTransition(.numericText())
     }
 
     private func row(title: LocalizedStringKey, symbol: String, tracks: [ListeningStore.Track]) -> some View {
