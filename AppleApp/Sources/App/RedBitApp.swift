@@ -187,6 +187,7 @@ struct RedBitApp: App {
                     Task {
                         await LaunchReadiness.shared.waitForContent()
                         Task { await PageRequestCoordinator.shared.removeLegacyCache() }
+                        Task.detached(priority: .utility) { await ArtworkHandoffRepair.runIfNeeded() }
                         await AutomixModelStore.shared.refresh()
                         AutomixModelStore.shared.onChanged = {
                             Task {

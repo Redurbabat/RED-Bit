@@ -341,6 +341,17 @@ actor StreamFileCache {
         return out.sorted { $0.modified > $1.modified }.filter { seen.insert($0.videoId).inserted }
     }
 
+    /// Entfernt alle gespeicherten Cover neben den zwischengespeicherten Liedern.
+    /// Die Audiodateien bleiben; die Cover kommen beim nächsten Abspielen neu.
+    /// Für die einmalige Reparatur falsch zugeordneter Cover (`ArtworkHandoffRepair`).
+    func removeArtworkSidecars() {
+        artworkTasks.values.forEach { $0.task.cancel() }; artworkTasks.removeAll()
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent.hasSuffix(".artwork") || file.lastPathComponent.hasSuffix(".artwork.json") {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     /// Drops one track's cached audio and its manifest.
     func remove(_ videoId: String) {
         forget(videoId: videoId)

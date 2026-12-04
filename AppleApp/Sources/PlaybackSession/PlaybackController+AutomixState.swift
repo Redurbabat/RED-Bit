@@ -132,11 +132,15 @@ extension PlaybackController {
     }
 
     func refreshArtwork(_ entry: QueueEntry) {
-        let local = loadedSourcePath.flatMap { $0.hasPrefix("/") ? LocalArtwork.reference(path: $0) : nil }
+        // Der geladene Pfad gehört nur dann zu diesem Lied, wenn die Engine genau
+        // dieses Lied geladen hat. Sonst wäre das Cover neben der Datei das eines
+        // anderen Titels und würde hier dauerhaft beim falschen Lied gespeichert.
+        let ownPath = engineLoadedId == entry.id ? loadedSourcePath : nil
+        let local = ownPath.flatMap { $0.hasPrefix("/") ? LocalArtwork.reference(path: $0) : nil }
         guard let raw = entry.thumbnailUrl ?? local, !raw.isEmpty else { return }
         let sized = SharedArtwork.sized(raw, 544) ?? raw
         let headers = WebDavBridge.shared.playbackHeaders(fileUrl: sized)
-        let sourcePath = loadedSourcePath
+        let sourcePath = ownPath
         Task {
             var saved: Data?
             if let sourcePath { saved = await OfflineArtworkStore.shared.data(audioPath: sourcePath) }
