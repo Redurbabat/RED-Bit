@@ -392,3 +392,58 @@ struct WeekRecapView: View {
         }
     }
 }
+
+/// Tagesziel als Ring wie bei der Aktivität: Minuten heute gegen ein selbst
+/// gewähltes Ziel (Standard 30 Minuten, in 5er-Schritten von 5 bis 240).
+struct DailyGoalRing: View {
+    let minutesToday: Double
+    @AppStorage("redbit.stats.daily_goal") private var goal = 30
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+
+    private var progress: Double { minutesToday / Double(max(goal, 1)) }
+
+    var body: some View {
+        HStack(spacing: 18) {
+            ZStack {
+                Circle().stroke(RedPalette.accent.opacity(0.18), lineWidth: 12)
+                Circle()
+                    .trim(from: 0, to: grown || reduceMotion ? min(1, progress) : 0)
+                    .stroke(RedPalette.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                // Über 100 % läuft eine zweite, hellere Runde.
+                if progress > 1 {
+                    Circle()
+                        .trim(from: 0, to: grown || reduceMotion ? min(1, progress - 1) : 0)
+                        .stroke(Color(red: 1, green: 0.45, blue: 0.5),
+                                style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                Image(systemName: progress >= 1 ? "checkmark" : "headphones")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 76, height: 76)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Daily Goal")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(RedPalette.accent)
+                Text("\(Int(minutesToday.rounded())) of \(goal) min")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                Stepper(value: $goal, in: 5...240, step: 5) {
+                    Text("Change goal")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(16)
+        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .spring(response: 1.0, dampingFraction: 0.8).delay(0.2)) {
+                grown = true
+            }
+        }
+    }
+}

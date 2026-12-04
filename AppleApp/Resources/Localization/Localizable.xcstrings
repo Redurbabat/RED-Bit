@@ -144,6 +144,16 @@
         }
       }
     },
+    "%lld of %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Min."
+          }
+        }
+      }
+    },
     "%lld plays" : {
       "localizations" : {
         "de" : {
@@ -334,6 +344,16 @@
         }
       }
     },
+    "Change goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel ändern"
+          }
+        }
+      }
+    },
     "Choose a folder, for example in iCloud Drive. Your listening history then survives deleting the app." : {
       "localizations" : {
         "de" : {
@@ -370,6 +390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video wird erstellt …"
+          }
+        }
+      }
+    },
+    "Daily Goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesziel"
           }
         }
       }
