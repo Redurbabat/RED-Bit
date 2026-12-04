@@ -208,6 +208,16 @@ extension SettingsView {
                 .padding(.vertical, 4)
             }
         }
+        #if os(iOS)
+        rows.row("Frame Rate Overlay", "fps", "frame rate", "hitch", "smooth", "performance", "measure") {
+            SettingsToggleLine(
+                glyph: .performance,
+                title: "Frame Rate Overlay",
+                subtitle: "Shows frames per second and hitches in the corner, to check how smooth RED Bit runs.",
+                isOn: $frameRateOverlay
+            )
+        }
+        #endif
     }
 
     // MARK: - Local music

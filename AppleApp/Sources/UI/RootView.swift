@@ -82,7 +82,14 @@ struct RootView: View {
     // expression as Music Island. Otherwise Xcode's SwiftUI type checker
     // times out while archiving the iPhone target.
     var body: some View {
+        #if os(iOS)
         decoratedRoot
+            // Messanzeige für Bildrate und Hänger, nur wenn in den Einstellungen
+            // unter Leistung eingeschaltet; nimmt keine Berührungen an.
+            .overlay(alignment: .topLeading) { FrameRateHUD() }
+        #else
+        decoratedRoot
+        #endif
     }
 
     // iPhone: the floating music surface grows out of the native top-left

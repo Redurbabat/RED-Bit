@@ -34,6 +34,16 @@
         }
       }
     },
+    "%lld fps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld fps"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "localizations" : {
         "de" : {
@@ -50,6 +60,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Min. · %lld Wiedergaben"
+          }
+        }
+      }
+    },
+    "%lld ms" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ms"
           }
         }
       }
@@ -180,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zum ersten Mal gehört"
+          }
+        }
+      }
+    },
+    "Frame Rate Overlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildraten-Anzeige"
           }
         }
       }
@@ -390,6 +420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles zeigen"
+          }
+        }
+      }
+    },
+    "Shows frames per second and hitches in the corner, to check how smooth RED Bit runs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Bilder pro Sekunde und Hänger in der Ecke, um zu prüfen, wie flüssig RED Bit läuft."
           }
         }
       }

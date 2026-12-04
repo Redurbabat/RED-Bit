@@ -275,3 +275,26 @@ Der Befehl ist im CI-PR-Workflow eingetragen, wurde hier aber **NICHT AUSGEFÜHR
 
 **Status:** Apple-SDK-Kompilierung, Simulator, Hardware-Island, signierte IPA und Audiowiedergabe: **NICHT GETESTET**; keine zusätzlichen kostenpflichtigen CI-Läufe.
 
+
+## Flüssigkeit messen (Plan „flüssiger, 3D, Bilder“, Stufe 0)
+
+Gleicher Ablauf vor und nach jeder Änderung an Bewegung oder Bildern, damit
+„flüssiger“ eine Messung ist und kein Eindruck.
+
+1. Einstellungen → Darstellung → Leistung → **Bildraten-Anzeige** einschalten.
+   Oben links erscheinen Bilder pro Sekunde, das schlechteste Bild der letzten
+   halben Sekunde in ms und die gezählten Hänger (Bild > 50 ms).
+2. Messweg, je etwa 30 s:
+   - Startseite von oben nach unten und zurück scrollen.
+   - Player zehnmal öffnen und schließen (Mini-Player ↔ Vollbild).
+   - Zehn Songs wechseln, Lyrics offen.
+   - Sternbild 30 s laufen lassen, Galaxy in der Bibliothek drehen.
+   - Hörstatistik öffnen, Kalender und Songseiten durchblättern.
+3. Werte ins Protokoll: fps (Ziel 120 auf ProMotion, sonst 60), schlechtestes
+   Bild, Zahl der Hänger je Abschnitt. Gerät, iOS-Version, Energiesparmodus
+   an/aus und Reduce Motion an/aus notieren.
+4. Für Ursachen: Instruments → Animation Hitches bzw. Time Profiler am Mac mit
+   angeschlossenem iPhone. Jeder Hänger erscheint dort zusätzlich als Signpost
+   „Hitch“ (Kategorie Smoothness).
+
+Ergebnisse am Gerät bleiben NICHT GETESTET, bis sie hier eingetragen sind.
