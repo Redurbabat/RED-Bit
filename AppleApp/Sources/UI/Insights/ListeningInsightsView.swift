@@ -55,6 +55,11 @@ struct ListeningInsightsView: View {
                         InsightBars(values: insights.hours, labels: Self.hourLabels, unit: "min", height: 90)
                     }
                     monthSection
+                    if insights.months.count > 1 {
+                        InsightSection(title: "Compare Months") {
+                            MonthComparisonView(months: insights.months)
+                        }
+                    }
                     yearComparison
                     InsightSection(title: "Milestones") {
                         MilestoneGrid(milestones: ListeningMilestone.all(from: insights))

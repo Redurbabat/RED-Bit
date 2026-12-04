@@ -364,6 +364,16 @@
         }
       }
     },
+    "Compare Months" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monate vergleichen"
+          }
+        }
+      }
+    },
     "Could not write to this folder." : {
       "localizations" : {
         "de" : {

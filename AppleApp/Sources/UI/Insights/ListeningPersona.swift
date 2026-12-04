@@ -447,3 +447,71 @@ struct DailyGoalRing: View {
         }
     }
 }
+
+/// Zwei Monate nebeneinander: Minuten, Wiedergaben, Top-Song und neue
+/// Künstler. Standard ist der laufende gegen den vorherigen Monat.
+struct MonthComparisonView: View {
+    let months: [ListeningInsights.MonthRow]
+    @State private var leftKey: String?
+    @State private var rightKey: String?
+
+    private var ordered: [ListeningInsights.MonthRow] { months.sorted { $0.key > $1.key } }
+    private var left: ListeningInsights.MonthRow? {
+        ordered.first { $0.key == leftKey } ?? ordered.dropFirst().first
+    }
+    private var right: ListeningInsights.MonthRow? {
+        ordered.first { $0.key == rightKey } ?? ordered.first
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            column(left, selection: $leftKey)
+            column(right, selection: $rightKey)
+        }
+    }
+
+    private func column(_ month: ListeningInsights.MonthRow?, selection: Binding<String?>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Menu {
+                ForEach(ordered) { row in
+                    Button {
+                        selection.wrappedValue = row.key
+                    } label: {
+                        Text(row.date.formatted(.dateTime.month(.wide).year()))
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(month?.date.formatted(.dateTime.month(.abbreviated).year()) ?? "–")
+                        .font(.subheadline.weight(.bold))
+                    Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(RedPalette.accent)
+            }
+            if let month {
+                Text("\(Int(month.minutes.rounded())) min")
+                    .font(.title3.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText())
+                Text("\(month.plays) plays")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let top = month.top {
+                    Text(verbatim: top.title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                }
+                if !month.newArtists.isEmpty {
+                    Text("\(month.newArtists.count) new artists")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .animation(.snappy, value: month?.key)
+    }
+}
