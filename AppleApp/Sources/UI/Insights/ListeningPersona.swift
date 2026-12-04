@@ -515,3 +515,97 @@ struct MonthComparisonView: View {
         .animation(.snappy, value: month?.key)
     }
 }
+
+/// Genre-Verlauf: Anteil der vier stärksten Genres je Monat (letzte 12), als
+/// gestapelte Säulen. Nur sichtbar, wenn Replay Genres kennt (Last.fm-Schlüssel
+/// in den Einstellungen und Genres eingeschaltet).
+struct GenreTrend {
+    struct Month: Identifiable {
+        let key: String
+        let date: Date
+        let shares: [Double]
+        var id: String { key }
+    }
+
+    var genres: [String] = []
+    var months: [Month] = []
+
+    var isEmpty: Bool { genres.isEmpty || months.count < 2 }
+
+    @MainActor
+    static func load() -> GenreTrend {
+        let store = ListeningStore.shared
+        guard ArtistFacts.genresEnabled, !store.knownGenres.isEmpty else { return GenreTrend() }
+        let buckets = store.allMonths().sorted { $0.month < $1.month }.suffix(12)
+        var perMonth: [(String, [String: Double])] = []
+        var overall: [String: Double] = [:]
+        for bucket in buckets {
+            var ms: [String: Double] = [:]
+            for artist in bucket.artists {
+                for genre in store.knownGenres[artist.name] ?? [] {
+                    ms[genre, default: 0] += artist.ms
+                    overall[genre, default: 0] += artist.ms
+                }
+            }
+            perMonth.append((bucket.month, ms))
+        }
+        let top = overall.sorted { $0.value > $1.value }.prefix(4).map(\.key)
+        guard !top.isEmpty else { return GenreTrend() }
+        var result = GenreTrend(genres: top)
+        for (key, ms) in perMonth {
+            guard let date = ListeningInsights.monthDate(key) else { continue }
+            let total = top.reduce(0) { $0 + (ms[$1] ?? 0) }
+            let shares = top.map { total > 0 ? (ms[$0] ?? 0) / total : 0 }
+            result.months.append(Month(key: key, date: date, shares: shares))
+        }
+        return result
+    }
+}
+
+struct GenreTrendView: View {
+    let trend: GenreTrend
+
+    private static let colors: [Color] = [
+        RedPalette.accent,
+        Color(red: 1, green: 0.55, blue: 0.4),
+        Color(red: 0.55, green: 0.45, blue: 1),
+        Color(red: 0.35, green: 0.8, blue: 0.75),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(trend.months) { month in
+                    VStack(spacing: 4) {
+                        VStack(spacing: 0) {
+                            ForEach(Array(Array(month.shares.enumerated()).reversed()), id: \.offset) { index, share in
+                                Self.colors[index % Self.colors.count]
+                                    .frame(height: max(0, 110 * share))
+                            }
+                        }
+                        .frame(height: 110, alignment: .bottom)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        Text(month.date.formatted(.dateTime.month(.narrow)))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            HStack(spacing: 12) {
+                ForEach(Array(trend.genres.enumerated()), id: \.offset) { index, genre in
+                    HStack(spacing: 4) {
+                        Circle().fill(Self.colors[index % Self.colors.count]).frame(width: 8, height: 8)
+                        Text(verbatim: genre.capitalized)
+                            .font(.caption)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Genre trend"))
+        .accessibilityValue(Text(verbatim: trend.genres.joined(separator: ", ")))
+    }
+}

@@ -544,6 +544,26 @@
         }
       }
     },
+    "Genre trend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genre-Verlauf"
+          }
+        }
+      }
+    },
+    "Genres over Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genres im Zeitverlauf"
+          }
+        }
+      }
+    },
     "In your Top 5 for %lld months in a row" : {
       "localizations" : {
         "de" : {

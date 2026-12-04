@@ -32,6 +32,7 @@ struct ListeningInsightsView: View {
     @State private var shownMinutes = 0
     @State private var shownPlays = 0
     @State private var appeared = false
+    @State private var genreTrend = GenreTrend()
     @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
@@ -61,6 +62,11 @@ struct ListeningInsightsView: View {
                         }
                     }
                     yearComparison
+                    if !genreTrend.isEmpty {
+                        InsightSection(title: "Genres over Time") {
+                            GenreTrendView(trend: genreTrend)
+                        }
+                    }
                     InsightSection(title: "Milestones") {
                         MilestoneGrid(milestones: ListeningMilestone.all(from: insights))
                     }
@@ -104,6 +110,7 @@ struct ListeningInsightsView: View {
             guard !loaded else { return }
             insights = ListeningInsights.load()
             yearOverYear = YearOverYear.load()
+            genreTrend = GenreTrend.load()
             if !insights.years.contains(year), let newest = insights.years.first { year = newest }
             loaded = true
             reveal()
