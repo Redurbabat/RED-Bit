@@ -23,7 +23,19 @@ struct LibraryGridView: View {
         case defaultOrder = "Default"
         case titleAsc = "Title (A–Z)"
         case titleDesc = "Title (Z–A)"
+        case mostPlayed = "Most Played"
         var id: String { rawValue }
+    }
+
+    /// Hörzeit je Album- und Künstlername über alle gespeicherten Monate.
+    private static func listeningByName() -> [String: Double] {
+        var totals: [String: Double] = [:]
+        for bucket in ListeningStore.shared.allMonths() {
+            for entry in bucket.albums + bucket.artists {
+                totals[entry.name.lowercased(), default: 0] += entry.ms
+            }
+        }
+        return totals
     }
 
     private var sortedAndFilteredItems: [ShelfCard] {
@@ -49,6 +61,16 @@ struct LibraryGridView: View {
             result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         case .titleDesc:
             result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedDescending }
+        case .mostPlayed:
+            // Nach eigener Hörzeit aus den Replay-Daten (Alben und Künstler
+            // nach Namen); Ungehörtes behält seine Reihenfolge am Ende.
+            let heard = Self.listeningByName()
+            let ranked = result.enumerated().sorted { a, b in
+                let am = heard[a.element.title.lowercased()] ?? 0
+                let bm = heard[b.element.title.lowercased()] ?? 0
+                return am == bm ? a.offset < b.offset : am > bm
+            }
+            result = ranked.map(\.element)
         }
         return result
     }
@@ -77,7 +99,7 @@ struct LibraryGridView: View {
                 Menu {
                     Picker("Sort by", selection: $sortOrder) {
                         ForEach(SortOrder.allCases) { order in
-                            Text(order.rawValue).tag(order)
+                            Text(LocalizedStringKey(order.rawValue)).tag(order)
                         }
                     }
                 } label: {
@@ -100,7 +122,7 @@ struct LibraryGridView: View {
                 Menu {
                     Picker("Sort by", selection: $sortOrder) {
                         ForEach(SortOrder.allCases) { order in
-                            Text(order.rawValue).tag(order)
+                            Text(LocalizedStringKey(order.rawValue)).tag(order)
                         }
                     }
                 } label: {
