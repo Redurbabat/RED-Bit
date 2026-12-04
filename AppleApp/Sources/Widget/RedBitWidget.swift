@@ -174,6 +174,7 @@ struct RedBitMediaWidget: Widget {
 struct RedBitWidgetBundle: WidgetBundle {
     var body: some Widget {
         RedBitMediaWidget()
+        RedBitStatsWidget()
     }
 }
 

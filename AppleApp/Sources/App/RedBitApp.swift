@@ -246,6 +246,8 @@ struct RedBitApp: App {
                         // Hördaten in den gewählten Sicherungsordner, höchstens alle 6 h.
                         ListeningStore.shared.persist()
                         AutoBackup.backupIfDue()
+                        // Hörstatistik-Widget mit frischen Werten versorgen.
+                        ListeningWidgetPublisher.publish()
                         // Keep the offer current as the app goes away. The
                         // playhead is written at save time, so this is about the
                         // track and the paused/running state.
@@ -291,6 +293,10 @@ struct RedBitApp: App {
                             PlatformSettings.shared.putString(key: "last_player_screen", value: "LYRICS")
                         }
                         appModel.nowPlayingPresented = true
+                    }
+                    // Das Hörstatistik-Widget öffnet Replay.
+                    if url.absoluteString.contains("open-replay") {
+                        appModel.replayPresented = true
                     }
                     // An invite is not joined on the spot: it is carried to the
                     // Listen Together screen, which shows who is in the party before
