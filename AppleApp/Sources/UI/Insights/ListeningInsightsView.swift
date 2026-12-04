@@ -32,6 +32,7 @@ struct ListeningInsightsView: View {
     @State private var shownMinutes = 0
     @State private var shownPlays = 0
     @State private var appeared = false
+    @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
         ScrollView {
@@ -40,6 +41,7 @@ struct ListeningInsightsView: View {
                     emptyState
                 } else {
                     headline
+                    PersonaCard(persona: ListeningPersona.from(insights))
                     calendarSection
                     streakSection
                     InsightSection(title: "Weekdays") {
@@ -81,6 +83,7 @@ struct ListeningInsightsView: View {
         .task {
             guard !loaded else { return }
             insights = ListeningInsights.load()
+            yearOverYear = YearOverYear.load()
             if !insights.years.contains(year), let newest = insights.years.first { year = newest }
             loaded = true
             reveal()
@@ -208,6 +211,10 @@ struct ListeningInsightsView: View {
                 appeared: appeared,
                 reduceMotion: reduceMotion
             )
+            if !yearOverYear.isEmpty {
+                YearOverYearDetails(data: yearOverYear)
+                    .padding(.top, 6)
+            }
         }
     }
 
