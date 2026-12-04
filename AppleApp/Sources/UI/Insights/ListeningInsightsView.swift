@@ -52,6 +52,9 @@ struct ListeningInsightsView: View {
                     }
                     monthSection
                     yearComparison
+                    InsightSection(title: "Milestones") {
+                        MilestoneGrid(milestones: ListeningMilestone.all(from: insights))
+                    }
                     artistsSection
                     songsSection
                     recentSection

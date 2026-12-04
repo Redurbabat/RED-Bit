@@ -246,3 +246,66 @@ struct YearOverYearDetails: View {
         }
     }
 }
+
+/// Meilensteine als Abzeichen: Minuten, Wiedergaben eines Songs, Künstler und
+/// Serien. Erreichte leuchten rot, offene zeigen, wie weit es noch ist.
+struct ListeningMilestone: Identifiable {
+    let id: String
+    let title: LocalizedStringKey
+    let symbol: String
+    let progress: Double
+
+    var reached: Bool { progress >= 1 }
+
+    static func all(from insights: ListeningInsights) -> [ListeningMilestone] {
+        let minutes = insights.totalMinutes
+        let topPlays = Double(insights.songs.map(\.plays).max() ?? 0)
+        let artists = Double(insights.artists.count)
+        let streak = Double(insights.longestStreak)
+        return [
+            .init(id: "m100", title: "100 minutes", symbol: "clock.fill", progress: minutes / 100),
+            .init(id: "m1000", title: "1,000 minutes", symbol: "clock.badge.checkmark.fill", progress: minutes / 1_000),
+            .init(id: "m10000", title: "10,000 minutes", symbol: "crown.fill", progress: minutes / 10_000),
+            .init(id: "p50", title: "One song 50 times", symbol: "repeat", progress: topPlays / 50),
+            .init(id: "p100", title: "One song 100 times", symbol: "repeat.circle.fill", progress: topPlays / 100),
+            .init(id: "a50", title: "50 artists", symbol: "person.3.fill", progress: artists / 50),
+            .init(id: "s7", title: "7 days in a row", symbol: "flame", progress: streak / 7),
+            .init(id: "s30", title: "30 days in a row", symbol: "flame.fill", progress: streak / 30),
+        ]
+    }
+}
+
+struct MilestoneGrid: View {
+    let milestones: [ListeningMilestone]
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
+            ForEach(milestones) { milestone in
+                VStack(spacing: 8) {
+                    ZStack {
+                        Circle()
+                            .stroke(.white.opacity(0.12), lineWidth: 5)
+                        Circle()
+                            .trim(from: 0, to: min(1, milestone.progress))
+                            .stroke(RedPalette.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Image(systemName: milestone.symbol)
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(milestone.reached ? RedPalette.accent : .white.opacity(0.45))
+                    }
+                    .frame(width: 60, height: 60)
+                    Text(milestone.title)
+                        .font(.caption.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(milestone.reached ? .white : .secondary)
+                        .lineLimit(2)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(milestone.title))
+                .accessibilityValue(milestone.reached
+                    ? Text("Reached")
+                    : Text("\(Int(min(1, milestone.progress) * 100)) percent"))
+            }
+        }
+    }
+}
