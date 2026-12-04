@@ -218,8 +218,45 @@ struct HomeMemoriesSection: View {
 
     /// Runde Karten je Künstler; Tippen mischt deine Songs von ihm, danach
     /// führt das Autoplay mit verwandter Musik weiter.
+    /// Großes Banner für deinen Top-Künstler der letzten Wochen: Foto über die
+    /// ganze Breite, Name unten links, Tippen startet seinen Mix.
+    @ViewBuilder
+    private var artistBanner: some View {
+        if let mix = memories.artistMixes.first {
+            Button { playMix(mix) } label: {
+                ZStack(alignment: .bottomLeading) {
+                    ArtworkView(url: mix.artist.art ?? mix.tracks.first?.art, data: nil, side: nil, fill: true,
+                                fallbackInitials: String(mix.artist.name.prefix(1)))
+                        .frame(height: 170)
+                        .clipped()
+                    LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your artist right now")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.8))
+                        Text(verbatim: mix.artist.name)
+                            .font(.title2.weight(.heavy))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                    }
+                    .padding(14)
+                    Image(systemName: "play.circle.fill")
+                        .font(.system(size: 36))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(14)
+                }
+                .frame(height: 170)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Mix: \(mix.artist.name)"))
+        }
+    }
+
     private var mixRow: some View {
         VStack(alignment: .leading, spacing: 10) {
+            artistBanner
             Label("More Like This", systemImage: "sparkles")
                 .font(.title3.weight(.bold))
             ScrollView(.horizontal, showsIndicators: false) {

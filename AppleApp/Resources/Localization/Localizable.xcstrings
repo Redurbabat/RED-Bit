@@ -1314,6 +1314,16 @@
         }
       }
     },
+    "Your artist right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Künstler gerade"
+          }
+        }
+      }
+    },
     "Your listening type" : {
       "localizations" : {
         "de" : {
