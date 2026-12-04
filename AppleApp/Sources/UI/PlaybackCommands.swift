@@ -204,6 +204,10 @@ struct PlaybackCommands: Commands {
             Divider()
 
             Button("Replay") { appModel.openReplay() }
+            Button("Play My Top Songs") {
+                Task { _ = try? await PlayTopSongsIntent().perform() }
+            }
+            .keyboardShortcut("t", modifiers: [.command, .option])
             Button("Listen Together") { appModel.listenTogetherPresented = true }
         }
 
