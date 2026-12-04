@@ -13,54 +13,11 @@ import AppKit
 
 // Position, volume and transport controls, the More menu, and nerd stats.
 extension NowPlayingView {
+    /// Fortschritt und Zeiten in einer eigenen kleinen Ansicht: Nur sie liest
+    /// die laufende Position, damit nicht der ganze Player bei jedem Takt neu
+    /// berechnet wird.
     var positionControls: some View {
-        VStack(spacing: 6) {
-            ThinSlider(
-                value: controller.position,
-                maximum: controller.duration,
-                mixing: controller.smartMixInProgress,
-                transitionWindow: controller.smartTransitionWindow.flatMap { w in
-                    w.end > w.start ? w.start...w.end : nil
-                },
-                onEditingChanged: { controller.seek(to: $0) },
-                onDraggingChanged: { dragging in
-                    lyricsScrubbing = dragging
-                    if !dragging { lyricsControlActivity += 1 }
-                }
-            )
-            .tint(.white)
-            // Zeitangaben und Automix-Status teilen sich eine feste Zeile.
-            // Ein eintreffendes Übergangsfenster darf den Seek-/Transportblock
-            // nicht mehr durch eine zusätzliche Zeile verschieben.
-            HStack(spacing: 8) {
-                Text(Self.timestamp(controller.position))
-                    .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: 0)
-                if controller.automixEnabled, controller.smartTransitionWindow != nil || controller.smartMixInProgress {
-                    let window = controller.smartTransitionWindow ?? TransitionWindow(start: 0, end: 0)
-                    AutomixWeave(
-                        start: window.start, end: window.end,
-                        position: controller.position,
-                        tier: controller.analysisTier,
-                        reason: controller.transitionReason,
-                        isMixing: controller.smartMixInProgress
-                    )
-                    .frame(maxWidth: 200)
-                }
-                Spacer(minLength: 0)
-                Text(remainingLabel)
-                    .fixedSize(horizontal: true, vertical: false)
-            }
-            .frame(minHeight: 44)
-            .font(.caption.monospacedDigit().weight(.medium))
-            .foregroundStyle(.white.opacity(0.7))
-            .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
-        }
-    }
-
-    private var remainingLabel: String {
-        guard controller.duration > 0 else { return "-0:00" }
-        return "-\(Self.timestamp(max(0, controller.duration - controller.position)))"
+        PlayerPositionControls(scrubbing: $lyricsScrubbing, controlActivity: $lyricsControlActivity)
     }
 
     /// The iOS volume row: upstream `VolumeRow` in the hairline capsule style
@@ -333,5 +290,78 @@ extension NowPlayingView {
             parts.append(String(format: "in at %@", QueueEntry.formatDuration(cue)))
         }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// Der Positionsbalken des Players samt Zeiten und Automix-Anzeige.
+struct PlayerPositionControls: View {
+    @Environment(PlaybackController.self) private var controller
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Binding var scrubbing: Bool
+    @Binding var controlActivity: Int
+    /// Coverfarbe, leicht in den gespielten Teil gemischt.
+    @State private var accent: Color?
+
+    private var fill: Color {
+        guard let accent, !reduceTransparency else { return .white }
+        return Color.white.mix(with: accent, by: 0.35)
+    }
+
+    private var remainingLabel: String {
+        guard controller.duration > 0 else { return "-0:00" }
+        return "-\(NowPlayingView.timestamp(max(0, controller.duration - controller.position)))"
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ThinSlider(
+                value: controller.position,
+                maximum: controller.duration,
+                mixing: controller.smartMixInProgress,
+                transitionWindow: controller.smartTransitionWindow.flatMap { w in
+                    w.end > w.start ? w.start...w.end : nil
+                },
+                fill: fill,
+                onEditingChanged: { controller.seek(to: $0) },
+                onDraggingChanged: { dragging in
+                    scrubbing = dragging
+                    if !dragging { controlActivity += 1 }
+                }
+            )
+            .tint(.white)
+            .animation(.easeInOut(duration: 0.6), value: accent)
+            // Zeitangaben und Automix-Status teilen sich eine feste Zeile.
+            // Ein eintreffendes Übergangsfenster darf den Seek-/Transportblock
+            // nicht mehr durch eine zusätzliche Zeile verschieben.
+            HStack(spacing: 8) {
+                Text(NowPlayingView.timestamp(controller.position))
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                if controller.automixEnabled, controller.smartTransitionWindow != nil || controller.smartMixInProgress {
+                    let window = controller.smartTransitionWindow ?? TransitionWindow(start: 0, end: 0)
+                    AutomixWeave(
+                        start: window.start, end: window.end,
+                        position: controller.position,
+                        tier: controller.analysisTier,
+                        reason: controller.transitionReason,
+                        isMixing: controller.smartMixInProgress
+                    )
+                    .frame(maxWidth: 200)
+                }
+                Spacer(minLength: 0)
+                Text(remainingLabel)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+            .frame(minHeight: 44)
+            .font(.caption.monospacedDigit().weight(.medium))
+            .foregroundStyle(.white.opacity(0.7))
+            .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+        }
+        .task(id: controller.current?.id) {
+            let entry = controller.current
+            accent = await ArtworkPalette.accent(
+                data: entry?.artworkData, url: entry?.thumbnailUrl, seed: entry?.id.hashValue ?? 0
+            )
+        }
     }
 }

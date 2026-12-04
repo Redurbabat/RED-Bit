@@ -1011,6 +1011,8 @@ struct ThinSlider: View {
     var label: String = "Playback position"
     var mixing: Bool = false
     var transitionWindow: ClosedRange<Double>? = nil
+    /// Farbe des gespielten Teils; im Player leicht in Richtung Coverfarbe.
+    var fill: Color = .white
     var onEditingChanged: (Double) -> Void
     var onDraggingChanged: (Bool) -> Void = { _ in }
 
@@ -1039,7 +1041,7 @@ struct ThinSlider: View {
                 }
                 if fraction > 0 {
                     Capsule()
-                        .fill(Color.white.opacity(0.92))
+                        .fill(fill.opacity(0.92))
                         .overlay {
                             if mixing && !dragging { MixSheenBar().opacity(0.35) }
                         }
