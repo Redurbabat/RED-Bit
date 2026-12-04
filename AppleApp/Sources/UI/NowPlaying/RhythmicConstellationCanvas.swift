@@ -116,7 +116,21 @@ private struct ConstellationScene: View, Animatable {
                 drawBolt(in: &context, points: points, progress: bolt, elapsed: elapsed, accent: accent)
                 let flash = ConstellationVoiceLayout.flash(elapsed: elapsed) * 0.2 + (bolt > 0 && bolt < 1 ? 0.04 : 0)
                 if flash > 0 {
-                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(flash)))
+                    // Ein leiser Schleier über alles und ein heller Kern am
+                    // letzten Stern, in dem der Blitz einschlägt.
+                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(flash * 0.5)))
+                    if let target = points.last {
+                        let radius = max(size.width, size.height) * 0.6
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: target.x - radius, y: target.y - radius,
+                                                   width: radius * 2, height: radius * 2)),
+                            with: .radialGradient(
+                                Gradient(colors: [.white.opacity(min(0.85, flash * 3)),
+                                                  accent.opacity(flash * 1.2), .clear]),
+                                center: target, startRadius: 0, endRadius: radius
+                            )
+                        )
+                    }
                 }
             }
         } else {
