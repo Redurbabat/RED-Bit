@@ -106,6 +106,34 @@ jobs:
           printf 'xcodebuild exit code: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
           printf 'Dieser Check kompiliert die macOS-App. Installation und hörbares Audio: NICHT GETESTET.\n' >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
+      - name: Mac-App als DMG zum Testen verpacken (ad-hoc signiert)
+        id: dmg
+        if: ${{ success() }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/.*MARKETING_VERSION: "\([0-9.]*\)".*/\1/p' AppleApp/project.yml | head -n 1)"
+          app="$RUNNER_TEMP/RED-Bit-Mac-DerivedData/Build/Products/Debug/RedBit.app"
+          test -d "$app"
+          stage="$RUNNER_TEMP/RED-Bit-DMG-Stage"
+          out="$RUNNER_TEMP/RED-Bit-DMG"
+          rm -rf "$stage" "$out"
+          mkdir -p "$stage" "$out"
+          ditto "$app" "$stage/RED Bit.app"
+          codesign --force --deep --sign - "$stage/RED Bit.app"
+          ln -s /Applications "$stage/Programme"
+          short="${GITHUB_SHA:0:7}"
+          hdiutil create -volname "RED Bit" -srcfolder "$stage" -format UDZO -ov \
+            "$out/RedBit-$version-$short-mac-arm64.dmg"
+          printf 'DMG zum Testen: RedBit-%s-%s-mac-arm64.dmg (ad-hoc signiert, nicht notarisiert). Installation: NICHT GETESTET.\n' \
+            "$version" "$short" >> "$GITHUB_STEP_SUMMARY"
+      - name: DMG bereitstellen
+        if: ${{ success() && steps.dmg.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: RED-Bit-macOS-DMG-${{ github.run_id }}
+          path: ${{ runner.temp }}/RED-Bit-DMG/*.dmg
+          if-no-files-found: error
+          retention-days: 14
       - name: Compilerprotokoll und Quellrevision bereitstellen
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
