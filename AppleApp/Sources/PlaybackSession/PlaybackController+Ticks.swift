@@ -33,7 +33,7 @@ extension PlaybackController {
     }
 
     func tickHistory() {
-        guard let id = historyVideoID else { return }
+        guard let id = historyVideoID, !ListeningPrivacy.isActive else { return }
         PlaybackTrackerBridge.shared.onProgress(
             videoId: id,
             positionSeconds: Int64(position)
@@ -41,7 +41,7 @@ extension PlaybackController {
     }
 
     func tickScrobble() {
-        guard let current, duration > 0 else { return }
+        guard let current, duration > 0, !ListeningPrivacy.isActive else { return }
         let minDur = Double(PlatformSettings.shared.getInt(key: "scrobble_min_duration", default: 30))
         let pct = Double(PlatformSettings.shared.getFloat(key: "scrobble_delay_percent", default: 0.5))
         let maxDelay = Double(PlatformSettings.shared.getInt(key: "scrobble_delay_seconds", default: 180))
@@ -59,7 +59,7 @@ extension PlaybackController {
     }
 
     func tickListening() {
-        guard let current else { return }
+        guard let current, !ListeningPrivacy.isActive else { return }
         ListeningStore.shared.onSample(
             id: current.id, title: current.title, artist: current.artist,
             album: current.albumName, albumId: current.albumId, artistId: current.artistId,

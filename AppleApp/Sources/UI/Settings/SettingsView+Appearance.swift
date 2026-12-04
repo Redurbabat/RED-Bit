@@ -41,6 +41,11 @@ extension SettingsView {
                 isOn: $reduceBlur
             )
         }
+        #if os(iOS)
+        rows.row("Haptics", "haptics", "vibration", "feedback", "taptic") {
+            HapticsToggleLine()
+        }
+        #endif
         rows.row("Hide Home Videos", "home", "music video", "video", "feed", "listen now") {
             SettingsToggleLine(
                 glyph: .video,
@@ -222,3 +227,20 @@ extension SettingsView {
 
     // MARK: - Local music
 }
+
+#if os(iOS)
+/// Schalter für alle Haptik der App. Liest und schreibt denselben Wert wie
+/// `Haptics.isEnabled`, damit kein zweiter Zustand entsteht.
+private struct HapticsToggleLine: View {
+    @AppStorage(Haptics.enabledKey) private var enabled = true
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .reduceMotion,
+            title: "Haptics",
+            subtitle: "Light vibrations for likes, track changes and controls",
+            isOn: $enabled
+        )
+    }
+}
+#endif

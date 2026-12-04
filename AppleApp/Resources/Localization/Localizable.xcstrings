@@ -626,6 +626,16 @@
         }
       }
     },
+    "Haptics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptik"
+          }
+        }
+      }
+    },
     "Image cache cleared" : {
       "localizations" : {
         "de" : {
@@ -682,6 +692,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letztes Jahr"
+          }
+        }
+      }
+    },
+    "Light vibrations for likes, track changes and controls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichte Vibration bei Likes, Liedwechsel und Bedienelementen"
           }
         }
       }
@@ -936,6 +956,16 @@
         }
       }
     },
+    "On until %@ · nothing is counted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An bis %@ · es wird nichts gezählt"
+          }
+        }
+      }
+    },
     "One song 100 times" : {
       "localizations" : {
         "de" : {
@@ -962,6 +992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffnet deinen Rückblick und deine Hörstatistik in RED Bit."
+          }
+        }
+      }
+    },
+    "Pauses statistics, history and scrobbling for six hours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert Hörstatistik, Verlauf und Scrobbeln für sechs Stunden"
           }
         }
       }
@@ -1072,6 +1112,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiedergaben pro Monat"
+          }
+        }
+      }
+    },
+    "Private Listening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat hören"
           }
         }
       }

@@ -85,6 +85,9 @@ extension SettingsView {
     // MARK: - Storage
 
     func buildStorageRows(_ rows: inout SettingsRows) {
+        rows.row("Private Listening", "private", "privacy", "incognito", "history", "statistics", "scrobble") {
+            PrivateListeningLine()
+        }
         rows.row("Song Cache Limit", "cache", "storage", "disk", "limit", "space", "songs", "size",
                  "clear cache", "show cache folder") {
             SettingsSliderRow(
@@ -207,5 +210,27 @@ extension SettingsView {
             return String(format: gb == floor(gb) ? "%.0f GB" : "%.1f GB", gb)
         }
         return "\(mb) MB"
+    }
+}
+
+/// Schalter für den Privatmodus. Zeigt, bis wann er läuft; nach sechs Stunden
+/// endet er von selbst (`ListeningPrivacy`).
+private struct PrivateListeningLine: View {
+    @State private var until = ListeningPrivacy.isActive ? ListeningPrivacy.activeUntil : nil
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .storage,
+            title: "Private Listening",
+            subtitle: until.map { String(localized: "On until \($0.formatted(date: .omitted, time: .shortened)) · nothing is counted") }
+                ?? String(localized: "Pauses statistics, history and scrobbling for six hours"),
+            isOn: Binding(
+                get: { until.map { $0 > Date() } ?? false },
+                set: { active in
+                    ListeningPrivacy.set(active)
+                    until = active ? ListeningPrivacy.activeUntil : nil
+                }
+            )
+        )
     }
 }
