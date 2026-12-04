@@ -60,6 +60,8 @@ jobs:
         run: python3 scripts/check-red-morph-source.py
       - name: Check native Dynamic Island / Now Playing (ohne Apple-Build)
         run: python3 scripts/check-native-island-source.py
+      - name: Check Hörstatistik- und Bewegungs-Invarianten (ohne Apple-Build)
+        run: python3 scripts/check-listening-motion-source.py
       - name: Check Metal toolchain helper (waits for the download)
         run: bash scripts/metal-toolchain-verify/check.sh
       - name: Check CI retry helper (retries network errors only)
@@ -168,3 +170,5 @@ jobs:
         run: python3 scripts/check-red-morph-source.py
       - name: Check native Dynamic Island / Now Playing (ohne Apple-Build)
         run: python3 scripts/check-native-island-source.py
+      - name: Check Hörstatistik- und Bewegungs-Invarianten (ohne Apple-Build)
+        run: python3 scripts/check-listening-motion-source.py
