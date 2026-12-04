@@ -19,13 +19,16 @@ struct MeshBackdrop: View {
     var seed: Int
     var artwork: Data? = nil
 
-    @State private var phase: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Grundfarbe für die ruhige Variante (`legacy_mesh_gradient`).
     @State private var base: Color = .black
-    @State private var blob0 = Color.clear
-    @State private var blob1 = Color.clear
-    @State private var blob2 = Color.clear
-    @State private var blob3 = Color.clear
+    @State private var from = ArtworkPalette.MeshBlobs(base: .black, blobs: Array(repeating: .clear, count: 4))
+    @State private var to = ArtworkPalette.MeshBlobs(base: .black, blobs: Array(repeating: .clear, count: 4))
+    @State private var fadeStart = Date.distantPast
+    @State private var driftStart = Date.distantPast
+    @State private var phaseFrom: Double = 0
+    @State private var moving = false
+    @State private var motionToken = 0
 
     private var reduceBlur: Bool {
         PlatformSettings.shared.getBoolean(key: "reduce_dynamic_blur", default: false)
@@ -67,72 +70,79 @@ struct MeshBackdrop: View {
         PlatformSettings.shared.getBoolean(key: "legacy_mesh_gradient", default: false)
     }
 
+    /// Der bewegte Hintergrund als ein einziger Metal-Shader (CoverWash.metal)
+    /// statt Canvas plus bildschirmfüllender Unschärfe. Bilder werden nur
+    /// gerechnet, solange Farben überblenden oder die Drift nach einem
+    /// Liedwechsel läuft (höchstens 30 pro Sekunde); danach ruht die Fläche.
     private var animatedMesh: some View {
-        let blobs = [blob0, blob1, blob2, blob3]
-        return Canvas { context, size in
-            let anchors: [(CGFloat, CGFloat)] = [
-                (0.20, 0.25), (0.80, 0.20), (0.75, 0.80), (0.25, 0.75),
-            ]
-            let speeds: [Double] = [1, -0.7, 0.85, -1.15]
-            let radius = max(size.width, size.height) * 0.62
-            for i in 0..<4 {
-                let color = blobs[i]
-                let x = (anchors[i].0 + 0.16 * cos(phase * speeds[i] + Double(i) * 1.7)) * size.width
-                let y = (anchors[i].1 + 0.16 * sin(phase * speeds[i] * 0.9 + Double(i) * 2.3)) * size.height
-                let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-                context.fill(
-                    Path(ellipseIn: rect),
-                    with: .radialGradient(
-                        Gradient(colors: [color.opacity(0.85), color.opacity(0)]),
-                        center: CGPoint(x: x, y: y),
-                        startRadius: 0,
-                        endRadius: radius
-                    )
-                )
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !moving)) { timeline in
+            let now = timeline.date
+            let fade = Self.progress(now, since: fadeStart, duration: 1.4)
+            let drift = Self.eased(Self.progress(now, since: driftStart, duration: 8))
+            GeometryReader { proxy in
+                Rectangle()
+                    .fill(Color.black)
+                    .colorEffect(ShaderLibrary.coverWash(
+                        .float2(proxy.size),
+                        .float(Float(phaseFrom + drift * .pi * 0.45)),
+                        .float(Float(Self.smooth(fade))),
+                        .float(reduceBlur ? 1 : 0),
+                        .color(from.base), .color(from.blobs[0]), .color(from.blobs[1]),
+                        .color(from.blobs[2]), .color(from.blobs[3]),
+                        .color(to.base), .color(to.blobs[0]), .color(to.blobs[1]),
+                        .color(to.blobs[2]), .color(to.blobs[3])
+                    ))
             }
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .linearGradient(
-                    Gradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.38)]),
-                    startPoint: .zero,
-                    endPoint: CGPoint(x: 0, y: size.height)
-                )
-            )
         }
-        .background(base)
-        .blur(radius: reduceBlur ? 0 : 64)
-        .scaleEffect(1.3)
-        .clipped()
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .onAppear { settle(seed: seed, artwork: artwork, first: true) }
         .onChange(of: seed) { _, new in settle(seed: new, artwork: artwork, first: false) }
-        .onChange(of: artwork) { _, data in apply(ArtworkPalette.meshBlobs(from: data, seed: seed), animated: true) }
+        .onChange(of: artwork) { _, data in settle(seed: seed, artwork: data, first: false, drift: false) }
     }
 
-    private func settle(seed: Int, artwork: Data?, first: Bool) {
-        apply(ArtworkPalette.meshBlobs(from: artwork, seed: seed), animated: !first)
+    private func settle(seed: Int, artwork: Data?, first: Bool, drift: Bool = true) {
+        let mesh = ArtworkPalette.meshBlobs(from: artwork, seed: seed)
+        let now = Date()
+        if first || reduceAnimation {
+            from = mesh
+            to = mesh
+            fadeStart = .distantPast
+        } else {
+            // Die laufende Überblendung wird als neuer Ausgangspunkt
+            // übernommen, sobald sie fertig ist; sonst springt nichts, weil
+            // der Shader von `from` nach `to` mischt.
+            if Self.progress(now, since: fadeStart, duration: 1.4) >= 1 { from = to }
+            to = mesh
+            fadeStart = now
+        }
         // Die Drift ist Bewegung über die ganze Fläche: Sie entfällt beim
         // App-Schalter und bei der System-Einstellung „Bewegung reduzieren“.
         // Der Farbwechsel selbst bewegt nichts und bleibt erhalten.
-        guard !reduceAnimation, !reduceMotion else { return }
-        withAnimation(.timingCurve(0.4, 0.0, 0.2, 1.0, duration: 8)) {
-            phase += .pi * 0.45
+        var duration = first || reduceAnimation ? 0.0 : 1.5
+        if drift, !first, !reduceAnimation, !reduceMotion {
+            phaseFrom += Self.eased(Self.progress(now, since: driftStart, duration: 8)) * .pi * 0.45
+            driftStart = now
+            duration = 8.1
+        }
+        guard duration > 0 else { moving = false; return }
+        moving = true
+        motionToken += 1
+        let token = motionToken
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(duration))
+            if token == motionToken { moving = false }
         }
     }
 
-    private func apply(_ mesh: ArtworkPalette.MeshBlobs, animated: Bool) {
-        let run = {
-            base = mesh.base
-            blob0 = mesh.blobs[0]
-            blob1 = mesh.blobs[1]
-            blob2 = mesh.blobs[2]
-            blob3 = mesh.blobs[3]
-        }
-        if animated && !reduceAnimation {
-            withAnimation(.easeInOut(duration: 1.4), run)
-        } else {
-            run()
-        }
+    private static func progress(_ now: Date, since start: Date, duration: Double) -> Double {
+        min(1, max(0, now.timeIntervalSince(start) / duration))
     }
+
+    /// Ähnlich `timingCurve(0.4, 0, 0.2, 1)`: zügig los, lang ausklingend.
+    private static func eased(_ t: Double) -> Double {
+        1 - pow(1 - t, 3)
+    }
+
+    private static func smooth(_ t: Double) -> Double { t * t * (3 - 2 * t) }
 }
