@@ -37,7 +37,7 @@ enum ReplayVideoExport {
         try? FileManager.default.removeItem(at: url)
         let frozen = slides
         try await Task.detached(priority: .userInitiated) {
-            try await encode(slides: frozen, to: url) { value in
+            try await ReplayVideoExport.encode(slides: frozen, to: url) { value in
                 Task { @MainActor in progress(0.2 + 0.8 * value) }
             }
         }.value
