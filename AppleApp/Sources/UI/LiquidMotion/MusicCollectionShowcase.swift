@@ -35,7 +35,7 @@ struct MusicCollectionShowcase: View {
                 if reduceMotion || typeSize.isAccessibilitySize {
                     ScrollView(.horizontal) {
                         HStack(alignment: .top, spacing: 14) {
-                            ForEach(items) { ShelfCardView(card: $0, artworkSide: 130, preferTrack: preferTrack) }
+                            ForEach(items.uniquedByID()) { ShelfCardView(card: $0, artworkSide: 130, preferTrack: preferTrack) }
                         }.padding(.horizontal, 8)
                     }
                 } else {

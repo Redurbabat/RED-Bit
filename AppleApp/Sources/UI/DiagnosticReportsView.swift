@@ -6,6 +6,8 @@ struct DiagnosticReportsView: View {
     @Environment(PlaybackController.self) private var controller
     @State private var report: URL?
     @State private var message: String?
+    @State private var systemReport: URL?
+    @State private var systemReportCount = SystemDiagnostics.savedReports().count
 
     var body: some View {
         Form {
@@ -90,7 +92,26 @@ struct DiagnosticReportsView: View {
             }
 
             Section {
+                LabeledContent("Gesammelte Berichte", value: "\(systemReportCount)")
+                if systemReportCount > 0 {
+                    Button("Systemberichte vorbereiten") {
+                        systemReport = try? SystemDiagnostics.combinedReport()
+                    }
+                    if let systemReport {
+                        ShareLink("Systemberichte teilen", item: systemReport)
+                    }
+                }
+            } header: {
+                Text("Abstürze und Hänger")
+            } footer: {
+                Text("Das System meldet Abstürze, Hänger und hohen Energieverbrauch höchstens einmal am Tag, meist beim nächsten Start. Die Berichte bleiben auf diesem Gerät, bis du sie teilst.")
+            }
+
+            Section {
                 Button("Clear Diagnostic History", role: .destructive) {
+                    SystemDiagnostics.clear()
+                    systemReport = nil
+                    systemReportCount = 0
                     PlaybackDebugLog.shared.clearHistory()
                     report = nil
                     message = "Diagnostic history cleared."

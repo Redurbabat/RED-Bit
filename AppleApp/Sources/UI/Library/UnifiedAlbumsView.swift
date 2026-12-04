@@ -132,7 +132,7 @@ struct UnifiedAlbumsView: View {
                 .font(.title3.weight(.bold))
                 .padding(.horizontal, 24)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
-                ForEach(items) { card in
+                ForEach(items.uniquedByID()) { card in
                     ShelfCardView(card: card)
                 }
             }

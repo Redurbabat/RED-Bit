@@ -145,6 +145,31 @@ extension SettingsView {
             }
             .buttonStyle(.plain)
         }
+        rows.row("Reload Download Artwork", "artwork", "cover", "download", "wrong", "reload", "repair") {
+            Button {
+                guard !reloadingArtwork else { return }
+                reloadingArtwork = true
+                artworkReloadNote = "Loading artwork…"
+                Task {
+                    let renewed = await DownloadStore.shared.reloadArtwork()
+                    ArtworkCache.shared.clear()
+                    await MainActor.run {
+                        reloadingArtwork = false
+                        artworkReloadNote = String(localized: "\(renewed) covers renewed")
+                    }
+                }
+            } label: {
+                SettingsLine(
+                    glyph: .clearImages,
+                    title: "Reload Download Artwork",
+                    subtitle: artworkReloadNote ?? "Fetches every download's cover fresh when a song shows the wrong one"
+                ) {
+                    if reloadingArtwork { ProgressView().controlSize(.small) }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(reloadingArtwork)
+        }
         rows.row("Clear Image Cache", "clear", "image", "artwork", "cache", "space") {
             Button {
                 ArtworkCache.shared.clear()

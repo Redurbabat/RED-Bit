@@ -52,7 +52,7 @@ struct SavedShelfView: View {
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
-                        ForEach(items) { card in
+                        ForEach(items.uniquedByID()) { card in
                             ShelfCardView(card: card)
                         }
                     }
@@ -150,7 +150,7 @@ struct SavedPlaylistsView: View {
                                 NewPlaylistTile {
                                     appModel.playlistPicker = PlaylistPickerRequest(videoId: "", title: "")
                                 }
-                                ForEach(items) { card in
+                                ForEach(items.uniquedByID()) { card in
                                     ShelfCardView(card: card)
                                 }
                             }

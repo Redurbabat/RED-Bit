@@ -324,13 +324,29 @@ final class ArtworkCache: @unchecked Sendable {
         return resolved
     }
 
-    /// Schlüssel für eigene Bilddaten. Er liest nur Länge, Anfang und Ende statt
-    /// aller Bytes, weil er bei jedem Zeichnen auf dem Hauptthread gebildet wird.
+    /// Schlüssel für eigene Bilddaten. Er wird bei jedem Zeichnen auf dem
+    /// Hauptthread gebildet und liest darum nicht alle Bytes, sondern Länge,
+    /// Anfang, Ende und 32 gleichmäßig verteilte Stichproben aus der Mitte.
+    ///
+    /// Früher waren es nur Anfang und Ende. Zwei Cover aus demselben Programm
+    /// haben oft gleiche Kopfdaten und gleiches Auffüllen am Ende; bei gleicher
+    /// Größe bekamen sie denselben Schlüssel und zeigten dasselbe Bild.
+    /// `Hasher` ist pro Prozessstart zufällig gesät; der Schlüssel lebt nur im
+    /// Speicher-Cache und muss Neustarts nicht überdauern.
     static func dataKey(_ data: Data, maxPixels: Int) -> String {
         var hasher = Hasher()
         hasher.combine(data.count)
         hasher.combine(data.prefix(256))
         hasher.combine(data.suffix(256))
+        let window = 64
+        let samples = 32
+        if data.count > 512 + window {
+            let span = data.count - window
+            for index in 1...samples {
+                let offset = data.startIndex + span * index / (samples + 1)
+                hasher.combine(data[offset..<(offset + window)])
+            }
+        }
         return "bytes:\(maxPixels):\(data.count):\(hasher.finalize())"
     }
 
@@ -424,6 +440,18 @@ final class ArtworkCache: @unchecked Sendable {
 
     private func diskURL(_ url: String) -> URL {
         folder.appendingPathComponent(cacheKey(url))
+    }
+}
+
+extension Array where Element: Identifiable {
+    /// Behält von Einträgen mit gleicher ID nur den ersten.
+    ///
+    /// `ForEach` verlangt eindeutige IDs. Feeds und Playlists liefern aber
+    /// manchmal dieselbe Karte zweimal; SwiftUI verwechselt dann Zeilen, und
+    /// eine Zeile zeigt Titel oder Cover einer anderen.
+    func uniquedByID() -> [Element] {
+        var seen = Set<Element.ID>()
+        return filter { seen.insert($0.id).inserted }
     }
 }
 

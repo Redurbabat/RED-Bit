@@ -135,6 +135,14 @@ actor OfflineArtworkStore {
         guard let image = Self.normalized(data) else { return nil }
         return write(image: image, key: key, audioPath: audioPath)
     }
+    /// Ersetzt das Cover neben einer Audiodatei, auch wenn schon eines mit
+    /// demselben Schlüssel dort liegt. Für das Neuladen falsch gespeicherter Cover.
+    @discardableResult func replace(data: Data, url: String, headers: [String: String], audioPath: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: audioPath), let image = Self.normalized(data) else { return false }
+        Self.remove(audioPath: audioPath)
+        cache(data: image, url: url, headers: headers)
+        return write(image: image, key: Self.key(url: url, headers: headers), audioPath: audioPath) != nil
+    }
     func copy(from sourcePath: String, to audioPath: String) -> Bool {
         guard FileManager.default.fileExists(atPath: audioPath),
               let metadata = read(Self.recordURL(sourcePath), limit: 4096),
@@ -168,6 +176,21 @@ enum OfflineArtwork {
         guard allowNetwork, !Task.isCancelled else { return nil }
         let sized = url.replacingOccurrences(of: #"w\d+-h\d+"#, with: "w544-h544", options: .regularExpression)
         return await ArtworkRequests.shared.data(url: sized, headers: headers)
+    }
+    /// Holt das Cover eines Downloads frisch aus dem Netz, an allen
+    /// Zwischenspeichern vorbei, und ersetzt das gespeicherte. Das alte Cover
+    /// bleibt, wenn das Laden scheitert, etwa ohne Netz.
+    static func reload(_ entry: QueueEntry, audioPath: String, store: OfflineArtworkStore = .shared) async -> Bool {
+        guard let url = entry.thumbnailUrl, !LocalArtwork.isReference(url) else { return false }
+        let sized = url.replacingOccurrences(of: #"w\d+-h\d+"#, with: "w1200-h1200", options: .regularExpression)
+        guard let endpoint = URL(string: sized) else { return false }
+        let headers = WebDavBridge.shared.playbackHeaders(fileUrl: url)
+        var request = URLRequest(url: endpoint)
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+        guard let data = try? await GuardedHTTP.shared.data(for: request), !data.isEmpty, !Task.isCancelled else { return false }
+        return await store.replace(data: data, url: url, headers: headers, audioPath: audioPath)
     }
     static func preserve(_ entry: QueueEntry, audioPath: String, store: OfflineArtworkStore = .shared, allowNetwork: Bool = true) async {
         if let url = entry.thumbnailUrl, LocalArtwork.isReference(url), let path = URL(string: url)?.path,

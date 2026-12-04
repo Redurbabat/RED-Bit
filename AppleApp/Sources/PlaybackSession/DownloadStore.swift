@@ -330,6 +330,19 @@ final class DownloadStore {
         }
         index.migrated = true; refreshDownloadedEntryKeys(); persist()
     }
+    /// Lädt die Cover aller eigenen Downloads frisch aus dem Netz und ersetzt
+    /// die gespeicherten. Repariert Cover, die ein älterer Fehler beim
+    /// automatischen Liedwechsel falsch zugeordnet hat. Gibt die Zahl der
+    /// erneuerten Cover zurück; ohne Netz bleiben die alten stehen.
+    func reloadArtwork() async -> Int {
+        let targets = index.assets.values.filter { $0.managed && FileManager.default.fileExists(atPath: $0.path) }
+        var renewed = 0
+        for asset in targets {
+            if Task.isCancelled { break }
+            if await OfflineArtwork.reload(asset.entry, audioPath: asset.path) { renewed += 1 }
+        }
+        return renewed
+    }
     func refresh() {
         guard !restoring else { return }
         refreshDownloadedEntryKeys()

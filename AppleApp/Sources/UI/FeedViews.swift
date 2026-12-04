@@ -276,7 +276,7 @@ struct ShelfCarousel: View {
             } else {
             ShelfScroller(inset: inset, onProgress: rail ? { updateDot($0) } : nil) {
                 LazyHStack(alignment: .top, spacing: 14) {
-                    ForEach(items ?? shelf.items) { card in
+                    ForEach((items ?? shelf.items).uniquedByID()) { card in
                         ShelfCardView(card: card, artworkSide: cardSide,
                                       artworkAspectRatio: shelfArtworkAspectRatio,
                                       preferTrack: preferTrack, horizon: rail)

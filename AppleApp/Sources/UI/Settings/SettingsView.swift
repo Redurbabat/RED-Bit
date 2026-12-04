@@ -106,6 +106,8 @@ struct SettingsView: View {
     @State private var offerModelsSheet = false
     @State var songCacheNote: String?
     @State var imageCacheNote: String?
+    @State var artworkReloadNote: String?
+    @State var reloadingArtwork = false
     /// The settings search box. Empty means "no filter", not "nothing" — clearing
     /// it must bring the whole screen back.
     @State private var search = ""

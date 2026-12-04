@@ -54,6 +54,16 @@
         }
       }
     },
+    "%lld covers renewed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Cover erneuert"
+          }
+        }
+      }
+    },
     "%lld fps" : {
       "localizations" : {
         "de" : {
@@ -264,6 +274,16 @@
         }
       }
     },
+    "Abstürze und Hänger" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstürze und Hänger"
+          }
+        }
+      }
+    },
     "All plays (CSV)" : {
       "localizations" : {
         "de" : {
@@ -424,6 +444,16 @@
         }
       }
     },
+    "Das System meldet Abstürze, Hänger und hohen Energieverbrauch höchstens einmal am Tag, meist beim nächsten Start. Die Berichte bleiben auf diesem Gerät, bis du sie teilst." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das System meldet Abstürze, Hänger und hohen Energieverbrauch höchstens einmal am Tag, meist beim nächsten Start. Die Berichte bleiben auf diesem Gerät, bis du sie teilst."
+          }
+        }
+      }
+    },
     "Day %lld in a row" : {
       "localizations" : {
         "de" : {
@@ -514,6 +544,16 @@
         }
       }
     },
+    "Fetches every download's cover fresh when a song shows the wrong one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt alle Download-Cover frisch, falls ein Lied ein falsches zeigt"
+          }
+        }
+      }
+    },
     "First heard" : {
       "localizations" : {
         "de" : {
@@ -560,6 +600,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genres im Zeitverlauf"
+          }
+        }
+      }
+    },
+    "Gesammelte Berichte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesammelte Berichte"
+          }
+        }
+      }
+    },
+    "Image cache cleared" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildspeicher geleert"
           }
         }
       }
@@ -620,6 +680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hörstatistik"
+          }
+        }
+      }
+    },
+    "Loading artwork…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover werden geladen …"
           }
         }
       }
@@ -1004,6 +1074,16 @@
         }
       }
     },
+    "Reload Download Artwork" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover der Downloads neu laden"
+          }
+        }
+      }
+    },
     "Search content" : {
       "localizations" : {
         "de" : {
@@ -1070,6 +1150,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einzelne Wiedergaben mit Uhrzeit werden seit %@ festgehalten. Für frühere Tage ist nur die Gesamtzeit bekannt."
+          }
+        }
+      }
+    },
+    "Song cache cleared" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liedspeicher geleert"
+          }
+        }
+      }
+    },
+    "Systemberichte teilen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemberichte teilen"
+          }
+        }
+      }
+    },
+    "Systemberichte vorbereiten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemberichte vorbereiten"
           }
         }
       }
