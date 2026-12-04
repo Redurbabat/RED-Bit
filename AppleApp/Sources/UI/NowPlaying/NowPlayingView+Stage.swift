@@ -215,6 +215,12 @@ extension NowPlayingView {
                     interactiveTilt: true
                 )
             }
+            .doubleTapLike(
+                enabled: auth.signedIn && controller.current?.videoId != nil,
+                isLiked: controller.isLiked
+            ) {
+                controller.toggleLike()
+            }
             .id(controller.current?.id)
             .padding(.top, 12)
             .padding(.bottom, 20)
