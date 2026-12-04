@@ -64,12 +64,32 @@
         }
       }
     },
+    "%lld minutes of music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Minuten Musik"
+          }
+        }
+      }
+    },
     "%lld ms" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ms"
+          }
+        }
+      }
+    },
+    "%lld new artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld neue Künstler"
           }
         }
       }
@@ -314,6 +334,16 @@
         }
       }
     },
+    "Monthly Recap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsrückblick"
+          }
+        }
+      }
+    },
     "Months" : {
       "localizations" : {
         "de" : {
@@ -384,12 +414,32 @@
         }
       }
     },
+    "Notifications are off for RED Bit. Turn them on in the Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind für RED Bit aus. Schalte sie in der Einstellungen-App ein."
+          }
+        }
+      }
+    },
     "On This Day Last Year" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute vor einem Jahr"
+          }
+        }
+      }
+    },
+    "On the 1st of each month: your minutes, top song and new artists." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am 1. jedes Monats: deine Minuten, dein Top-Song und neue Künstler."
           }
         }
       }
@@ -574,6 +624,16 @@
         }
       }
     },
+    "Top song: %@ – %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Song: %1$@ – %2$@"
+          }
+        }
+      }
+    },
     "Turn Off" : {
       "localizations" : {
         "de" : {
@@ -620,6 +680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jahr"
+          }
+        }
+      }
+    },
+    "Your %@ in RED Bit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ in RED Bit"
           }
         }
       }

@@ -81,6 +81,9 @@ extension SettingsView {
         rows.row("Automatic Backup", "backup", "icloud", "automatic", "folder", "history", "listening", "restore") {
             AutoBackupRow()
         }
+        rows.row("Monthly Recap", "recap", "notification", "month", "replay", "statistics", "wrapped") {
+            MonthlyRecapRow()
+        }
     }
 
     // MARK: - Miscellaneous

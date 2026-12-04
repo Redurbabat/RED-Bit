@@ -248,6 +248,8 @@ struct RedBitApp: App {
                         AutoBackup.backupIfDue()
                         // Hörstatistik-Widget mit frischen Werten versorgen.
                         ListeningWidgetPublisher.publish()
+                        // Monatsrückblick für den nächsten Monatsersten neu planen.
+                        MonthlyRecap.reschedule()
                         // Keep the offer current as the app goes away. The
                         // playhead is written at save time, so this is about the
                         // track and the paused/running state.
