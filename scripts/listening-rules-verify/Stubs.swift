@@ -31,6 +31,7 @@ struct PlayEvent {
     var title: String
     var artist: String
     let start: Double
+    var skipped: Bool = false
 
     var startDate: Date { Date(timeIntervalSince1970: start / 1000) }
 }

@@ -33,6 +33,7 @@ struct ListeningInsightsView: View {
     @State private var shownPlays = 0
     @State private var appeared = false
     @State private var genreTrend = GenreTrend()
+    @State private var skippedSongs: [SkippedSong] = []
     @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
@@ -72,6 +73,11 @@ struct ListeningInsightsView: View {
                     }
                     artistsSection
                     songsSection
+                    if !skippedSongs.isEmpty {
+                        InsightSection(title: "Often Skipped") {
+                            SkippedSongsList(songs: skippedSongs)
+                        }
+                    }
                     recentSection
                 }
             }
@@ -111,6 +117,7 @@ struct ListeningInsightsView: View {
             insights = ListeningInsights.load()
             yearOverYear = YearOverYear.load()
             genreTrend = GenreTrend.load()
+            skippedSongs = SkipStats.mostSkipped(insights.events)
             if !insights.years.contains(year), let newest = insights.years.first { year = newest }
             loaded = true
             reveal()

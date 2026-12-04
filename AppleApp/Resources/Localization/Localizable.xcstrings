@@ -164,6 +164,16 @@
         }
       }
     },
+    "%lld of %lld skipped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld übersprungen"
+          }
+        }
+      }
+    },
     "%lld plays" : {
       "localizations" : {
         "de" : {
@@ -936,6 +946,16 @@
         }
       }
     },
+    "Often Skipped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oft übersprungen"
+          }
+        }
+      }
+    },
     "On This Day Last Year" : {
       "localizations" : {
         "de" : {
@@ -1212,6 +1232,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einzelne Wiedergaben mit Uhrzeit werden seit %@ festgehalten. Für frühere Tage ist nur die Gesamtzeit bekannt."
+          }
+        }
+      }
+    },
+    "Skipped means stopped within the first 30 seconds." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersprungen heißt: in den ersten 30 Sekunden abgebrochen."
           }
         }
       }

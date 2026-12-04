@@ -142,3 +142,34 @@ struct WeekRecap {
         return result
     }
 }
+
+/// Ein Song, den du oft überspringst: wie oft gestartet und wie oft nach
+/// weniger als 30 Sekunden abgebrochen (`PlayEvent.skipped`).
+struct SkippedSong: Identifiable, Equatable {
+    var id: String
+    var title: String
+    var artist: String
+    var plays: Int
+    var skips: Int
+
+    var share: Double { plays > 0 ? Double(skips) / Double(plays) : 0 }
+}
+
+enum SkipStats {
+    /// Songs mit mindestens `minimumPlays` Starts, von denen mindestens die
+    /// Hälfte übersprungen wurde; zuerst der höchste Anteil, dann die meisten Sprünge.
+    static func mostSkipped(_ events: [PlayEvent], minimumPlays: Int = 3, limit: Int = 5) -> [SkippedSong] {
+        var rows: [String: SkippedSong] = [:]
+        for event in events {
+            var row = rows[event.trackId] ?? SkippedSong(id: event.trackId, title: event.title, artist: event.artist, plays: 0, skips: 0)
+            row.plays += 1
+            if event.skipped { row.skips += 1 }
+            rows[event.trackId] = row
+        }
+        return rows.values
+            .filter { $0.plays >= minimumPlays && $0.skips >= 2 && $0.share >= 0.5 }
+            .sorted { ($0.share, $0.skips, $1.title) > ($1.share, $1.skips, $0.title) }
+            .prefix(limit)
+            .map { $0 }
+    }
+}

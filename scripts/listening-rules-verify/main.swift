@@ -77,6 +77,19 @@ check(week.days.last?.label == calendar.veryShortStandaloneWeekdaySymbols[calend
       "letzter Balken ist heute")
 check(week.topTitle == "Titel a" && week.topCount == 2, "Top-Song der Woche ohne ältere Wiedergaben")
 
+// Oft übersprungen
+func play(_ id: String, skipped: Bool) -> PlayEvent {
+    PlayEvent(trackId: id, title: "Titel \(id)", artist: "Künstler", start: 0, skipped: skipped)
+}
+let skipEvents = [play("x", skipped: true), play("x", skipped: true), play("x", skipped: true), play("x", skipped: false),
+                  play("y", skipped: true), play("y", skipped: true), play("y", skipped: false), play("y", skipped: false),
+                  play("z", skipped: true), play("z", skipped: true),
+                  play("w", skipped: false), play("w", skipped: false), play("w", skipped: true)]
+let skipped = SkipStats.mostSkipped(skipEvents)
+check(skipped.map(\.id) == ["x", "y"], "nur Songs ab drei Starts und halb übersprungen, höchster Anteil zuerst")
+check(skipped.first?.skips == 3 && skipped.first?.plays == 4, "Sprünge und Starts gezählt")
+check(SkipStats.mostSkipped([]).isEmpty, "ohne Wiedergaben keine Liste")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)

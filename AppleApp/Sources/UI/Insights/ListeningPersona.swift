@@ -496,3 +496,42 @@ struct GenreTrendView: View {
         .accessibilityValue(Text(verbatim: trend.genres.joined(separator: ", ")))
     }
 }
+
+/// Songs, die du oft nach wenigen Sekunden überspringst. Ein Hinweis, welche
+/// Titel du vielleicht aus Playlists oder Mixen nehmen möchtest.
+struct SkippedSongsList: View {
+    let songs: [SkippedSong]
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach(songs) { song in
+                HStack(spacing: 12) {
+                    Image(systemName: "forward.end.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(RedPalette.accent)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(song.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text(song.artist)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    Text("\(song.skips) of \(song.plays) skipped")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text("Skipped means stopped within the first 30 seconds.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
