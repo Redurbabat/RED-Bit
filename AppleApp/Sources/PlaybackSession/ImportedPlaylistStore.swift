@@ -335,7 +335,7 @@ struct PlaylistImportReviewView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: selectedIDs.contains(row.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selectedIDs.contains(row.id) ? Color.accentColor : .secondary)
+                                    .foregroundStyle(selectedIDs.contains(row.id) ? Color.appAccent : .secondary)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(row.matchedTitle ?? row.title).lineLimit(1)
                                     Text(row.matchedArtist ?? row.artist)

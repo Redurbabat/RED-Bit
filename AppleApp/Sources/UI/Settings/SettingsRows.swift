@@ -26,7 +26,7 @@ struct SettingsLine<Trailing: View>: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color.accentColor, in: Capsule())
+                            .background(Color.appAccent, in: Capsule())
                     }
                 }
                 if let subtitle, !subtitle.isEmpty {

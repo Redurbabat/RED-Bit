@@ -24,6 +24,14 @@ extension SettingsView {
             }
             .padding(.vertical, 4)
         }
+        rows.row("Akzentfarbe", "accent", "akzent", "farbe", "colour", "color", "tint", "bordeaux") {
+            VStack(alignment: .leading, spacing: 10) {
+                SettingsLine(glyph: .theme, title: "Akzentfarbe") { EmptyView() }
+                AppAccentPicker()
+                    .padding(.leading, 41)
+            }
+            .padding(.vertical, 4)
+        }
         rows.row("Reduce Animation", "reduce motion", "animation", "gradient", "drift") {
             SettingsToggleLine(
                 glyph: .reduceMotion,

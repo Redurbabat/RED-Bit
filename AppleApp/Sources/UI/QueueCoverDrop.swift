@@ -77,7 +77,7 @@ struct QueueCoverDropDestination: ViewModifier {
         content
             .overlay {
                 if targeted {
-                    Capsule().strokeBorder(Color.accentColor, lineWidth: 2)
+                    Capsule().strokeBorder(Color.appAccent, lineWidth: 2)
                         .allowsHitTesting(false)
                 }
             }

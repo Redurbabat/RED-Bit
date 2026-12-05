@@ -118,7 +118,7 @@ enum ArtworkPalette {
 
     static func pageTint(from data: Data?, seed: Int, dark: Bool = true) -> PageTint {
         let colors = from(data: data, seed: seed)
-        let accent = vibrant(in: colors) ?? colors.first ?? Color.accentColor
+        let accent = vibrant(in: colors) ?? colors.first ?? Color.appAccent
         let wash = washed(accent, dark: dark)
         return PageTint(
             wash: wash,

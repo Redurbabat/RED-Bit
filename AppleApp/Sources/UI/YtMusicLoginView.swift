@@ -284,7 +284,7 @@ struct SignInCompletionStep: View {
                 if let image = phase.image {
                     image.resizable().scaledToFill()
                 } else {
-                    Circle().fill(Color.accentColor.opacity(0.12))
+                    Circle().fill(Color.appAccent.opacity(0.12))
                         .overlay {
                             Text(profile.initials)
                                 .font(.title.weight(.medium))

@@ -144,7 +144,7 @@ private struct PlaylistFolderEditor: View {
                                 Text(verbatim: card.title).lineLimit(1)
                                 Spacer()
                                 Image(systemName: included ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(included ? Color.accentColor : .secondary)
+                                    .foregroundStyle(included ? Color.appAccent : .secondary)
                             }
                             .contentShape(.rect)
                         }

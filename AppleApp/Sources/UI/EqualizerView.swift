@@ -151,7 +151,7 @@ struct EqualizerView: View {
                                 .font(.subheadline)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
-                                .background(preset.name == presetName ? Color.accentColor : Color.secondary.opacity(0.15), in: Capsule())
+                                .background(preset.name == presetName ? Color.appAccent : Color.secondary.opacity(0.15), in: Capsule())
                                 .foregroundStyle(preset.name == presetName ? .white : .primary)
                         }
                         .buttonStyle(.plain)
@@ -175,7 +175,7 @@ struct EqualizerView: View {
                     VStack {
                         Text(Self.formatGain(bands[i]))
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(abs(bands[i]) < 0.05 ? Color.secondary : Color.accentColor)
+                            .foregroundStyle(abs(bands[i]) < 0.05 ? Color.secondary : Color.appAccent)
                         Slider(value: $bands[i], in: -12...12, step: 0.5)
                             .rotationEffect(.degrees(-90))
                             .frame(width: 120, height: 28)
@@ -304,7 +304,7 @@ struct DynamicEQPad: View {
                     }
                     context.fill(
                         Path(ellipseIn: CGRect(x: puck.x - inset, y: puck.y - inset, width: inset * 2, height: inset * 2)),
-                        with: .color(.accentColor)
+                        with: .color(Color.appAccent)
                     )
                 }
                 .gesture(

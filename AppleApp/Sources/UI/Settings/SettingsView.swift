@@ -182,6 +182,7 @@ struct SettingsView: View {
         // even when the device itself is configured for English.
         .environment(\.locale, AppLanguage.locale(for: language))
         .preferredColorScheme(appModel.preferredScheme)
+        .modifier(AppAccentTint())
         .onChange(of: dolbyAtmos) { _, value in AppSettings.shared.setDolbyAtmos(value: value) }
         .onChange(of: loudnessOffOnSpeaker) { _, value in
             AppSettings.shared.setLoudnessOffOnSpeaker(value: value)

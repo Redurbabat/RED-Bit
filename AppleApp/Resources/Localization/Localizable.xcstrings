@@ -430,6 +430,16 @@
         }
       }
     },
+    "Akzentfarbe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentfarbe"
+          }
+        }
+      }
+    },
     "All Time" : {
       "localizations" : {
         "de" : {
@@ -516,6 +526,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Größter Aufsteiger"
+          }
+        }
+      }
+    },
+    "Blau" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        }
+      }
+    },
+    "Bordeaux" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bordeaux"
           }
         }
       }
@@ -946,6 +976,36 @@
         }
       }
     },
+    "Gold" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        }
+      }
+    },
+    "Graphit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphit"
+          }
+        }
+      }
+    },
+    "Grün" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grün"
+          }
+        }
+      }
+    },
     "Haptics" : {
       "localizations" : {
         "de" : {
@@ -1026,12 +1086,32 @@
         }
       }
     },
+    "Indigo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        }
+      }
+    },
     "Keeps Home quiet during this Focus: familiar mixes only, no memories, new releases or videos." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hält die Startseite in diesem Fokus ruhig: nur vertraute Mixe, keine Erinnerungen, neuen Veröffentlichungen oder Videos."
+          }
+        }
+      }
+    },
+    "Koralle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koralle"
           }
         }
       }
@@ -1092,6 +1172,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leichte Vibration bei Likes, Liedwechsel und Bedienelementen"
+          }
+        }
+      }
+    },
+    "Lila" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lila"
           }
         }
       }
@@ -1192,6 +1282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meilensteine"
+          }
+        }
+      }
+    },
+    "Mint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint"
           }
         }
       }
@@ -1566,6 +1666,16 @@
         }
       }
     },
+    "Orange" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        }
+      }
+    },
     "Pause statistics, history and scrobbling for six hours." : {
       "localizations" : {
         "de" : {
@@ -1582,6 +1692,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausiert Hörstatistik, Verlauf und Scrobbeln für sechs Stunden"
+          }
+        }
+      }
+    },
+    "Petrol" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petrol"
+          }
+        }
+      }
+    },
+    "Pink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pink"
           }
         }
       }
@@ -1792,6 +1922,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rückblick als Video"
+          }
+        }
+      }
+    },
+    "Rot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rot"
           }
         }
       }

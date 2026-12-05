@@ -366,6 +366,7 @@ struct RedBitApp: App {
                 .environment(toast)
                 .environment(party)
                 .preferredColorScheme(appModel.preferredScheme)
+                .modifier(AppAccentTint())
         }
         .defaultSize(width: 1000, height: 760)
         Window("Mini Player", id: MiniPlayerWindow.id) {
@@ -376,6 +377,7 @@ struct RedBitApp: App {
                 .environment(toast)
                 .environment(party)
                 .preferredColorScheme(appModel.preferredScheme)
+                .modifier(AppAccentTint())
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
@@ -404,6 +406,7 @@ struct RedBitApp: App {
                 .environment(toast)
                 .environment(party)
                 .preferredColorScheme(appModel.preferredScheme)
+                .modifier(AppAccentTint())
                 .environment(\.locale, AppLanguage.locale(for: appModel.appLanguage))
         }
         // One unified titlebar row, as System Settings has: the traffic

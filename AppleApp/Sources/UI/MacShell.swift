@@ -100,9 +100,9 @@ private struct MacCompactNavigationBar: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
                         .contentShape(Capsule())
-                        .foregroundStyle(selectedTab == tab.rawValue ? Color.accentColor : Color.primary)
+                        .foregroundStyle(selectedTab == tab.rawValue ? Color.appAccent : Color.primary)
                         .background {
-                            if selectedTab == tab.rawValue { Capsule().fill(Color.accentColor.opacity(0.12)) }
+                            if selectedTab == tab.rawValue { Capsule().fill(Color.appAccent.opacity(0.12)) }
                         }
                 }
                 .buttonStyle(.plain)

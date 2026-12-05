@@ -32,7 +32,7 @@ struct MiniPlayerView: View {
                 if controller.current != nil {
                     Button { controller.toggleLike() } label: {
                         Image(systemName: controller.isLiked ? "heart.fill" : "heart")
-                            .foregroundStyle(controller.isLiked ? Color.accentColor : .secondary)
+                            .foregroundStyle(controller.isLiked ? Color.appAccent : .secondary)
                     }
                     .buttonStyle(.plain)
                     .help(controller.isLiked ? "Remove from Liked" : "Like")

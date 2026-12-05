@@ -651,7 +651,7 @@ struct PlaylistPickerView: View {
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(list.playlistId) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected.contains(list.playlistId) ? Color.accentColor : .secondary)
+                                    .foregroundStyle(selected.contains(list.playlistId) ? Color.appAccent : .secondary)
                                     .font(.title3)
                             }
                             .contentShape(.rect)
@@ -813,7 +813,7 @@ struct ConfirmationDialog<ConfirmLabel: View>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(destructive ? .red : .accentColor)
+                .tint(destructive ? .red : Color.appAccent)
                 Button("Cancel", role: .cancel) { dismiss() }
                     .frame(maxWidth: .infinity)
             }

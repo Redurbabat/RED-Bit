@@ -108,7 +108,7 @@ struct AccountProfileSheet: View {
                             Task { @MainActor in auth.loginPresented = true }
                         } label: {
                             Label("Add Another Account", systemImage: "person.badge.plus")
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(Color.appAccent)
                         }
 
                         Button(role: .destructive) {
@@ -188,7 +188,7 @@ struct AccountProfileSheet: View {
                 HStack(spacing: 4) {
                     Text("YouTube Music")
                         .scaledFont(size: 11, weight: .semibold)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.appAccent)
                     if let profileName = auth.listeningAs?.activeProfile?.name,
                        profileName != auth.accountName {
                         Text("•")
@@ -202,7 +202,7 @@ struct AccountProfileSheet: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Color.accentColor.opacity(0.12), in: Capsule())
+                .background(Color.appAccent.opacity(0.12), in: Capsule())
             }
         }
         .padding(.vertical, 6)
@@ -245,7 +245,7 @@ struct AccountProfileSheet: View {
                     Spacer()
                 }
                 .padding(.vertical, 10)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Color.appAccent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
@@ -283,7 +283,7 @@ struct AccountProfileSheet: View {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .scaledFont(size: 14, weight: .semibold)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.appAccent)
                         .accessibilityLabel("Listening as this channel")
                 }
             }

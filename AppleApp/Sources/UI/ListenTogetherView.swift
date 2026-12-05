@@ -669,12 +669,12 @@ private struct PartyQueueRow: View {
                     HStack(spacing: 6) {
                         Text(track.title.nonEmpty ?? "Unknown")
                             .font(.body)
-                            .foregroundStyle(isCurrent ? Color.accentColor : Color.primary)
+                            .foregroundStyle(isCurrent ? Color.appAccent : Color.primary)
                             .lineLimit(1)
                         if isCurrent {
                             Image(systemName: "speaker.wave.2.fill")
                                 .font(.caption2)
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(Color.appAccent)
                         }
                     }
                     if let artist = track.artist.nonEmpty {
@@ -840,7 +840,7 @@ struct ServerConnectionLine: View {
     }
 
     private var tint: Color {
-        if connection is ServerConnectionCustomOnline { return .accentColor }
+        if connection is ServerConnectionCustomOnline { return Color.appAccent }
         if connection is ServerConnectionCustomFallback { return .red }
         if connection is ServerConnectionOffline { return .red }
         return .secondary
@@ -897,10 +897,10 @@ struct PartyBadge: View {
     var body: some View {
         Text(text.uppercased())
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.appAccent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Color.accentColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
+            .background(Color.appAccent.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
     }
 }
 

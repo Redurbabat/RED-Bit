@@ -230,7 +230,7 @@ private struct ToastBanner: View {
         switch notice.kind {
         case .success: .green
         case .failure: .orange
-        case .info: .accentColor
+        case .info: Color.appAccent
         }
     }
 }

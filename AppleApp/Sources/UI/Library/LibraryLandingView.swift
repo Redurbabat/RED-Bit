@@ -98,7 +98,7 @@ struct LibraryLandingView: View {
                         title: "Downloads",
                         subtitle: "\(downloadStore.items.count) downloaded song\(downloadStore.items.count == 1 ? "" : "s")",
                         systemImage: "arrow.down.circle.fill",
-                        tintColor: .accentColor,
+                        tintColor: Color.appAccent,
                         destination: DownloadsView()
                     )
 
@@ -144,7 +144,7 @@ struct LibraryLandingView: View {
         VStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(Color.appAccent.opacity(0.12))
                     .frame(width: 56, height: 56)
                 Image(systemName: "person.crop.circle.badge.plus")
                     .scaledFont(size: 26, weight: .semibold)

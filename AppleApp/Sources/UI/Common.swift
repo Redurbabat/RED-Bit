@@ -626,7 +626,7 @@ struct EmptyStateView: View {
                 // allein im Leeren steht.
                 .background {
                     Circle()
-                        .fill(Color.accentColor.opacity(0.10))
+                        .fill(Color.appAccent.opacity(0.10))
                         .frame(width: 88, height: 88)
                         .accessibilityHidden(true)
                 }
@@ -658,7 +658,7 @@ struct EmptyStateView: View {
 /// its title. Static under Reduce Motion.
 struct PlayingBars: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var color: Color = .accentColor
+    var color: Color = Color.appAccent
     @State private var phase = false
 
     private static let shapes: [[CGFloat]] = [[4, 10, 7], [10, 5, 9], [7, 9, 4]]
@@ -989,7 +989,7 @@ struct SongRow: View {
                 HStack(spacing: 6) {
                     Text(entry.title)
                         .font(.body.weight(active ? .semibold : .regular))
-                        .foregroundStyle(active ? Color.accentColor : .primary)
+                        .foregroundStyle(active ? Color.appAccent : .primary)
                         .lineLimit(titleLines)
                     if active { PlayingBars() }
                 }
@@ -1033,7 +1033,7 @@ struct SongRow: View {
         #if os(macOS)
         // A selected row outranks the playing and hover tints: it is the row the
         // next double click would play.
-        if isSelected { return Color.accentColor.opacity(0.16) }
+        if isSelected { return Color.appAccent.opacity(0.16) }
         #endif
         // Der laufende Titel trägt einen Hauch der App-Farbe, passend zu
         // seinem eingefärbten Namen, statt nur grau hinterlegt zu sein.
@@ -1041,7 +1041,7 @@ struct SongRow: View {
         #if os(macOS)
         if active { return Color.primary.opacity(0.08) }
         #else
-        if active { return Color.accentColor.opacity(0.12) }
+        if active { return Color.appAccent.opacity(0.12) }
         #endif
         if hovering { return Color.primary.opacity(0.05) }
         return .clear

@@ -1687,7 +1687,7 @@ private struct CircleIconButton: View {
     var body: some View {
         Button(action: action) {
             Circle()
-                .fill(active ? (activeColor ?? .accentColor) : Color.primary.opacity(0.12))
+                .fill(active ? (activeColor ?? Color.appAccent) : Color.primary.opacity(0.12))
                 .overlay {
                     icon
                         .renderingMode(.template)

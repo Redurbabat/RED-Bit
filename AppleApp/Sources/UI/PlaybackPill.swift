@@ -197,7 +197,7 @@ struct PlaybackPill: View {
                 pillButton("Shuffle", icon: .bchShuffle) {
                     controller.toggleShuffle()
                 }
-                .foregroundStyle(controller.shuffleEnabled ? Color.accentColor : .primary)
+                .foregroundStyle(controller.shuffleEnabled ? Color.appAccent : .primary)
 
                 pillButton("Previous", system: "backward.fill") {
                     controller.previous()
@@ -233,7 +233,7 @@ struct PlaybackPill: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(controller.repeatMode == .off ? .primary : Color.accentColor)
+                .foregroundStyle(controller.repeatMode == .off ? .primary : Color.appAccent)
                 .help(controller.repeatMode == .one ? "Repeat one" : controller.repeatMode == .all ? "Repeat all" : "Repeat off")
 
                 partyButton
@@ -307,7 +307,7 @@ struct PlaybackPill: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(active ? Color.accentColor : .secondary)
+        .foregroundStyle(active ? Color.appAccent : .secondary)
         .help(active ? "Hide \(kind.label)" : "Show \(kind.label)")
         .accessibilityLabel(kind.label)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -424,13 +424,13 @@ struct PlaybackPill: View {
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .padding(.horizontal, 3)
-                        .background(Color.accentColor, in: Capsule())
+                        .background(Color.appAccent, in: Capsule())
                         .offset(x: 4, y: -2)
                 }
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(party.inParty ? Color.accentColor : .secondary)
+        .foregroundStyle(party.inParty ? Color.appAccent : .secondary)
         .help(partyHelp(party))
         .accessibilityLabel(partyHelp(party))
     }

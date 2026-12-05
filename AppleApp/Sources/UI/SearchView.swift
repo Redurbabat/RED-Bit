@@ -1271,7 +1271,7 @@ struct SearchView: View {
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Color.accentColor.opacity(0.16), in: Capsule())
+                            .background(Color.appAccent.opacity(0.16), in: Capsule())
                             .foregroundStyle(.tint)
                     }
                     if let artist = hit.subtitle, !artist.isEmpty {
