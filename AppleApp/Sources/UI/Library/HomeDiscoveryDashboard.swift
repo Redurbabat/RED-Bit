@@ -105,6 +105,8 @@ struct HomeDiscoveryDashboard: View {
                         .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 18))
                     }
                     .shelfCardContextMenu(card)
+                } else if let quick = quickMix(at: index) {
+                    quickMixTile(quick)
                 } else {
                     Button {
                         appModel.requestedTab = index == 0 ? .libraryYouTube : .explore
@@ -120,6 +122,69 @@ struct HomeDiscoveryDashboard: View {
                 }
             }
         }
+    }
+
+    /// Eine Kachel, die sofort Musik startet, statt nur auf einen Tab zu springen.
+    private struct QuickMix {
+        let title: LocalizedStringKey
+        let context: String
+        let symbol: String
+        let entries: [QueueEntry]
+        let shuffle: Bool
+        let identifier: String
+    }
+
+    /// Ohne Pins und Sammlungen füllen zwei Schnellmixe die Spalte:
+    /// oben Lieblinge aus dem eigenen Verlauf (gemischt), unten neue Titel
+    /// aus dem Feed, die noch nicht im Verlauf stehen.
+    private func quickMix(at index: Int) -> QuickMix? {
+        if index == 0 {
+            let entries = Array(model.history.uniquedByID().prefix(50))
+            guard entries.count >= 3 else { return nil }
+            return QuickMix(title: "Zufallsmix", context: "Zufallsmix", symbol: "shuffle",
+                            entries: entries, shuffle: true, identifier: "red.home.quick.shuffle")
+        }
+        let heard = Set(model.history.map(\.id))
+        let entries = Array(model.feedTracks.filter { !heard.contains($0.id) }.uniquedByID().prefix(50))
+        guard entries.count >= 3 else { return nil }
+        return QuickMix(title: "Neu für dich", context: "Neu für dich", symbol: "sparkles",
+                        entries: entries, shuffle: false, identifier: "red.home.quick.fresh")
+    }
+
+    private func quickMixTile(_ quick: QuickMix) -> some View {
+        Button {
+            guard !PartyStore.shared.inParty else { return }
+            Haptics.play(.tap)
+            controller.play(quick.shuffle ? quick.entries.shuffled() : quick.entries,
+                            context: quick.context, shuffleRequested: false)
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: -12) {
+                    ForEach(Array(quick.entries.prefix(3).enumerated()), id: \.offset) { position, entry in
+                        ArtworkView(entry: entry, side: 38)
+                            .clipShape(.rect(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(.black.opacity(0.35), lineWidth: 1))
+                            .zIndex(Double(3 - position))
+                    }
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    Image(systemName: quick.symbol).font(.caption.weight(.bold))
+                    Text(quick.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                }
+                Text("\(quick.entries.count) Titel").font(.caption2).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
+            .padding(12)
+            .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 18))
+            .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(CardPressStyle())
+        .disabled(PartyStore.shared.inParty)
+        .accessibilityLabel(Text(quick.title))
+        .accessibilityHint(Text("Startet die Wiedergabe"))
+        .accessibilityIdentifier(quick.identifier)
     }
 
     private func shortcut(at index: Int) -> ShelfCard? {

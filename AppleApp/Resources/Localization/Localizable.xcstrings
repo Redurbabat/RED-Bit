@@ -1346,6 +1346,16 @@
         }
       }
     },
+    "Neu für dich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu für dich"
+          }
+        }
+      }
+    },
     "New Folder" : {
       "localizations" : {
         "de" : {
@@ -1976,6 +1986,16 @@
         }
       }
     },
+    "Startet die Wiedergabe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet die Wiedergabe"
+          }
+        }
+      }
+    },
     "Systemberichte teilen" : {
       "localizations" : {
         "de" : {
@@ -2412,6 +2432,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Musikjahr"
+          }
+        }
+      }
+    },
+    "Zufallsmix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zufallsmix"
           }
         }
       }
