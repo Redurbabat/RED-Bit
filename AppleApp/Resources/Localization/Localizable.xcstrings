@@ -1796,6 +1796,16 @@
         }
       }
     },
+    "Shows memories and new releases above your daily mix on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Erinnerungen und neue Veröffentlichungen auf der Startseite über deinem Tagesmix"
+          }
+        }
+      }
+    },
     "Shuffle the songs you listen to most in RED Bit." : {
       "localizations" : {
         "de" : {
@@ -2212,6 +2222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Nachtlieder"
+          }
+        }
+      }
+    },
+    "Your Rows First" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Reihen zuerst"
           }
         }
       }

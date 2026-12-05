@@ -14,6 +14,7 @@ struct HomeView: View {
     @AppStorage(HomeMemories.hiddenKey) private var hideMemories = false
     @AppStorage(HomeMemories.hideNewReleasesKey) private var hideNewReleases = false
     @AppStorage(HomeMemories.focusCalmKey) private var focusCalm = false
+    @AppStorage(HomeMemories.personalFirstKey) private var personalFirst = false
     @Bindable var feed: FeedLoader
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
@@ -37,6 +38,18 @@ struct HomeView: View {
     private var mediaFilter: HomeMediaFilter { HomeMediaFilter(rawValue: mediaFilterRaw) ?? .all }
     private var mixMood: Binding<HomeMixMood> {
         Binding(get: { HomeMixMood(rawValue: mixMoodRaw) ?? .balanced }, set: { mixMoodRaw = $0.rawValue })
+    }
+
+    /// Aus den eigenen Hördaten: Erinnerungen und neue Veröffentlichungen.
+    /// Ausblendbar und wahlweise über dem Tagesmix (Einstellungen → Darstellung).
+    @ViewBuilder
+    private var personalRows: some View {
+        if !hideMemories && !focusCalm {
+            HomeMemoriesSection()
+        }
+        if !hideNewReleases && !focusCalm {
+            NewFromYourArtistsShelf()
+        }
     }
 
     var body: some View {
@@ -142,6 +155,7 @@ struct HomeView: View {
                 .accessibilityIdentifier("red.home.filter")
                 if !auth.signedIn { SignInBanner { auth.loginPresented = true } }
                 if mediaFilter != .videos {
+                    if personalFirst { personalRows }
                     TimelineView(.periodic(from: .now, by: 60)) { timeline in
                         let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
                         let title = HomeDayPart.at(timeline.date).title
@@ -152,14 +166,7 @@ struct HomeView: View {
                             HomeDayMixSection(entries: entries, title: title, mood: mixMood)
                         }
                     }
-                    // Aus den eigenen Hördaten: vor einem Jahr, lange nicht gehört.
-                    // In den Einstellungen unter Darstellung ausblendbar.
-                    if !hideMemories && !focusCalm {
-                        HomeMemoriesSection()
-                    }
-                    if !hideNewReleases && !focusCalm {
-                        NewFromYourArtistsShelf()
-                    }
+                    if !personalFirst { personalRows }
                 }
                 if loading {
                     ProgressView("Dein Feed wird geladen …").frame(maxWidth: .infinity, minHeight: 80)

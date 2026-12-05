@@ -16,6 +16,8 @@ struct HomeMemories {
     /// Wird vom Fokus-Filter gesetzt: ruhige Startseite ohne Erinnerungen,
     /// neue Veröffentlichungen und Videos, Mixe auf „Vertraut“.
     static let focusCalmKey = "redbit.focus.calm_home"
+    /// Eigene Reihen über statt unter dem Tagesmix.
+    static let personalFirstKey = "redbit.home.personal_first"
 
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []

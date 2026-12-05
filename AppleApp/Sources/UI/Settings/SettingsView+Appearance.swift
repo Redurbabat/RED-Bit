@@ -60,6 +60,9 @@ extension SettingsView {
         rows.row("Hide New From Your Artists", "home", "new releases", "artists", "listen now") {
             HideNewReleasesLine()
         }
+        rows.row("Your Rows First", "home", "order", "reorder", "memories", "listen now") {
+            PersonalRowsFirstLine()
+        }
         rows.row("Hide Recently Played", "home", "recents", "history", "listen now") {
             SettingsToggleLine(
                 glyph: .replay,
@@ -275,6 +278,19 @@ private struct HideNewReleasesLine: View {
             title: "Hide New From Your Artists",
             subtitle: "Hides this year's new releases from your top artists on Home",
             isOn: $hidden
+        )
+    }
+}
+
+private struct PersonalRowsFirstLine: View {
+    @AppStorage(HomeMemories.personalFirstKey) private var first = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Your Rows First",
+            subtitle: "Shows memories and new releases above your daily mix on Home",
+            isOn: $first
         )
     }
 }
