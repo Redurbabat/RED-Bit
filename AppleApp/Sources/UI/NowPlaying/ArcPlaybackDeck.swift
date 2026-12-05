@@ -63,10 +63,7 @@ struct ArcPlaybackDeck<More: View>: View {
                     .position(controlPoint(1, geometry))
                     control("quote.bubble", label: "Lyrics", action: onLyrics)
                         .position(controlPoint(2, geometry))
-                    control(controller.isPlaying ? "pause.fill" : "play.fill", label: controller.isPlaying ? "Pause" : "Play",
-                            enabled: controller.current != nil || controller.isBuffering, changesPlayback: true) {
-                        controller.togglePlayPause()
-                    }
+                    playPauseButton
                     .accessibilityIdentifier("bbt.nowPlaying.play")
                     .position(controlPoint(3, geometry))
                     control("list.bullet", label: "Queue", action: onQueue)
@@ -140,6 +137,30 @@ struct ArcPlaybackDeck<More: View>: View {
         .disabled(!enabled || (changesPlayback && party.state.controlsLocked))
         .accessibilityLabel(Text(LocalizedStringKey(label)))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Abspielen/Pause ist die wichtigste Taste des Bogens und sieht auch so
+    /// aus: ein heller, gefüllter Kreis statt eines Symbols unter vielen.
+    private var playPauseButton: some View {
+        let enabled = controller.current != nil || controller.isBuffering
+        return Button {
+            guard !party.state.controlsLocked else { return }
+            Haptics.play(.tap)
+            controller.togglePlayPause()
+        } label: {
+            Image(systemName: controller.isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: 20, weight: .bold))
+                .contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(.black)
+                .offset(x: controller.isPlaying ? 0 : 1)
+                .frame(width: 46, height: 46)
+                .background(Circle().fill(.white.opacity(enabled ? 1 : 0.5)))
+                .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                .contentShape(Circle())
+        }
+        .buttonStyle(CardPressStyle())
+        .disabled(!enabled || party.state.controlsLocked)
+        .accessibilityLabel(Text(LocalizedStringKey(controller.isPlaying ? "Pause" : "Play")))
     }
 
     private func controlPoint(_ index: Int, _ geometry: ArcPlaybackGeometry) -> CGPoint {
