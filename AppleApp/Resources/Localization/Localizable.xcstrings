@@ -1096,6 +1096,16 @@
         }
       }
     },
+    "New from Your Artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu von deinen Künstlern"
+          }
+        }
+      }
+    },
     "New to you this year" : {
       "localizations" : {
         "de" : {

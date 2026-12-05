@@ -155,6 +155,7 @@ struct HomeView: View {
                     if !hideMemories {
                         HomeMemoriesSection()
                     }
+                    NewFromYourArtistsShelf()
                 }
                 if loading {
                     ProgressView("Dein Feed wird geladen …").frame(maxWidth: .infinity, minHeight: 80)

@@ -319,3 +319,71 @@ struct HomeMemoriesSection: View {
         controller.play(entries, at: index)
     }
 }
+
+/// „Neu von deinen Künstlern“: die neueste Veröffentlichung deiner
+/// meistgehörten Künstler der letzten drei Monate, wenn sie aus diesem Jahr ist
+/// (im Januar zählt auch das Vorjahr). Liest die Künstlerseiten nacheinander,
+/// höchstens sechs, und merkt sich das Ergebnis für den Tag.
+struct NewFromYourArtistsShelf: View {
+    @State private var cards: [ShelfCard] = []
+
+    @MainActor private static var cache: (day: String, cards: [ShelfCard])?
+
+    var body: some View {
+        Group {
+            if !cards.isEmpty {
+                ShelfCarousel(
+                    shelf: FeedShelf(title: String(localized: "New from Your Artists"), items: cards),
+                    records: cards.contains { $0.browseId?.hasPrefix("MPRE") == true }
+                )
+            }
+        }
+        .task { await load() }
+    }
+
+    @MainActor
+    private func load() async {
+        let today = ListeningStore.monthKey(Date()) + "-\(Calendar.current.component(.day, from: Date()))"
+        if let cached = Self.cache, cached.day == today {
+            cards = cached.cards
+            return
+        }
+        let calendar = Calendar.current
+        let now = Date()
+        let recentKeys = Set((-2...0).compactMap { offset in
+            calendar.date(byAdding: .month, value: offset, to: now).map { ListeningStore.monthKey($0) }
+        })
+        let months = ListeningStore.shared.allMonths().filter { recentKeys.contains($0.month) }
+        var totals: [String: (id: String, ms: Double)] = [:]
+        for bucket in months {
+            for artist in bucket.artists {
+                guard let id = artist.id, id.hasPrefix("UC") else { continue }
+                totals[id, default: (id, 0)].ms += artist.ms
+            }
+        }
+        let top = totals.values.sorted { $0.ms > $1.ms }.prefix(6).map(\.id)
+        let year = calendar.component(.year, from: now)
+        var years = ["\(year)"]
+        if calendar.component(.month, from: now) == 1 { years.append("\(year - 1)") }
+
+        var found: [ShelfCard] = []
+        for id in top {
+            guard !Task.isCancelled else { return }
+            guard let page = try? await InnertubeDetail.shared.browseArtist(browseId: id) else { continue }
+            let latest = page.sections.first {
+                $0.title.localizedCaseInsensitiveContains("latest release") && !$0.items.isEmpty
+            } ?? page.sections.first {
+                ($0.title.localizedCaseInsensitiveContains("albums") || $0.title.localizedCaseInsensitiveContains("singles"))
+                    && !$0.items.isEmpty
+            }
+            guard let card = latest?.items.first,
+                  let subtitle = card.subtitle,
+                  years.contains(where: { subtitle.contains($0) })
+            else { continue }
+            found.append(card)
+        }
+        let unique = found.uniquedByID()
+        Self.cache = (today, unique)
+        withAnimation(.easeOut(duration: 0.3)) { cards = unique }
+    }
+}
