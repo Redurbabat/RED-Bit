@@ -114,7 +114,10 @@ extension NowPlayingView {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if pane == .main {
+                // Über dem Vollbild-Cover/Video entfällt der schwebende Knopf:
+                // Die Bogensteuerung darunter hat denselben Warteschlangen-Knopf,
+                // und oben lag er über dem Kopf „Wiedergabe von …“.
+                if pane == .main && !(hero && !dynamicTypeSize.isAccessibilitySize) {
                     GlassQueuePortal {
                         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { pane = .queue }
                     }
@@ -195,18 +198,16 @@ extension NowPlayingView {
             .frame(width: side, height: side)
             .overlay(alignment: .top) {
                 if let caption = playbackOriginCaption {
-                    // Links statt mittig: Rechts oben sitzt der Warteschlangen-
-                    // Knopf, und mittig lief der Text unter ihn („Wiedergabe von
-                    // YouTub…“). Platz rechts bleibt frei, lange Namen kürzen.
+                    // Ohne den schwebenden Warteschlangen-Knopf (siehe Stage-
+                    // Overlay) steht der Kopf wieder mittig; lange Namen kürzen,
+                    // statt aus dem Bild zu laufen.
                     Text(caption)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.92))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .shadow(color: .black.opacity(0.55), radius: 5, y: 1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.leading, 20)
-                        .padding(.trailing, 168)
+                        .padding(.horizontal, 24)
                         .padding(.top, 20)
                 }
             }
@@ -363,7 +364,18 @@ extension NowPlayingView {
         }
         .padding(.top, 10)
         .padding(.bottom, 8)
-        .background(.black.opacity(0.8))
+        // Weicher Übergang statt harter Kante: Der Verlauf beginnt über dem
+        // Deck, sodass das ausblendende Video ohne farbigen Streifen ins
+        // Dunkle läuft.
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 64)
+                Color.black.opacity(0.8)
+            }
+            .padding(.top, -64)
+            .allowsHitTesting(false)
+        }
     }
     #endif
 

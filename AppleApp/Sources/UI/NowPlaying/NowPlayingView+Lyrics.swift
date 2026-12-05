@@ -91,7 +91,9 @@ extension NowPlayingView {
                     // and the glyph is the part that says "this opens
                     // something".
                     HStack(spacing: 6) {
-                        Text(line)
+                        // In Liedpausen ist die Zeile leer; dann stand nur der
+                        // Pfeil allein da. Eine Note sagt „gerade instrumental“.
+                        Text(line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "♪ ♪ ♪" : line)
                             .foregroundStyle(.white.opacity(0.92))
                             .multilineTextAlignment(currentLyricIsRightToLeft ? .trailing : .leading)
                             .layoutPriority(1)

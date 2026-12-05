@@ -68,22 +68,20 @@ struct AutomixWeave: View {
                 }
             }
             .font(.caption.weight(.medium))
-            .foregroundStyle(.white)
+            .foregroundStyle(.white.opacity(0.9))
             .padding(.horizontal, 10)
-            .frame(minHeight: 44)
-            .contentShape(Capsule())
+            .padding(.vertical, 5)
+            // Leichte, flache Kapsel: Die schwarze 44-pt-Pille wirkte zwischen
+            // den Zeitangaben wie ein Fremdkörper. Die Trefferfläche bleibt 44 pt.
             .background {
                 Capsule()
-                    .fill(Color.black.opacity(reduceTransparency ? 0.92 : 0.72))
-                    .background {
-                        if !reduceTransparency {
-                            Capsule().fill(.ultraThinMaterial)
-                        }
-                    }
+                    .fill(reduceTransparency ? Color.black.opacity(0.85) : Color.white.opacity(0.12))
             }
             .overlay {
-                Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
+                Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5)
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(mixing ? Text("Automix transition running") : Text("Automix transition planned"))

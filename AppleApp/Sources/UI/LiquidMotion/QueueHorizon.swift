@@ -134,7 +134,7 @@ struct QueueHorizon: View {
             }
         } label: {
             VStack(spacing: 7) {
-                ArtworkView(entry: entry, side: artSide)
+                cover(entry)
                     .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                 Text(entry.title)
                     .font(.footnote.weight(.semibold))
@@ -162,6 +162,28 @@ struct QueueHorizon: View {
                 ? "Doppeltippen, um den Titel abzuspielen"
                 : "Doppeltippen, um diesen Titel im Karussell zu fokussieren"
         )
+    }
+
+    /// Musikvideos haben Bilder im Querformat; quadratisch beschnitten blieben
+    /// Logos und halbe Gesichter übrig. Sie liegen deshalb ganz im Bild, über
+    /// einer unscharfen Fassung ihrer selbst, die das Quadrat füllt.
+    @ViewBuilder
+    private func cover(_ entry: QueueEntry) -> some View {
+        if entry.isVideo && entry.artworkData == nil {
+            ZStack {
+                ArtworkView(entry: entry, side: artSide)
+                    .blur(radius: 14)
+                    .opacity(0.75)
+                ArtworkView(url: entry.thumbnailUrl, data: nil, fill: true)
+                    .frame(width: artSide, height: artSide * 9 / 16)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+            }
+            .frame(width: artSide, height: artSide)
+            .clipped()
+        } else {
+            ArtworkView(entry: entry, side: artSide)
+        }
     }
 
     private func focus(_ index: Int) {
