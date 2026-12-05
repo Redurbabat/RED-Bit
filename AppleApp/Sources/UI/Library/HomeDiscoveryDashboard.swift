@@ -7,6 +7,10 @@ struct HomeDiscoveryDashboard: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(AppModel.self) private var appModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Akzentfarbe des Covers, das die Karte zeigt (laufender Titel oder
+    /// erster Mix-Titel). Nil, solange keine Farbe da ist: dann neutral.
+    @State private var tileAccent: Color?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -56,6 +60,17 @@ struct HomeDiscoveryDashboard: View {
             .frame(maxWidth: .infinity, minHeight: 228, alignment: .topLeading)
             .padding(16)
             .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 22))
+            // Die Karte nimmt die Farbe ihres Covers an, von oben verlaufend.
+            .background {
+                LinearGradient(
+                    colors: [(tileAccent ?? .clear).opacity(0.30), (tileAccent ?? .clear).opacity(0.05)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .clipShape(.rect(cornerRadius: 22))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: tileAccent)
+                .accessibilityHidden(true)
+            }
             .contentShape(.rect(cornerRadius: 22))
         }
         .buttonStyle(CardPressStyle())
@@ -63,6 +78,13 @@ struct HomeDiscoveryDashboard: View {
         .accessibilityHint(controller.current == nil ? Text("Öffnet deine Musikauswahl")
             : (controller.isPlaying ? Text("Öffnet den Vollplayer") : Text("Setzt die vorhandene Wiedergabesitzung fort")))
         .accessibilityIdentifier("red.home.continue")
+        .task(id: (controller.current ?? mix.first)?.id) {
+            guard let entry = controller.current ?? mix.first else { tileAccent = nil; return }
+            let accent = await ArtworkPalette.accent(
+                data: entry.artworkData, url: entry.thumbnailUrl, seed: entry.id.hashValue)
+            guard !Task.isCancelled else { return }
+            tileAccent = accent
+        }
     }
 
     private var shortcuts: some View {
