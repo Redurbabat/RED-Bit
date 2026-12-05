@@ -377,6 +377,68 @@ struct AddToQueueIntent: AppIntent {
     }
 }
 
+/// Eine eigene Playlist, wie Kurzbefehle sie zur Auswahl anbieten.
+struct PlaylistEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Playlist"
+    static var defaultQuery = PlaylistQuery()
+
+    var id: String
+    var title: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(title)")
+    }
+}
+
+/// Die eigenen, bearbeitbaren Playlists des angemeldeten Kontos.
+struct PlaylistQuery: EntityStringQuery {
+    func entities(for identifiers: [PlaylistEntity.ID]) async throws -> [PlaylistEntity] {
+        let wanted = Set(identifiers)
+        return try await suggestedEntities().filter { wanted.contains($0.id) }
+    }
+
+    func entities(matching string: String) async throws -> [PlaylistEntity] {
+        let term = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = try await suggestedEntities()
+        guard !term.isEmpty else { return all }
+        return all.filter { $0.title.localizedCaseInsensitiveContains(term) }
+    }
+
+    func suggestedEntities() async throws -> [PlaylistEntity] {
+        await LibraryActions.userPlaylists().map { PlaylistEntity(id: $0.playlistId, title: $0.title) }
+    }
+}
+
+/// Fügt den laufenden Song einer eigenen Playlist hinzu.
+struct AddCurrentSongToPlaylistIntent: AppIntent {
+    static var title: LocalizedStringResource = "Add the Current Song to a Playlist"
+    static var description = IntentDescription("Add what is playing in RED Bit to one of your playlists.")
+    static var openAppWhenRun = false
+
+    @Parameter(title: "Playlist", requestValueDialog: "Which playlist?")
+    var playlist: PlaylistEntity
+
+    init() {}
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Add the current song to \(\.$playlist)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AppServices.shared.waitUntilReady()
+        let services = AppServices.shared
+        guard services.auth.signedIn else { throw RedBitIntentError.signedOut }
+        guard let current = services.controller.current, let videoId = current.videoId else {
+            throw RedBitIntentError.nothingPlaying
+        }
+        if let failure = await LibraryActions.addToPlaylist(playlistId: playlist.id, videoId: videoId) {
+            throw RedBitIntentError.refused(failure)
+        }
+        return .result(dialog: "Added \(current.title) to \(playlist.title)")
+    }
+}
+
 /// Spielt die eigenen meistgehörten Songs gemischt, aus den Hördaten auf dem
 /// Gerät. Kein Netz für die Auswahl; nur die Wiedergabe selbst lädt.
 struct PlayTopSongsIntent: AppIntent {
@@ -458,6 +520,12 @@ struct RedBitShortcuts: AppShortcutsProvider {
             phrases: ["Add \(\.$song) to the queue in \(.applicationName)"],
             shortTitle: "Add to Queue",
             systemImageName: "text.badge.plus"
+        )
+        AppShortcut(
+            intent: AddCurrentSongToPlaylistIntent(),
+            phrases: ["Add this song to a playlist in \(.applicationName)"],
+            shortTitle: "Add to Playlist",
+            systemImageName: "music.note.list"
         )
         AppShortcut(
             intent: PlayTopSongsIntent(),

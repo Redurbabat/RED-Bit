@@ -320,6 +320,46 @@
         }
       }
     },
+    "Add the Current Song to a Playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufenden Song zu einer Playlist hinzufügen"
+          }
+        }
+      }
+    },
+    "Add the current song to ${playlist}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufenden Song zu ${playlist} hinzufügen"
+          }
+        }
+      }
+    },
+    "Add what is playing in RED Bit to one of your playlists." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt den Song, der in RED Bit läuft, einer deiner Playlists hinzu."
+          }
+        }
+      }
+    },
+    "Added %@ to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ zu %2$@ hinzugefügt"
+          }
+        }
+      }
+    },
     "All plays (CSV)" : {
       "localizations" : {
         "de" : {
@@ -1256,6 +1296,16 @@
         }
       }
     },
+    "Playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist"
+          }
+        }
+      }
+    },
     "Plays" : {
       "localizations" : {
         "de" : {
@@ -1732,6 +1782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wann du sie gehört hast"
+          }
+        }
+      }
+    },
+    "Which playlist?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Playlist?"
           }
         }
       }
