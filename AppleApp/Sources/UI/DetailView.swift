@@ -1698,7 +1698,7 @@ private struct CircleIconButton: View {
                 }
                 .frame(width: size, height: size)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .help(label)
@@ -1720,6 +1720,7 @@ private struct PlayPill: View {
                         .overlay {
                             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                                 .resizable()
+                                .contentTransition(.symbolEffect(.replace))
                                 .scaledToFit()
                                 .frame(width: size * 0.40, height: size * 0.40)
                                 .offset(x: isPlaying ? 0 : 1.5)
@@ -1730,6 +1731,7 @@ private struct PlayPill: View {
                     HStack(spacing: 8) {
                         Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                             .font(.body.weight(.bold))
+                            .contentTransition(.symbolEffect(.replace))
                             .foregroundStyle(Color.black)
                         Text(isPlaying ? "Pause" : "Play")
                             .font(.body.weight(.semibold))
@@ -1742,7 +1744,7 @@ private struct PlayPill: View {
             }
             .shadow(color: .black.opacity(0.20), radius: 6, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .accessibilityLabel(isPlaying ? "Pause" : "Play")
         .help(isPlaying ? "Pause" : "Play")
     }
@@ -1772,7 +1774,7 @@ private struct ShufflePill: View {
             .background(.thinMaterial, in: Capsule())
             .overlay(Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .accessibilityLabel("Shuffle")
         .help("Shuffle")
     }
