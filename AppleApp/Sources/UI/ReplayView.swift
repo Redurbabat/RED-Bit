@@ -201,6 +201,7 @@ struct ReplayView: View {
         case .thisWeek: "Nothing from this week yet. Play a few songs and it will fill in."
         case .thisMonth: "There isn't much from this month yet. Play a few songs and it will fill in."
         case .thisYear: "Play a few songs this year and this page will fill in with minutes, top tracks and artists."
+        case .lastYear: "Nothing was recorded last year."
         case .allTime: "Play a few songs and this page will fill in with minutes, top tracks and artists."
         }
     }
@@ -321,14 +322,17 @@ struct ReplayView: View {
     }
 
     private var periodPicker: some View {
+        // Fünf Chips passen nicht auf jedes iPhone: waagerecht scrollbar.
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 2) {
-            ForEach([ListeningPeriod.thisWeek, .thisMonth, .thisYear, .allTime]) { item in
+            ForEach([ListeningPeriod.thisWeek, .thisMonth, .thisYear, .lastYear, .allTime]) { item in
                 Button {
                     Haptics.play(.select)
                     period = item
                 } label: {
-                    Text(item.chip)
+                    Text(LocalizedStringKey(item.chip))
                         .font(.caption.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(period == item ? .black : .white.opacity(0.75))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -339,6 +343,8 @@ struct ReplayView: View {
         }
         .padding(3)
         .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
     /// Upstream `Habits`: the three distinct counts as tiles, then the two

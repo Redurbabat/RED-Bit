@@ -380,6 +380,16 @@
         }
       }
     },
+    "All Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
     "All plays (CSV)" : {
       "localizations" : {
         "de" : {
@@ -836,6 +846,16 @@
         }
       }
     },
+    "Last Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Jahr"
+          }
+        }
+      }
+    },
     "Last heard" : {
       "localizations" : {
         "de" : {
@@ -1132,6 +1152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch nichts zu sehen"
+          }
+        }
+      }
+    },
+    "Nothing was recorded last year." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem letzten Jahr ist nichts aufgezeichnet."
           }
         }
       }
@@ -1646,12 +1676,42 @@
         }
       }
     },
+    "This Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Monat"
+          }
+        }
+      }
+    },
     "This Month Last Year" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Monat vor einem Jahr"
+          }
+        }
+      }
+    },
+    "This Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
+        }
+      }
+    },
+    "This Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Jahr"
           }
         }
       }

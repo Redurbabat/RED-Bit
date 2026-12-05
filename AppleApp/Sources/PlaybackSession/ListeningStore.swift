@@ -8,6 +8,7 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
     case thisWeek
     case thisMonth
     case thisYear
+    case lastYear
     case allTime
 
     var id: String { rawValue }
@@ -17,6 +18,7 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
         case .thisWeek: "This Week"
         case .thisMonth: "This Month"
         case .thisYear: "This Year"
+        case .lastYear: "Last Year"
         case .allTime: "All Time"
         }
     }
@@ -32,6 +34,8 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             return month == ListeningStore.monthKey(start) || month == ListeningStore.monthKey(now)
         case .thisYear:
             return month.hasPrefix(String(format: "%04d", cal.component(.year, from: now)))
+        case .lastYear:
+            return month.hasPrefix(String(format: "%04d", cal.component(.year, from: now) - 1))
         case .thisMonth:
             return month == ListeningStore.monthKey(now)
         }
@@ -56,6 +60,8 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             return fmt.string(from: now)
         case .thisYear:
             return String(cal.component(.year, from: now))
+        case .lastYear:
+            return String(cal.component(.year, from: now) - 1)
         case .allTime:
             return "All Time"
         }
