@@ -17,6 +17,7 @@ import AppKit
 struct UpNextPane: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var showsCurrentTrackHeader = true
     var onOpenLyrics: () -> Void = {}
@@ -234,12 +235,22 @@ struct UpNextPane: View {
                 Image(systemName: "waveform")
                     .font(.body.weight(.medium))
                     .foregroundStyle(.white)
+                    // Die Wellen laufen, solange Musik spielt; pausiert und
+                    // unter „Bewegung reduzieren“ stehen sie still.
+                    .symbolEffect(.variableColor.iterative, isActive: controller.isPlaying && !reduceMotion)
                     .accessibilityLabel("Now playing")
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
+        .buttonStyle(RowPressStyle())
+        // Der laufende Titel liegt auf einer leisen Glasfläche und hebt sich
+        // so von der Liste ab, statt wie jede andere Zeile auszusehen.
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.white.opacity(0.10))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 2)
+        )
         .listRowSeparator(.hidden)
         .id("nowPlaying")
     }
@@ -276,7 +287,7 @@ struct UpNextPane: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
         .accessibilityLabel("Play \(item.entry.title), previously played")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -311,7 +322,7 @@ struct UpNextPane: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             Button {
                 controller.removeFromQueue(at: item.index)
             } label: {
