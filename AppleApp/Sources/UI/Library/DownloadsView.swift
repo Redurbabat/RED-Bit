@@ -61,12 +61,7 @@ struct DownloadsView: View {
     private var filteredAndSortedTracks: [LocalTrack] {
         var result = localTracks
         if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let q = searchQuery.lowercased()
-            result = result.filter {
-                $0.title.lowercased().contains(q) ||
-                $0.artist.lowercased().contains(q) ||
-                $0.album.lowercased().contains(q)
-            }
+            result = result.filter { FuzzyMatch.matches(searchQuery, in: [$0.title, $0.artist, $0.album]) }
         }
         switch sort {
         case .titleAsc:

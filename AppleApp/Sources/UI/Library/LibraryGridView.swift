@@ -60,10 +60,7 @@ struct LibraryGridView: View {
     private var sortedAndFilteredItems: [ShelfCard] {
         var result = items
         if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let q = searchQuery.lowercased()
-            result = result.filter {
-                $0.title.lowercased().contains(q) || ($0.subtitle?.lowercased().contains(q) == true)
-            }
+            result = result.filter { FuzzyMatch.matches(searchQuery, in: [$0.title, $0.subtitle]) }
         }
         switch sortOrder {
         case .defaultOrder:

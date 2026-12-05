@@ -152,6 +152,7 @@ jobs:
           xcrun swiftc -swift-version 5 \
             AppleApp/Sources/UI/Insights/ListeningRules.swift \
             AppleApp/Sources/UI/Library/DuplicateSongs.swift \
+            AppleApp/Sources/UI/Library/FuzzyMatch.swift \
             scripts/listening-rules-verify/Stubs.swift \
             scripts/listening-rules-verify/main.swift \
             -o "$dir/check"

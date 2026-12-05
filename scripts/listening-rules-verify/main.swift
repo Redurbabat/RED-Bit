@@ -127,6 +127,18 @@ let dupes = DuplicateSongs.groups(songs, title: \.title, artist: \.artist)
 check(dupes.map { $0.map(\.id) } == [["1", "2", "3"], ["5", "6"]],
       "Fassungszusätze, Akzente und Mitkünstler zählen nicht, Live und Remix schon")
 
+// Tippfehler-tolerante Bibliothekssuche
+check(FuzzyMatch.matches("beatels", in: ["The Beatles"]), "ein vertauschter Buchstabe")
+check(FuzzyMatch.matches("Rhapsdy", in: ["Bohemian Rhapsody", nil]), "ein fehlender Buchstabe")
+check(FuzzyMatch.matches("bohem rhap", in: ["Bohemian Rhapsody"]), "Wortanfänge")
+check(FuzzyMatch.matches("beyonce", in: ["Beyoncé"]), "Akzente egal")
+check(FuzzyMatch.matches("queen", in: ["Song", "Queen"]), "zweites Feld")
+check(!FuzzyMatch.matches("abc", in: ["abd"]), "kurze Wörter nur exakt")
+check(!FuzzyMatch.matches("metallica", in: ["Madonna"]), "keine Zufallstreffer")
+check(FuzzyMatch.matches("  ", in: ["x"]), "leere Suche zeigt alles")
+check(FuzzyMatch.distance("kitten", "sitting", limit: 5) == 3, "Abstand kitten → sitting")
+check(FuzzyMatch.distance("beatels", "beatles", limit: 2) == 1, "Vertauschung kostet 1")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)
