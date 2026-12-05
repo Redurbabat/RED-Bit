@@ -167,7 +167,7 @@ struct UnifiedAlbumsView: View {
             .padding(.vertical, 8)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
     }
 
     @ViewBuilder

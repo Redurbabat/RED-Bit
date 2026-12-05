@@ -163,7 +163,7 @@ struct UnifiedArtistsView: View {
             .padding(.vertical, 8)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
     }
 
     @ViewBuilder
@@ -265,7 +265,7 @@ struct ArtistGroupRow: View {
             .padding(.vertical, 6)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
     }
 }
 
