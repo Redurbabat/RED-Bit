@@ -729,6 +729,15 @@ struct DetailView: View {
     /// top bar because the bar is about the page and this is about the artist.
     private func artistMoreMenu(_ page: DetailPageModel) -> some View {
         CircleMenuButton(label: "More actions") {
+            // Künstler-Radio: startet beim meistgehörten Song der Seite und
+            // füllt die Warteschlange mit ähnlicher Musik.
+            if let top = page.songs.first {
+                Button {
+                    controller.playRadio(toEntry(top, fallbackArt: fallbackArt(page)))
+                } label: {
+                    Label("Start Artist Radio", systemImage: "dot.radiowaves.left.and.right")
+                }
+            }
             if let urlString = page.url, let url = URL(string: urlString) {
                 ShareLink(item: url) {
                     Label("Share", systemImage: "square.and.arrow.up")
