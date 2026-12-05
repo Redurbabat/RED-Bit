@@ -214,3 +214,28 @@ struct DiscoveryRate: Equatable {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }
+
+/// „Deine Nachtlieder“: Songs, die du in den letzten `days` Tagen am häufigsten
+/// zwischen 22 und 4 Uhr gestartet hast, mindestens `minimumPlays`-mal.
+/// Ergebnis sind Track-IDs, die meisten Nachtstarts zuerst, bei Gleichstand
+/// der zuletzt gehörte.
+enum NightSongs {
+    static func rank(_ events: [PlayEvent], now: Date, days: Int = 90, minimumPlays: Int = 2,
+                     limit: Int = 20, calendar: Calendar = .current) -> [String] {
+        let earliest = now.addingTimeInterval(-Double(days) * 86_400)
+        var counts: [String: (plays: Int, last: Double)] = [:]
+        for event in events {
+            let date = event.startDate
+            guard date >= earliest, date <= now else { continue }
+            let hour = calendar.component(.hour, from: date)
+            guard hour >= 22 || hour < 4 else { continue }
+            let known = counts[event.trackId] ?? (0, 0)
+            counts[event.trackId] = (known.plays + 1, max(known.last, event.start))
+        }
+        return counts
+            .filter { $0.value.plays >= minimumPlays }
+            .sorted { $0.value.plays != $1.value.plays ? $0.value.plays > $1.value.plays : $0.value.last > $1.value.last }
+            .prefix(limit)
+            .map(\.key)
+    }
+}

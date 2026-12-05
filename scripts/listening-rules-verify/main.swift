@@ -139,6 +139,22 @@ check(FuzzyMatch.matches("  ", in: ["x"]), "leere Suche zeigt alles")
 check(FuzzyMatch.distance("kitten", "sitting", limit: 5) == 3, "Abstand kitten → sitting")
 check(FuzzyMatch.distance("beatels", "beatles", limit: 2) == 1, "Vertauschung kostet 1")
 
+// Nachtlieder (Kalender in UTC, jetzt = 05.12.2026 12:00)
+func at(_ id: String, daysAgo: Int, hour: Int) -> PlayEvent {
+    let date = calendar.date(byAdding: .hour, value: hour, to: day(daysAgo))!
+    return PlayEvent(trackId: id, title: "Titel \(id)", artist: "Künstler", start: date.timeIntervalSince1970 * 1000)
+}
+let nightEvents = [
+    at("eule", daysAgo: 1, hour: 23), at("eule", daysAgo: 2, hour: 1), at("eule", daysAgo: 3, hour: 3),
+    at("spaet", daysAgo: 1, hour: 22), at("spaet", daysAgo: 5, hour: 22),
+    at("tag", daysAgo: 1, hour: 14), at("tag", daysAgo: 2, hour: 14), at("tag", daysAgo: 3, hour: 4),
+    at("einmal", daysAgo: 1, hour: 2),
+    at("alt", daysAgo: 120, hour: 23), at("alt", daysAgo: 121, hour: 23),
+]
+let night = NightSongs.rank(nightEvents, now: now, calendar: calendar)
+check(night == ["eule", "spaet"], "nur 22 bis 4 Uhr, mindestens zweimal, nur die letzten 90 Tage")
+check(NightSongs.rank([], now: now, calendar: calendar).isEmpty, "ohne Wiedergaben keine Nachtlieder")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)

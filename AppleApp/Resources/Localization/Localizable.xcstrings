@@ -1976,6 +1976,16 @@
         }
       }
     },
+    "Your Night Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Nachtlieder"
+          }
+        }
+      }
+    },
     "Your artist right now" : {
       "localizations" : {
         "de" : {

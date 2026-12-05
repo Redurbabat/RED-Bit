@@ -15,6 +15,8 @@ struct HomeMemories {
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []
     var forgotten: [ListeningStore.Track] = []
+    /// „Deine Nachtlieder“: was du zwischen 22 und 4 Uhr am häufigsten startest.
+    var nightSongs: [ListeningStore.Track] = []
     /// „Mehr davon“: deine Top-Künstler der letzten zwei Monate mit deinen
     /// meistgehörten Songs von ihnen.
     var artistMixes: [ArtistMix] = []
@@ -29,7 +31,7 @@ struct HomeMemories {
     var todayMinutes = 0
     var streak = 0
 
-    var isEmpty: Bool { yearAgo.isEmpty && forgotten.isEmpty && artistMixes.isEmpty }
+    var isEmpty: Bool { yearAgo.isEmpty && forgotten.isEmpty && artistMixes.isEmpty && nightSongs.isEmpty }
 
     static func load(now: Date = Date()) -> HomeMemories {
         var result = HomeMemories()
@@ -114,6 +116,18 @@ struct HomeMemories {
         result.todayMinutes = Int((insights.days[calendar.startOfDay(for: now)] ?? 0).rounded())
         result.streak = insights.currentStreak
 
+        // Nachtlieder aus dem Abspielprotokoll; Titel und Cover vom letzten Start.
+        let history = PlayHistoryLog.shared.allEvents()
+        var latest: [String: PlayEvent] = [:]
+        for event in history { latest[event.trackId] = event }
+        result.nightSongs = NightSongs.rank(history, now: now).compactMap { id in
+            guard let event = latest[id] else { return nil }
+            return ListeningStore.Track(
+                id: id, title: event.title, artist: event.artist, album: event.album,
+                albumId: nil, artistId: nil, art: event.art, ms: event.ms, plays: 1, last: event.end
+            )
+        }
+
         let cutoff = (now.timeIntervalSince1970 - 60 * 24 * 60 * 60) * 1000
         result.forgotten = Array(
             totals.values
@@ -146,6 +160,9 @@ struct HomeMemoriesSection: View {
             if !memories.forgotten.isEmpty {
                 row(title: "Long Time No Hear", symbol: "heart.text.square", tracks: memories.forgotten)
             }
+            if memories.nightSongs.count >= 3 {
+                row(title: "Your Night Songs", symbol: "moon.stars.fill", tracks: memories.nightSongs)
+            }
         }
         .task {
             memories = HomeMemories.load()
@@ -153,7 +170,7 @@ struct HomeMemoriesSection: View {
             // Kästen aufblitzen. Nacheinander und niedrig priorisiert.
             // Dieselbe Größe wie ArtworkView sie anfragt, sonst trifft der Cache nicht.
             let scale = Double(PlatformScale.current)
-            let cards = (memories.yearAgo + memories.forgotten).compactMap(\.art)
+            let cards = (memories.yearAgo + memories.forgotten + memories.nightSongs).compactMap(\.art)
                 .compactMap { SharedArtwork.sized($0, Int((132 * scale).rounded())) }
             let artists = memories.artistMixes.compactMap { $0.artist.art ?? $0.tracks.first?.art }
                 .compactMap { SharedArtwork.sized($0, Int((104 * scale).rounded())) }
