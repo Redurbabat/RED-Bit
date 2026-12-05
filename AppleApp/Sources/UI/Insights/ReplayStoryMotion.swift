@@ -119,14 +119,18 @@ struct StoryTopFive: View {
             ArtworkView(url: song.art, data: nil, side: side)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(song.title)
+                Text(verbatim: song.title)
                     .font(rank == 1 ? Font.title3.weight(.bold) : Font.headline)
                     .lineLimit(1)
-                Text(song.artist).font(.subheadline).opacity(0.75).lineLimit(1)
+                Text(verbatim: song.artist).font(.subheadline).opacity(0.75).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
         .foregroundStyle(.white)
+        // VoiceOver: eine Zeile pro Platz, Platz 1 zuerst, obwohl er unten steht.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Rank \(rank): \(song.title) by \(song.artist)"))
+        .accessibilitySortPriority(Double(6 - rank))
         .rotation3DEffect(.degrees(shown ? 0 : -80), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
         .opacity(shown ? 1 : 0)
         .animation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.72).delay(delay), value: shown)
@@ -140,12 +144,13 @@ struct StoryHeroName: View {
     @State private var shown = false
 
     var body: some View {
-        Text(name)
+        Text(verbatim: name)
             .font(.system(size: 44, weight: .heavy, design: .rounded))
             .multilineTextAlignment(.leading)
             .minimumScaleFactor(0.5)
             .lineLimit(3)
             .foregroundStyle(.white)
+            .accessibilityAddTraits(.isHeader)
             .shadow(color: RedPalette.accent.opacity(shown ? 0.8 : 0), radius: 24)
             .scaleEffect(shown ? 1 : 1.6, anchor: .leading)
             .blur(radius: shown ? 0 : 18)

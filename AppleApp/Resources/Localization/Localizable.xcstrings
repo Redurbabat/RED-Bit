@@ -1306,6 +1306,16 @@
         }
       }
     },
+    "Rank %lld: %@ by %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz %1$lld: %2$@ von %3$@"
+          }
+        }
+      }
+    },
     "Reached" : {
       "localizations" : {
         "de" : {
