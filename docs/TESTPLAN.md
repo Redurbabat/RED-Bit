@@ -297,7 +297,8 @@ Gleicher Ablauf vor und nach jeder Änderung an Bewegung oder Bildern, damit
    angeschlossenem iPhone. Jeder Hänger erscheint dort zusätzlich als Signpost
    „Hitch“ (Kategorie Smoothness). Bildladen erscheint als Intervall
    „Cover laden“ (Kategorie Artwork), so lässt sich ein Hänger einem Cover
-   zuordnen.
+   zuordnen. Die Startzeit ist der Abstand vom Prozessstart bis zur Marke
+   „Inhalt sichtbar“ (Kategorie Launch); Ziel unter 1 s auf aktuellen iPhones.
 5. Energie: iPhone → Einstellungen → Entwickler → Logging → **Energy** an,
    denselben Messweg einmal mit Player im Vordergrund und einmal 10 min mit
    gesperrtem Bildschirm abspielen. Danach in Xcode → Devices → Logs

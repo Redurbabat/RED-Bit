@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 import CoreSpotlight
 import Observation
 import RedBitShared
@@ -186,6 +187,9 @@ struct RedBitApp: App {
                     // library does not keep unused inference models resident.
                     Task {
                         await LaunchReadiness.shared.waitForContent()
+                        // Messmarke für Instruments: Abstand zum Prozessstart = Startzeit
+                        // bis zum ersten Inhalt (Testplan, Flüssigkeit messen).
+                        OSSignposter(subsystem: "com.babat.bbtbit", category: "Launch").emitEvent("Inhalt sichtbar")
                         Task { await PageRequestCoordinator.shared.removeLegacyCache() }
                         Task.detached(priority: .utility) { await ArtworkHandoffRepair.runIfNeeded() }
                         SystemDiagnostics.shared.start()
