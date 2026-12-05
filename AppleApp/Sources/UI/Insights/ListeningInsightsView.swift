@@ -36,6 +36,16 @@ struct ListeningInsightsView: View {
     @State private var skippedSongs: [SkippedSong] = []
     @State private var profileImage: Image?
     @State private var discovery: DiscoveryRate?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isWide: Bool {
+        #if os(macOS)
+        true
+        #else
+        sizeClass == .regular
+        #endif
+    }
     @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
@@ -46,8 +56,14 @@ struct ListeningInsightsView: View {
                 } else {
                     headline
                     PersonaCard(persona: ListeningPersona.from(insights))
-                    DailyGoalRing(minutesToday: insights.days[Calendar.current.startOfDay(for: Date())] ?? 0)
-                    MonthGoalBar(days: insights.days)
+                    // Auf breiten Fenstern (Mac, iPad) stehen die Ziele nebeneinander.
+                    let goalLayout = isWide && !typeSize.isAccessibilitySize
+                        ? AnyLayout(HStackLayout(alignment: .center, spacing: 28))
+                        : AnyLayout(VStackLayout(alignment: .leading, spacing: 30))
+                    goalLayout {
+                        DailyGoalRing(minutesToday: insights.days[Calendar.current.startOfDay(for: Date())] ?? 0)
+                        MonthGoalBar(days: insights.days)
+                    }
                     InsightSection(title: "Last 7 Days") {
                         WeekRecapView(recap: WeekRecap.load(insights), discovery: discovery)
                     }
@@ -86,6 +102,9 @@ struct ListeningInsightsView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            // Lesbare Zeilenlänge auf großen Fenstern, mittig.
+            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Listening Stats")
