@@ -7,6 +7,7 @@ import RedBitShared
 enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
     case thisWeek
     case thisMonth
+    case lastMonth
     case thisYear
     case lastYear
     case allTime
@@ -17,6 +18,7 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .thisWeek: "This Week"
         case .thisMonth: "This Month"
+        case .lastMonth: "Last Month"
         case .thisYear: "This Year"
         case .lastYear: "Last Year"
         case .allTime: "All Time"
@@ -38,6 +40,9 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             return month.hasPrefix(String(format: "%04d", cal.component(.year, from: now) - 1))
         case .thisMonth:
             return month == ListeningStore.monthKey(now)
+        case .lastMonth:
+            guard let previous = cal.date(byAdding: .month, value: -1, to: now) else { return false }
+            return month == ListeningStore.monthKey(previous)
         }
     }
 
@@ -58,6 +63,10 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             let fmt = DateFormatter()
             fmt.dateFormat = "MMMM yyyy"
             return fmt.string(from: now)
+        case .lastMonth:
+            let fmt = DateFormatter()
+            fmt.dateFormat = "MMMM yyyy"
+            return fmt.string(from: cal.date(byAdding: .month, value: -1, to: now) ?? now)
         case .thisYear:
             return String(cal.component(.year, from: now))
         case .lastYear:

@@ -201,6 +201,7 @@ struct ReplayView: View {
         case .thisWeek: "Nothing from this week yet. Play a few songs and it will fill in."
         case .thisMonth: "There isn't much from this month yet. Play a few songs and it will fill in."
         case .thisYear: "Play a few songs this year and this page will fill in with minutes, top tracks and artists."
+        case .lastMonth: "Nothing was recorded last month."
         case .lastYear: "Nothing was recorded last year."
         case .allTime: "Play a few songs and this page will fill in with minutes, top tracks and artists."
         }
@@ -325,7 +326,7 @@ struct ReplayView: View {
         // Fünf Chips passen nicht auf jedes iPhone: waagerecht scrollbar.
         ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 2) {
-            ForEach([ListeningPeriod.thisWeek, .thisMonth, .thisYear, .lastYear, .allTime]) { item in
+            ForEach([ListeningPeriod.thisWeek, .thisMonth, .lastMonth, .thisYear, .lastYear, .allTime]) { item in
                 Button {
                     Haptics.play(.select)
                     period = item

@@ -886,6 +886,16 @@
         }
       }
     },
+    "Last Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Monat"
+          }
+        }
+      }
+    },
     "Last Year" : {
       "localizations" : {
         "de" : {
@@ -1212,6 +1222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch nichts zu sehen"
+          }
+        }
+      }
+    },
+    "Nothing was recorded last month." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im letzten Monat wurde nichts aufgezeichnet."
           }
         }
       }
