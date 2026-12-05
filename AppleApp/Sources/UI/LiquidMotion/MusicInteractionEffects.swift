@@ -63,9 +63,9 @@ struct NativeCardZoomLink<Destination: View, Label: View>: View {
             else { destination.navigationTransition(.zoom(sourceID: id, in: zoom)) }
         } label: {
             label.matchedTransitionSource(id: id, in: zoom)
-        }.buttonStyle(.plain)
+        }.buttonStyle(CardPressStyle())
         #else
-        PushLink(destination: destination) { label }.buttonStyle(.plain)
+        PushLink(destination: destination) { label }.buttonStyle(CardPressStyle())
         #endif
     }
 }

@@ -409,7 +409,7 @@ struct ShelfCardTap<Content: View>: View {
                 } label: {
                     content
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CardPressStyle())
             } else if let videoId = card.videoId, !videoId.isEmpty {
                 trackButton(videoId)
             } else {
@@ -436,7 +436,24 @@ struct ShelfCardTap<Content: View>: View {
                     }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
+    }
+}
+
+/// Sieht aus wie `.plain`, gibt aber beim Drücken nach: Die Karte sinkt leicht
+/// ein und federt beim Loslassen zurück. Unter „Bewegung reduzieren“ dimmt sie
+/// nur kurz, ohne Größenänderung.
+struct CardPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.7 : 1)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.62),
+                value: configuration.isPressed
+            )
     }
 }
 
