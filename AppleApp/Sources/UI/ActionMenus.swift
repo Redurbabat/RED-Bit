@@ -134,6 +134,18 @@ struct SongActionButtons: View {
                 Label("Volume Leveling", systemImage: "speaker.wave.2")
             }
             .pickerStyle(.menu)
+            // A-B-Schleife: erst Start, dann Ende, dann aufheben.
+            Button {
+                controller.advanceABLoop()
+            } label: {
+                if controller.abLoop?.trackID != controller.current?.id || controller.abLoop == nil {
+                    Label("Loop: Set Start (A)", systemImage: "repeat")
+                } else if controller.abLoop?.end == nil {
+                    Label("Loop: Set End (B)", systemImage: "repeat.1")
+                } else {
+                    Label("Clear A-B Loop", systemImage: "xmark")
+                }
+            }
         }
         if showDebugLog {
             Button("Track Log…") {

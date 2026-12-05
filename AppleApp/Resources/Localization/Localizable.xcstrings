@@ -520,6 +520,16 @@
         }
       }
     },
+    "Clear A-B Loop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-B-Schleife aufheben"
+          }
+        }
+      }
+    },
     "Compare Months" : {
       "localizations" : {
         "de" : {
@@ -992,6 +1002,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Längste Serie"
+          }
+        }
+      }
+    },
+    "Loop: Set End (B)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schleife: Ende setzen (B)"
+          }
+        }
+      }
+    },
+    "Loop: Set Start (A)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schleife: Start setzen (A)"
           }
         }
       }

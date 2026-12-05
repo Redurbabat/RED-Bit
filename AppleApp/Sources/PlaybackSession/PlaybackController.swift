@@ -145,6 +145,9 @@ final class PlaybackController {
     }
     var position: Double = 0
     var duration: Double = 0
+    /// A-B-Schleife zum Üben: Start und (sobald gesetzt) Ende im aktuellen
+    /// Song. Gilt nur für diesen Song und endet beim Liedwechsel.
+    var abLoop: ABLoop?
     var lastError: String? {
         didSet { lastPlaybackFailure = nil }
     }
@@ -804,6 +807,7 @@ final class PlaybackController {
                 self.position = self.playbackPosition
                 self.positionSampledAt = Date()
                 self.nowPlaying.update(position: self.position)
+                self.enforceABLoop()
                 if let sample = self.pendingPlaybackLatency,
                    sample.entryID == self.current?.id,
                    let resolvedAt = sample.resolvedAt,
