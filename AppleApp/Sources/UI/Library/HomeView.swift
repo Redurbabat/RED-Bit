@@ -34,6 +34,8 @@ struct HomeView: View {
     /// Regale, die schon hereingeglitten sind. Ein Regal, das beim Scrollen neu
     /// aufgebaut wird, erscheint dann sofort statt erneut zu gleiten.
     @State private var arrivedShelves: Set<String> = []
+    /// Farbe des laufenden Covers für den Schimmer oben auf der Startseite.
+    @State private var nowPlayingAccent: Color?
 
     private var mediaFilter: HomeMediaFilter { HomeMediaFilter(rawValue: mediaFilterRaw) ?? .all }
     private var mixMood: Binding<HomeMixMood> {
@@ -55,6 +57,28 @@ struct HomeView: View {
     var body: some View {
         PageStack {
             content
+                // Ein leichter Schimmer in der Farbe des laufenden Covers hinter
+                // dem Seitenkopf; ohne Titel bleibt die Seite neutral.
+                .background(alignment: .top) {
+                    LinearGradient(
+                        colors: [(nowPlayingAccent ?? .clear).opacity(0.28), .clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 360)
+                    .ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: nowPlayingAccent)
+                }
+                .task(id: controller.current?.id) {
+                    let entry = controller.current
+                    guard let entry else { nowPlayingAccent = nil; return }
+                    let accent = await ArtworkPalette.accent(
+                        data: entry.artworkData, url: entry.thumbnailUrl, seed: entry.id.hashValue)
+                    guard !Task.isCancelled else { return }
+                    nowPlayingAccent = accent
+                }
                 .navigationTitle("Listen Now")
                 #if os(iOS)
                 .toolbarBackground(.visible, for: .navigationBar)

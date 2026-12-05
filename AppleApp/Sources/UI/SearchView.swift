@@ -378,6 +378,8 @@ struct SearchView: View {
     /// True while a continuation page is in flight, so the end-of-list sentinel
     /// doesn't fire a second request for the same token.
     @State private var loadingMore = false
+    /// Treffer, die schon eingeblendet wurden: beim Zurückscrollen stehen sie sofort.
+    @State private var arrivedHits: Set<String> = []
     /// Which catalogue the field answers: YouTube Music, or the addons the
     /// listener enabled. Upstream's YouTube / Addons switcher.
     @State private var searchSource: SearchSource = .youtube
@@ -904,8 +906,13 @@ struct SearchView: View {
                     ForEach(sections) { sec in
                         if let title = sec.title {
                             Section {
-                                ForEach(sec.hits) { hit in
+                                ForEach(Array(sec.hits.enumerated()), id: \.element.id) { index, hit in
                                     searchHitRow(hit)
+                                        .modifier(SearchRowArrival(
+                                            index: index,
+                                            alreadyShown: arrivedHits.contains(hit.id),
+                                            reduceMotion: reduceMotion
+                                        ) { arrivedHits.insert(hit.id) })
                                 }
                             } header: {
                                 Text(title)
@@ -916,8 +923,13 @@ struct SearchView: View {
                                     .padding(.bottom, 4)
                             }
                         } else {
-                            ForEach(sec.hits) { hit in
+                            ForEach(Array(sec.hits.enumerated()), id: \.element.id) { index, hit in
                                 searchHitRow(hit)
+                                    .modifier(SearchRowArrival(
+                                        index: index,
+                                        alreadyShown: arrivedHits.contains(hit.id),
+                                        reduceMotion: reduceMotion
+                                    ) { arrivedHits.insert(hit.id) })
                             }
                         }
                     }
@@ -2146,5 +2158,31 @@ private extension View {
     func searchRowChrome() -> some View {
         listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
+    }
+}
+
+/// Suchtreffer blenden beim ersten Erscheinen gestaffelt ein: leicht von unten,
+/// je 40 ms nach dem vorigen, ab dem achten ohne weitere Verzögerung. Unter
+/// „Bewegung reduzieren“ sofort sichtbar. Die Suchleiste bleibt unberührt.
+private struct SearchRowArrival: ViewModifier {
+    let index: Int
+    let alreadyShown: Bool
+    let reduceMotion: Bool
+    let markShown: () -> Void
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let visible: Bool = alreadyShown || shown || reduceMotion
+        content
+            .opacity(visible ? 1 : 0)
+            .offset(y: visible ? 0 : 10)
+            .onAppear {
+                guard !alreadyShown, !reduceMotion, !shown else { return }
+                let delay: Double = Double(min(index, 7)) * 0.04
+                withAnimation(.easeOut(duration: 0.28).delay(delay)) {
+                    shown = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay + 0.35) { markShown() }
+            }
     }
 }
