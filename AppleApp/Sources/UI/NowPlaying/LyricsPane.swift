@@ -716,6 +716,10 @@ private struct WordSyncedLine: View {
             if glowing && current {
                 run.foregroundColor = accent
                 run.underlineStyle = .single
+            } else if glowing && sung {
+                // Gesungene Wörter behalten einen Hauch der Coverfarbe, damit die
+                // Zeile sich von vorn nach hinten sichtbar füllt.
+                run.foregroundColor = Color.white.mix(with: accent, by: 0.3)
             } else {
                 run.foregroundColor = Color.white.opacity(sung ? 1 : 0.38)
             }
