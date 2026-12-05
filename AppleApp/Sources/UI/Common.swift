@@ -820,6 +820,21 @@ extension EnvironmentValues {
 /// A queue row: artwork, title/artist, duration; hover highlight, context
 /// menu (macOS nuance from UI spec §5). Rows always show a sleeve — album
 /// tracks that omit per-song art inherit the page cover at the call site.
+/// Sieht aus wie `.plain`, hinterlegt die Zeile beim Drücken aber kurz mit
+/// einer leisen Fläche, damit der Finger eine Antwort sieht. Ohne Bewegung,
+/// daher auch unter „Bewegung reduzieren“ gleich.
+struct RowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(.rect)
+            .background {
+                RoundedRectangle(cornerRadius: Theme.Metrics.rowRadius, style: .continuous)
+                    .fill(Color.primary.opacity(configuration.isPressed ? 0.08 : 0))
+            }
+            .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.25), value: configuration.isPressed)
+    }
+}
+
 struct SongRow: View {
     let entry: QueueEntry
     var isCurrent: Bool = false
@@ -876,7 +891,7 @@ struct SongRow: View {
             Button(action: play) {
                 rowContent
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             #endif
         }
         .background {

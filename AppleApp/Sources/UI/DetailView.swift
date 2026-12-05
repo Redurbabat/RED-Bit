@@ -553,6 +553,15 @@ struct DetailView: View {
 
         return VStack(spacing: 14) {
             ZStack {
+                // Farbiger Schein unter der Hülle: dieselbe Akzentfarbe wie
+                // Credit und Knöpfe, damit das Cover auf seinem Licht liegt.
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(tint.accent)
+                    .frame(width: sleeve * 0.86, height: sleeve * 0.86)
+                    .offset(y: sleeve * 0.08)
+                    .blur(radius: 34)
+                    .opacity(colorScheme == .dark ? 0.55 : 0.38)
+                    .accessibilityHidden(true)
                 ArtworkView(url: page.thumbnailUrl, data: headerArt, side: sleeve)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .shadow(color: .black.opacity(0.24), radius: 18, y: 9)
