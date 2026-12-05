@@ -204,6 +204,16 @@
         }
       }
     },
+    "%lld playlists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Playlists"
+          }
+        }
+      }
+    },
     "%lld plays" : {
       "localizations" : {
         "de" : {
@@ -230,6 +240,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld %% ggü. Vorwoche"
+          }
+        }
+      }
+    },
+    "1 playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Playlist"
           }
         }
       }
@@ -666,6 +686,16 @@
         }
       }
     },
+    "Delete Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner löschen"
+          }
+        }
+      }
+    },
     "Double-tap the cover in the player to like the song." : {
       "localizations" : {
         "de" : {
@@ -692,6 +722,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frühaufsteher"
+          }
+        }
+      }
+    },
+    "Edit Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner bearbeiten"
           }
         }
       }
@@ -762,6 +802,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zum ersten Mal gehört"
+          }
+        }
+      }
+    },
+    "Folder Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnername"
+          }
+        }
+      }
+    },
+    "Folder Options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordneroptionen"
+          }
+        }
+      }
+    },
+    "Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
           }
         }
       }
@@ -1206,6 +1276,16 @@
         }
       }
     },
+    "New Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Ordner"
+          }
+        }
+      }
+    },
     "New from Your Artists" : {
       "localizations" : {
         "de" : {
@@ -1252,6 +1332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine Musik gefunden"
+          }
+        }
+      }
+    },
+    "No playlists in this folder yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Playlists in diesem Ordner."
           }
         }
       }

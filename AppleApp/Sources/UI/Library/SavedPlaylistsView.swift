@@ -118,6 +118,7 @@ struct SavedPlaylistsView: View {
     @State private var showImportMessage = false
     @State private var importMessage = ""
     @State private var local = LocalLibrary.shared
+    @State private var folders = PlaylistFolderStore.shared
     @State private var m3uPlaylists: [LocalM3uPlaylist] = []
 
     private var items: [ShelfCard] {
@@ -146,11 +147,14 @@ struct SavedPlaylistsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         if auth.signedIn {
+                            // Ordner nur auf diesem Gerät; Playlists darin
+                            // erscheinen nicht noch einmal im Raster darunter.
+                            PlaylistFoldersSection(cards: items.uniquedByID())
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
                                 NewPlaylistTile {
                                     appModel.playlistPicker = PlaylistPickerRequest(videoId: "", title: "")
                                 }
-                                ForEach(items.uniquedByID()) { card in
+                                ForEach(items.uniquedByID().filter { !folders.filedIds.contains($0.id) }) { card in
                                     ShelfCardView(card: card)
                                 }
                             }
