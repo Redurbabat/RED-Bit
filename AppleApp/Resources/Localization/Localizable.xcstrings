@@ -706,6 +706,26 @@
         }
       }
     },
+    "Hide Listening Memories" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hörerinnerungen ausblenden"
+          }
+        }
+      }
+    },
+    "Hides your streak, a year ago, more like this and long unplayed on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet Serie, Vor einem Jahr, Mehr davon und Lange nicht gehört auf der Startseite aus"
+          }
+        }
+      }
+    },
     "Image cache cleared" : {
       "localizations" : {
         "de" : {

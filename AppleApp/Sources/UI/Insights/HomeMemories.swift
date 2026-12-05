@@ -9,6 +9,9 @@ import SwiftUI
 /// „Lange nicht gehört“ sind Songs mit mindestens fünf Wiedergaben, die seit
 /// mindestens 60 Tagen nicht mehr liefen.
 struct HomeMemories {
+    /// Einstellung „Hörerinnerungen ausblenden“ (Darstellung).
+    static let hiddenKey = "redbit.home.hide_memories"
+
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []
     var forgotten: [ListeningStore.Track] = []

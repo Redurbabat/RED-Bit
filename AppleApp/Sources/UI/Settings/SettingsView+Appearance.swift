@@ -54,6 +54,9 @@ extension SettingsView {
                 isOn: $hideHomeVideos
             )
         }
+        rows.row("Hide Listening Memories", "home", "memories", "year ago", "streak", "listen now") {
+            HideMemoriesLine()
+        }
         rows.row("Hide Recently Played", "home", "recents", "history", "listen now") {
             SettingsToggleLine(
                 glyph: .replay,
@@ -244,3 +247,18 @@ private struct HapticsToggleLine: View {
     }
 }
 #endif
+
+/// Blendet die Reihen aus den eigenen Hördaten auf der Startseite aus
+/// (Serie, vor einem Jahr, Mehr davon, lange nicht gehört).
+private struct HideMemoriesLine: View {
+    @AppStorage(HomeMemories.hiddenKey) private var hidden = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Hide Listening Memories",
+            subtitle: "Hides your streak, a year ago, more like this and long unplayed on Home",
+            isOn: $hidden
+        )
+    }
+}

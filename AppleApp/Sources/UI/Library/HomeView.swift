@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 /// banner over the anonymous home feed (FEmusic_home + new releases),
 /// skeleton while loading, retry on error. Local music lives in Library.
 struct HomeView: View {
+    @AppStorage(HomeMemories.hiddenKey) private var hideMemories = false
     @Bindable var feed: FeedLoader
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
@@ -150,7 +151,10 @@ struct HomeView: View {
                         }
                     }
                     // Aus den eigenen Hördaten: vor einem Jahr, lange nicht gehört.
-                    HomeMemoriesSection()
+                    // In den Einstellungen unter Darstellung ausblendbar.
+                    if !hideMemories {
+                        HomeMemoriesSection()
+                    }
                 }
                 if loading {
                     ProgressView("Dein Feed wird geladen …").frame(maxWidth: .infinity, minHeight: 80)
