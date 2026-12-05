@@ -279,6 +279,20 @@ struct DownloadsView: View {
                         selectedPaths = Set(filteredAndSortedTracks.map(\.path))
                     }
                     .buttonStyle(.bordered)
+                    // Auswahl in Listenreihenfolge ans Ende der Warteschlange.
+                    Button {
+                        for track in filteredAndSortedTracks where selectedPaths.contains(track.path) {
+                            controller.addToQueue(QueueEntry.from(track))
+                        }
+                        selecting = false
+                        selectedPaths = []
+                    } label: {
+                        Image(systemName: "text.badge.plus")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(selectedPaths.isEmpty)
+                    .help("Add selected to queue")
+                    .accessibilityLabel("Add selected to queue")
                     Button(action: uploadSelectedDownloads) {
                         if uploadingSelection {
                             ProgressView().controlSize(.small)
