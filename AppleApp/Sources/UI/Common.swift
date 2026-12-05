@@ -612,6 +612,9 @@ struct EmptyStateView: View {
         verbatimSubtitle.map { Text(verbatim: $0) } ?? Text(subtitle)
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
     var body: some View {
         VStack(spacing: 12) {
             icon
@@ -619,7 +622,15 @@ struct EmptyStateView: View {
                 .scaledToFit()
                 .frame(width: 42)
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 4)
+                // Ein leiser Kreis in der App-Farbe, damit das Symbol nicht
+                // allein im Leeren steht.
+                .background {
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.10))
+                        .frame(width: 88, height: 88)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 18)
             Text(title)
                 .font(.title3.weight(.bold))
             subtitleLabel
@@ -632,8 +643,13 @@ struct EmptyStateView: View {
                     .padding(.top, 6)
             }
         }
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown || reduceMotion ? 0 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(32)
+        .onAppear {
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.4)) { shown = true }
+        }
     }
 }
 
