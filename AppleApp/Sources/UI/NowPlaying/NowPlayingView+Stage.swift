@@ -374,6 +374,8 @@ extension NowPlayingView {
                 Color.black.opacity(0.8)
             }
             .padding(.top, -64)
+            // Bis unter den Home-Balken, sonst blieb unten ein farbiger Streifen.
+            .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }
     }

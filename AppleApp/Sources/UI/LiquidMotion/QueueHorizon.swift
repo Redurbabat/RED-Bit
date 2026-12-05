@@ -74,12 +74,17 @@ struct QueueHorizon: View {
             }
             .frame(width: availableWidth, height: geometry.size.height)
             .contentShape(Rectangle())
-            .highPriorityGesture(
+            // Gleichzeitig statt vorrangig: Das Karussell liegt jetzt in der
+            // scrollbaren Warteschlange. Nur waagerechte Züge blättern, senkrechte
+            // gehören der Liste.
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 12)
                     .updating($dragOffset) { value, state, _ in
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
                         state = value.translation.width
                     }
                     .onEnded { value in
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
                         let projected = value.predictedEndTranslation.width
                         let shift = Int((projected / visibleStep).rounded())
                         guard shift != 0 else { return }
@@ -96,7 +101,7 @@ struct QueueHorizon: View {
                 }
             }
         }
-        .frame(height: cardHeight + 34)
+        .frame(height: cardHeight + 30)
     }
 
     /// Keep the SwiftUI type-checker away from a nested ForEach + 3D transform.
@@ -105,10 +110,12 @@ struct QueueHorizon: View {
         let relative: CGFloat = CGFloat(relativeIndex(index, count: entries.count))
             + dragOffset / visibleStep
         let distance: CGFloat = abs(relative)
-        if distance < 2.6 {
+        if distance < 2.4 {
             let scale: CGFloat = max(0.74, 1 - distance * 0.14)
             let angle: Angle = .degrees(Double(-relative * 32))
-            let theta = Double(relative) * 24 * .pi / 180
+            // Flachere Bahn: Bei 24° sanken die äußeren Karten unter das
+            // Karussell und lagen über der Überschrift darunter.
+            let theta = Double(relative) * 15 * .pi / 180
             let radius = max(visibleStep * 2.1, 130)
             let xOffset: CGFloat = sin(theta) * radius
             let yOffset: CGFloat = (1 - cos(theta)) * radius

@@ -5129,7 +5129,14 @@
 
     },
     "AutoPlay" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoplay"
+          }
+        }
+      }
     },
     "AutoPlay off" : {
 
@@ -14898,7 +14905,14 @@
 
     },
     "Nothing playing." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es läuft nichts."
+          }
+        }
+      }
     },
     "Nothing Queued" : {
 
@@ -17830,7 +17844,14 @@
 
     },
     "Previously Played" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuvor gespielt"
+          }
+        }
+      }
     },
     "Privacy" : {
 
@@ -24273,7 +24294,14 @@
       }
     },
     "Up next" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach"
+          }
+        }
+      }
     },
     "Up to 2 inference workers · the default" : {
       "localizations" : {

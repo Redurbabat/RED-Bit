@@ -149,11 +149,12 @@ struct ArcPlaybackDeck<More: View>: View {
             controller.togglePlayPause()
         } label: {
             Image(systemName: controller.isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: 20, weight: .bold))
+                .font(.system(size: 18, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.black)
                 .offset(x: controller.isPlaying ? 0 : 1)
-                .frame(width: 46, height: 46)
+                // 42 pt: passt in das 44 pt breite Band, statt über dessen Kante zu ragen.
+                .frame(width: 42, height: 42)
                 .background(Circle().fill(.white.opacity(enabled ? 1 : 0.5)))
                 .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                 .contentShape(Circle())

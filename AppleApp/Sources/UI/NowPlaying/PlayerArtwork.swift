@@ -153,6 +153,21 @@ struct HeroArtwork: View {
                     endPoint: .bottom
                 )
             }
+            // Das Video ist eine System-Ansicht, die SwiftUIs Verlaufsmaske nicht
+            // ausblendet: Ohne diesen Verlauf endete es mit harter Kante über
+            // der Steuerung. Er läuft in dasselbe Dunkel wie das Deck darunter.
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .clear, location: 1 - fadeFraction),
+                        .init(color: .black.opacity(0.8), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+            }
         }
         .aspectRatio(1, contentMode: .fit)
     }
