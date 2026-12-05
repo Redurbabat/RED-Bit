@@ -114,6 +114,13 @@ struct QueueHorizon: View {
             let yOffset: CGFloat = (1 - cos(theta)) * radius
             let alpha: Double = Double(max(0.12, 1 - distance * 0.30))
             card(entries[index], index: index)
+                // Die Karte in der Mitte bekommt einen hellen Rand, der beim
+                // Wegziehen verblasst: So ist klar, welche ein Tipp spielt.
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(.white.opacity(0.55 * Double(max(0, 1 - distance))), lineWidth: 1.4)
+                        .allowsHitTesting(false)
+                }
                 .scaleEffect(scale)
                 .rotation3DEffect(angle, axis: (x: 0, y: 1, z: 0), perspective: 0.55)
                 // Leichter als zuvor (9°): Stärker geneigt waren die Titel der
