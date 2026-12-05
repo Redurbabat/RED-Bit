@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 /// matching upstream's unified LocalMusicScreen (isDownloads = true).
 struct DownloadsView: View {
     @Environment(PlaybackController.self) private var controller
+    @Environment(AppModel.self) private var appModel
     @State private var store = DownloadStore.shared
     @State private var selectedTab: Tab = .songs
     @State private var searchQuery: String = ""
@@ -258,6 +259,15 @@ struct DownloadsView: View {
         .padding(.vertical, 6)
     }
 
+    /// YouTube-Kennungen der ausgewählten Downloads, in Listenreihenfolge.
+    private var selectedVideoIds: [String] {
+        filteredAndSortedTracks
+            .filter { selectedPaths.contains($0.path) }
+            .compactMap { store.selectedYouTubeVideoId(for: $0.path) }
+    }
+
+    private var selectionHasVideoIds: Bool { !selectedVideoIds.isEmpty }
+
     private var songsContent: some View {
         VStack(spacing: 0) {
             if !filteredAndSortedTracks.isEmpty, !selecting {
@@ -293,6 +303,20 @@ struct DownloadsView: View {
                     .disabled(selectedPaths.isEmpty)
                     .help("Add selected to queue")
                     .accessibilityLabel("Add selected to queue")
+                    // Auswahl in eine oder mehrere Playlists legen (nur Titel
+                    // mit YouTube-Kennung; reine Dateien haben keine).
+                    Button {
+                        let ids = selectedVideoIds
+                        guard !ids.isEmpty else { return }
+                        appModel.playlistPicker = PlaylistPickerRequest(
+                            videoId: ids[0], title: "\(ids.count) songs", videoIds: ids)
+                    } label: {
+                        Image(systemName: "music.note.list")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!selectionHasVideoIds)
+                    .help("Add selected to playlist")
+                    .accessibilityLabel("Add selected to playlist")
                     Button(action: uploadSelectedDownloads) {
                         if uploadingSelection {
                             ProgressView().controlSize(.small)

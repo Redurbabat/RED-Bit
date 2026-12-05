@@ -598,6 +598,15 @@ struct PlaylistPickerRequest: Identifiable {
     let id = UUID()
     let videoId: String
     let title: String
+    /// Mehrfachauswahl: alle Titel, die hinzugefügt werden. Leer heißt:
+    /// nur `videoId`, wie bisher.
+    var videoIds: [String] = []
+
+    /// Die tatsächlich hinzuzufügenden Titel, in Reihenfolge, ohne Doppelte.
+    var allVideoIds: [String] {
+        var seen = Set<String>()
+        return (videoIds.isEmpty ? [videoId] : videoIds).filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
 }
 
 struct PlaylistPickerView: View {
@@ -684,11 +693,20 @@ struct PlaylistPickerView: View {
     private func addToSelected() {
         adding = true
         let ids = selected
-        let videoId = request.videoId
+        let videoIds = request.allVideoIds
         Task {
             let failures = await withTaskGroup(of: (String, String?).self) { group in
                 for id in ids {
-                    group.addTask { (id, await LibraryActions.addToPlaylist(playlistId: id, videoId: videoId)) }
+                    // Je Playlist nacheinander, damit die Reihenfolge der
+                    // Auswahl erhalten bleibt; die Playlists laufen parallel.
+                    group.addTask {
+                        for videoId in videoIds {
+                            if let err = await LibraryActions.addToPlaylist(playlistId: id, videoId: videoId) {
+                                return (id, err)
+                            }
+                        }
+                        return (id, nil)
+                    }
                 }
                 var failed: [String] = []
                 for await (id, err) in group where err != nil { failed.append(id) }

@@ -380,6 +380,16 @@
         }
       }
     },
+    "Add selected to playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl zur Playlist hinzufügen"
+          }
+        }
+      }
+    },
     "Add selected to queue" : {
       "localizations" : {
         "de" : {
@@ -664,6 +674,16 @@
         }
       }
     },
+    "Close search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche schließen"
+          }
+        }
+      }
+    },
     "Compare Months" : {
       "localizations" : {
         "de" : {
@@ -906,6 +926,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lädt alle Download-Cover frisch, falls ein Lied ein falsches zeigt"
+          }
+        }
+      }
+    },
+    "Find in lyrics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Liedtext suchen"
           }
         }
       }
@@ -1578,6 +1608,16 @@
         }
       }
     },
+    "Next match" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Treffer"
+          }
+        }
+      }
+    },
     "Night Owl" : {
       "localizations" : {
         "de" : {
@@ -1956,6 +1996,16 @@
         }
       }
     },
+    "Previous match" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Treffer"
+          }
+        }
+      }
+    },
     "Private Listening" : {
       "localizations" : {
         "de" : {
@@ -2058,6 +2108,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suchinhalt"
+          }
+        }
+      }
+    },
+    "Search lyrics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Liedtext suchen"
           }
         }
       }

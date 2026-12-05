@@ -69,6 +69,13 @@ struct LyricsPane: View {
     /// Farbe des gerade gesungenen Worts: der Akzent des Covers, aufgehellt, damit
     /// er auf dem dunklen Grund lesbar bleibt. Weiß, solange kein Cover da ist.
     @State private var wordAccent: Color = .white
+    /// Suche im Liedtext des laufenden Songs.
+    @State private var findOpen = false
+    @State private var findQuery = ""
+    @State private var findCursor = 0
+    /// Zeile, zu der die Suche gerade springen soll.
+    @State private var findTarget: Int?
+    @FocusState private var findFocused: Bool
     /// Bound the quote by characters so a short line does not use up the same
     /// budget as a long one. Count the original text that the card quotes.
     private let maxSharedCharacters = 250
@@ -155,6 +162,71 @@ struct LyricsPane: View {
         return Double(ms) / 1000.0
     }
 
+    /// Zeilen, die den Suchbegriff enthalten (ohne Groß-/Kleinschreibung und Akzente).
+    private var findMatches: [Int] {
+        let query = findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard findOpen, !query.isEmpty else { return [] }
+        return lines.indices.filter {
+            lines[$0].text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
+    }
+
+    private func jumpToMatch(_ step: Int) {
+        let matches = findMatches
+        guard !matches.isEmpty else { return }
+        findCursor = ((findCursor + step) % matches.count + matches.count) % matches.count
+        reading = true
+        findTarget = matches[findCursor]
+    }
+
+    private var findBar: some View {
+        let matches = findMatches
+        return HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.white.opacity(0.7))
+                .accessibilityHidden(true)
+            TextField("Search lyrics", text: $findQuery)
+                .textFieldStyle(.plain)
+                .foregroundStyle(.white)
+                .focused($findFocused)
+                .submitLabel(.search)
+                .onSubmit { jumpToMatch(1) }
+                .onChange(of: findQuery) { _, _ in
+                    findCursor = -1
+                    jumpToMatch(1)
+                }
+            if !findQuery.isEmpty {
+                Text(matches.isEmpty ? "0" : "\(min(findCursor + 1, matches.count))/\(matches.count)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            Button { jumpToMatch(-1) } label: {
+                Image(systemName: "chevron.up").frame(width: 32, height: 32)
+            }
+            .disabled(matches.count < 2)
+            .accessibilityLabel("Previous match")
+            Button { jumpToMatch(1) } label: {
+                Image(systemName: "chevron.down").frame(width: 32, height: 32)
+            }
+            .disabled(matches.isEmpty)
+            .accessibilityLabel("Next match")
+            Button {
+                findOpen = false
+                findQuery = ""
+                findTarget = nil
+            } label: {
+                Image(systemName: "xmark").frame(width: 32, height: 32)
+            }
+            .accessibilityLabel("Close search")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .background(.white.opacity(0.10), in: Capsule())
+        .padding(.horizontal, 12)
+    }
+
     var body: some View {
         Group {
             if !hasTrack {
@@ -194,6 +266,9 @@ struct LyricsPane: View {
                             .id(trackId)
                             .padding(.horizontal, 12)
                     }
+                    if findOpen {
+                        findBar
+                    }
                     ScrollViewReader { proxy in
                         ScrollView {
                             VStack(alignment: .leading, spacing: 18) {
@@ -222,6 +297,14 @@ struct LyricsPane: View {
                                         },
                                         accent: wordAccent
                                     )
+                                    // Suchtreffer: leicht hinterlegt, der aktuelle stärker.
+                                    .background {
+                                        if findOpen, findMatches.contains(index) {
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(.white.opacity(findTarget == index ? 0.18 : 0.08))
+                                                .padding(-6)
+                                        }
+                                    }
                                     .overlay(alignment: .topTrailing) {
                                         if selection.contains(index) {
                                             Image(systemName: "checkmark.circle.fill")
@@ -262,7 +345,16 @@ struct LyricsPane: View {
                         }
                         .onChange(of: trackId) { _, _ in
                             reading = false
+                            findOpen = false
+                            findQuery = ""
+                            findTarget = nil
                             proxy.scrollTo(leadIndex, anchor: .center)
+                        }
+                        .onChange(of: findTarget) { _, target in
+                            guard let target else { return }
+                            withAnimation(.easeInOut(duration: 0.28)) {
+                                proxy.scrollTo(target, anchor: .center)
+                            }
                         }
                         .onChange(of: leadIndex) { _, index in
                             // Not while the listener is reading. A list that
@@ -303,18 +395,35 @@ struct LyricsPane: View {
                         shareBar
                             .padding(.horizontal, 12)
                     }
-                    if sourceVisible, let credit = attribution {
+                    if sourceVisible {
                         HStack(spacing: 8) {
-                            Text(credit)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.white.opacity(0.72))
-                            if let onChangeSource {
-                                Button("Change", action: onChangeSource)
-                                    .font(.subheadline.weight(.semibold))
-                                    .underline()
-                                    .foregroundStyle(.white)
+                            if let credit = attribution {
+                                Text(credit)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.white.opacity(0.72))
+                                if let onChangeSource {
+                                    Button("Change", action: onChangeSource)
+                                        .font(.subheadline.weight(.semibold))
+                                        .underline()
+                                        .foregroundStyle(.white)
+                                }
                             }
                             Spacer(minLength: 0)
+                            if !findOpen {
+                                Button {
+                                    findOpen = true
+                                    findFocused = true
+                                } label: {
+                                    Image(systemName: "magnifyingglass")
+                                        .font(.subheadline.weight(.semibold))
+                                        .frame(width: 44, height: 32)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(.white)
+                                .accessibilityLabel("Find in lyrics")
+                                .accessibilityIdentifier("red.lyrics.find")
+                            }
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)

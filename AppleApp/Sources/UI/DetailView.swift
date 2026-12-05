@@ -1832,9 +1832,15 @@ private struct HeroScrollMotion: ViewModifier {
                 let push: CGFloat = max(0, -minY)
                 let stretch: CGFloat = 1 + pull / max(height, 1)
                 let blur: CGFloat = min(8, push / 40)
+                // Parallaxe: Beim Hochschieben läuft das Foto mit 40 % der
+                // Geschwindigkeit nach und dunkelt leicht ab.
+                let drift: CGFloat = min(push, height) * 0.4
+                let dim: Double = Double(min(0.35, push / max(height, 1) * 0.5))
                 return effect
                     .scaleEffect(stretch, anchor: .bottom)
+                    .offset(y: drift)
                     .blur(radius: blur)
+                    .brightness(-dim)
             }
         } else {
             content
