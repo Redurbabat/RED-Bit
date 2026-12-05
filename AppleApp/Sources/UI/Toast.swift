@@ -181,12 +181,17 @@ struct ToastHost: View {
 private struct ToastBanner: View {
     let notice: ToastCenter.Notice
     @Environment(ToastCenter.self) private var center
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.callout)
                 .foregroundStyle(tint)
+                // Das Symbol hüpft einmal, wenn der Hinweis erscheint; unter
+                // „Bewegung reduzieren“ bleibt es still.
+                .symbolEffect(.bounce, value: reduceMotion ? false : appeared)
             Text(notice.message)
                 .font(.callout)
                 .foregroundStyle(.primary)
@@ -198,7 +203,8 @@ private struct ToastBanner: View {
                 }
                 .buttonStyle(.plain)
                 .font(.callout.weight(.semibold))
-            }        }
+            }
+        }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
         .background(.regularMaterial, in: .capsule)
@@ -209,6 +215,7 @@ private struct ToastBanner: View {
         .frame(maxWidth: 420)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
+        .onAppear { appeared = true }
     }
 
     private var symbol: String {
