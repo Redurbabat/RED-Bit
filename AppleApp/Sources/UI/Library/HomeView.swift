@@ -212,8 +212,10 @@ struct HomeView: View {
                     Group {
                         if index == 0, isRecentsShelf(shelf) { RecentShelf(shelf: shelf) }
                         else {
+                            // Nur das erste Album-Regal wird zum Plattenregal; alle
+                            // weiteren bleiben schlanke Kartenreihen.
                             ShelfCarousel(shelf: shelf, preferTrack: true,
-                                records: shelf.items.contains { $0.browseId?.hasPrefix("MPRE") == true })
+                                records: shelf.id == firstRecordsShelfID(in: visible))
                         }
                     }
                     .onAppear {
@@ -255,6 +257,13 @@ struct HomeView: View {
         // Accept the earlier Apple bridge title as well as upstream's canonical
         // "Recents" so the feed keeps the four-row treatment.
         return title == "recents" || title == "recently played"
+    }
+
+    /// Das erste Regal mit Alben (Browse-IDs „MPRE…“) bekommt das Plattenregal.
+    private func firstRecordsShelfID(in shelves: [FeedShelf]) -> FeedShelf.ID? {
+        shelves.first { shelf in
+            !isRecentsShelf(shelf) && shelf.items.contains { $0.browseId?.hasPrefix("MPRE") == true }
+        }?.id
     }
 }
 

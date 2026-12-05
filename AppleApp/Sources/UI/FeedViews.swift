@@ -256,7 +256,6 @@ struct ShelfCarousel: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var activeDot = 0
-    @State private var recordsChosen = true
     /// The shelf's own width, measured: an inspector or a split view narrows it
     /// without changing the window.
     @State private var width: CGFloat = 0
@@ -264,13 +263,9 @@ struct ShelfCarousel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             FeedSectionHeader(title: shelf.title, subtitle: shelf.subtitle, onShowAll: onShowAll, editorial: rail)
+            // Kein Umschalter je Regal mehr: Wer die Platten zeigt, entscheidet
+            // die Seite, damit nicht jedes Regal gleich aussieht.
             if records {
-                Picker("Album presentation", selection: $recordsChosen) {
-                    Text("Records").tag(true)
-                    Text("Cards").tag(false)
-                }.pickerStyle(.segmented).padding(.horizontal, inset)
-            }
-            if records && recordsChosen {
                 MusicCollectionShowcase(items: items ?? shelf.items, preferTrack: preferTrack)
                     .padding(.horizontal, inset)
             } else {
@@ -286,7 +281,7 @@ struct ShelfCarousel: View {
                 .padding(.vertical, rail ? 14 : 2)
             }
             }
-            if rail, !(records && recordsChosen), dotCount > 1 {
+            if rail, !records, dotCount > 1 {
                 HorizonRailDots(count: dotCount, active: min(activeDot, dotCount - 1))
                     .frame(maxWidth: .infinity)
             }
