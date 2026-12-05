@@ -126,6 +126,9 @@ extension NowPlayingView {
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
             .truncationMode(.tail)
+            // Die nächste Zeile blendet weich über, statt zu springen.
+            .contentTransition(.opacity)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: currentLyric)
             .frame(maxWidth: .infinity, alignment: .center)
             .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
             .padding(.horizontal, 24)
