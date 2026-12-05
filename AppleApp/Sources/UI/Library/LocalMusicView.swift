@@ -367,7 +367,7 @@ struct LocalAlbumCell: View {
                     .lineLimit(1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .modifier(MacCardHoverLift())
     }
 }
