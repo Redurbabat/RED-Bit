@@ -866,6 +866,16 @@
         }
       }
     },
+    "Minutes listened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehörte Minuten"
+          }
+        }
+      }
+    },
     "Minutes per Month" : {
       "localizations" : {
         "de" : {
@@ -952,6 +962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meine Top-Songs"
+          }
+        }
+      }
+    },
+    "My listening profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Hörprofil"
           }
         }
       }
@@ -1306,6 +1326,16 @@
         }
       }
     },
+    "Share Profile Card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilkarte teilen"
+          }
+        }
+      }
+    },
     "Share video" : {
       "localizations" : {
         "de" : {
@@ -1532,6 +1562,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Top-Künstler"
+          }
+        }
+      }
+    },
+    "Top artist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Künstler"
+          }
+        }
+      }
+    },
+    "Top song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Song"
           }
         }
       }

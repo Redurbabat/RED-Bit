@@ -549,3 +549,77 @@ struct SkippedSongsList: View {
         }
     }
 }
+
+/// Profilkarte zum Teilen: Hörtyp, Minuten, Top-Künstler und Top-Song als ein
+/// Bild im Hochformat (4:5, 1080 × 1350 Pixel). Nur aus den eigenen Daten,
+/// ohne Cover aus dem Netz, damit das Rendern sofort und offline geht.
+struct ListeningProfileCard: View {
+    let persona: ListeningPersona
+    let minutes: Int
+    let topArtist: String?
+    let topSong: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(spacing: 12) {
+                Image(systemName: "waveform")
+                    .font(.system(size: 18, weight: .bold))
+                Text(verbatim: "RED Bit")
+                    .font(.system(size: 18, weight: .heavy))
+            }
+            .foregroundStyle(.white.opacity(0.85))
+            Spacer(minLength: 0)
+            Image(systemName: persona.symbol)
+                .font(.system(size: 54, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 96, height: 96)
+                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Your listening type")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+                Text(persona.title)
+                    .font(.system(size: 40, weight: .heavy))
+                    .foregroundStyle(.white)
+                Text(persona.detail)
+                    .font(.system(size: 17))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 14) {
+                profileLine(Text("Minutes listened"), Text(minutes.formatted()))
+                if let topArtist { profileLine(Text("Top artist"), Text(verbatim: topArtist)) }
+                if let topSong { profileLine(Text("Top song"), Text(verbatim: topSong)) }
+            }
+            .padding(18)
+            .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .padding(30)
+        .frame(width: 360, height: 450, alignment: .topLeading)
+        .background(
+            LinearGradient(colors: [RedPalette.accent, Color(red: 0.32, green: 0.02, blue: 0.08)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
+    }
+
+    private func profileLine(_ label: Text, _ value: Text) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            label
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+            value
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+        }
+    }
+
+    /// Rendert die Karte als Bild in dreifacher Auflösung (1080 × 1350 Pixel).
+    @MainActor
+    static func render(_ card: ListeningProfileCard) -> Image? {
+        let renderer = ImageRenderer(content: card.environment(\.colorScheme, .dark))
+        renderer.scale = 3
+        guard let image = renderer.cgImage else { return nil }
+        return Image(decorative: image, scale: 3)
+    }
+}

@@ -34,6 +34,7 @@ struct ListeningInsightsView: View {
     @State private var appeared = false
     @State private var genreTrend = GenreTrend()
     @State private var skippedSongs: [SkippedSong] = []
+    @State private var profileImage: Image?
     @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
@@ -88,10 +89,19 @@ struct ListeningInsightsView: View {
         .navigationTitle("Listening Stats")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                ShareLink(item: ListeningCSVFile(), preview: SharePreview("All plays (CSV)")) {
-                    Label("Export as CSV", systemImage: "tablecells")
+                Menu {
+                    if let profileImage {
+                        ShareLink(item: profileImage, preview: SharePreview("My listening profile", image: profileImage)) {
+                            Label("Share Profile Card", systemImage: "person.crop.square")
+                        }
+                    }
+                    ShareLink(item: ListeningCSVFile(), preview: SharePreview("All plays (CSV)")) {
+                        Label("Export as CSV", systemImage: "tablecells")
+                    }
+                    .disabled(insights.events.isEmpty)
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
                 }
-                .disabled(insights.events.isEmpty)
             }
         }
         .navigationDestination(for: InsightSongRoute.self) { route in
@@ -118,6 +128,14 @@ struct ListeningInsightsView: View {
             yearOverYear = YearOverYear.load()
             genreTrend = GenreTrend.load()
             skippedSongs = SkipStats.mostSkipped(insights.events)
+            if !insights.isEmpty {
+                profileImage = ListeningProfileCard.render(ListeningProfileCard(
+                    persona: ListeningPersona.from(insights),
+                    minutes: Int(insights.totalMinutes.rounded()),
+                    topArtist: insights.artists.first?.name,
+                    topSong: insights.songs.first?.title
+                ))
+            }
             if !insights.years.contains(year), let newest = insights.years.first { year = newest }
             loaded = true
             reveal()
