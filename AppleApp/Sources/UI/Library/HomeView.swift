@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 struct HomeView: View {
     @AppStorage(HomeMemories.hiddenKey) private var hideMemories = false
     @AppStorage(HomeMemories.hideNewReleasesKey) private var hideNewReleases = false
+    @AppStorage(HomeMemories.focusCalmKey) private var focusCalm = false
     @Bindable var feed: FeedLoader
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
@@ -125,7 +126,7 @@ struct HomeView: View {
     private func filtered(_ shelves: [FeedShelf]) -> [FeedShelf] {
         shelves.compactMap { shelf in
             if hideRecents && isRecentsShelf(shelf) { return nil }
-            let cards = shelf.items.filter { (!hideHomeVideos || !$0.isVideo) && mediaFilter.includes(video: $0.isVideo) }
+            let cards = shelf.items.filter { (!(hideHomeVideos || focusCalm) || !$0.isVideo) && mediaFilter.includes(video: $0.isVideo) }
             return cards.isEmpty ? nil : FeedShelf(title: shelf.title, items: cards, subtitle: shelf.subtitle)
         }
     }
@@ -142,7 +143,7 @@ struct HomeView: View {
                 if !auth.signedIn { SignInBanner { auth.loginPresented = true } }
                 if mediaFilter != .videos {
                     TimelineView(.periodic(from: .now, by: 60)) { timeline in
-                        let mood = HomeMixMood(rawValue: mixMoodRaw) ?? .balanced
+                        let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
                         let title = HomeDayPart.at(timeline.date).title
                         let entries = HomeMixBuilder.build(history: discovery.history, feed: discovery.feedTracks,
                             mood: mood, date: timeline.date)
@@ -153,10 +154,10 @@ struct HomeView: View {
                     }
                     // Aus den eigenen Hördaten: vor einem Jahr, lange nicht gehört.
                     // In den Einstellungen unter Darstellung ausblendbar.
-                    if !hideMemories {
+                    if !hideMemories && !focusCalm {
                         HomeMemoriesSection()
                     }
-                    if !hideNewReleases {
+                    if !hideNewReleases && !focusCalm {
                         NewFromYourArtistsShelf()
                     }
                 }
@@ -205,7 +206,7 @@ struct HomeView: View {
         #if os(iOS)
         .modifier(DockScrollDirectionObserver())
         #endif
-        .task(id: "\(mediaFilterRaw)-\(hideHomeVideos)-\(hideRecents)-\(feed.canLoadMore)") {
+        .task(id: "\(mediaFilterRaw)-\(hideHomeVideos)-\(focusCalm)-\(hideRecents)-\(feed.canLoadMore)") {
             // Bei einem leeren Filter begrenzt vorblättern; weitere Seiten
             // bleiben bewusst über den sichtbaren Ladebutton erreichbar.
             for _ in 0..<3 {

@@ -13,6 +13,9 @@ struct HomeMemories {
     static let hiddenKey = "redbit.home.hide_memories"
     /// Blendet das Regal „Neu von deinen Künstlern“ auf der Startseite aus.
     static let hideNewReleasesKey = "redbit.home.hide_new_releases"
+    /// Wird vom Fokus-Filter gesetzt: ruhige Startseite ohne Erinnerungen,
+    /// neue Veröffentlichungen und Videos, Mixe auf „Vertraut“.
+    static let focusCalmKey = "redbit.focus.calm_home"
 
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []

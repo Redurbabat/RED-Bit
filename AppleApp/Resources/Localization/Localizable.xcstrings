@@ -480,6 +480,16 @@
         }
       }
     },
+    "Calm Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhige Startseite"
+          }
+        }
+      }
+    },
     "Change goal" : {
       "localizations" : {
         "de" : {
@@ -856,6 +866,16 @@
         }
       }
     },
+    "Keeps Home quiet during this Focus: familiar mixes only, no memories, new releases or videos." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält die Startseite in diesem Fokus ruhig: nur vertraute Mixe, keine Erinnerungen, neuen Veröffentlichungen oder Videos."
+          }
+        }
+      }
+    },
     "Last 7 Days" : {
       "localizations" : {
         "de" : {
@@ -1162,6 +1182,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine Musik gefunden"
+          }
+        }
+      }
+    },
+    "Normal Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale Startseite"
           }
         }
       }

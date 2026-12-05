@@ -560,3 +560,26 @@ enum AppShortcutRefresh {
         RedBitShortcuts.updateAppShortcutParameters()
     }
 }
+
+/// Fokus-Filter: In einem Fokus (etwa „Arbeit“) wird die Startseite ruhig.
+/// Erinnerungen, neue Veröffentlichungen und Videos verschwinden, die Mixe
+/// bleiben bei Vertrautem. Endet der Fokus, ruft das System den Filter ohne
+/// Wert auf, und die Startseite ist wieder wie eingestellt.
+struct RedBitFocusFilter: SetFocusFilterIntent {
+    static var title: LocalizedStringResource = "Calm Home"
+    static var description: IntentDescription? = IntentDescription(
+        "Keeps Home quiet during this Focus: familiar mixes only, no memories, new releases or videos."
+    )
+
+    @Parameter(title: "Calm Home")
+    var calmHome: Bool?
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: (calmHome ?? false) ? "Calm Home" : "Normal Home")
+    }
+
+    func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(calmHome ?? false, forKey: HomeMemories.focusCalmKey)
+        return .result()
+    }
+}
