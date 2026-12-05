@@ -81,6 +81,15 @@ struct LocalMusicView: View {
                     local.scanPicked(url)
                 }
             }
+            #if os(macOS)
+            // Einen Ordner aus dem Finder hierher ziehen: wird wie „Ordner
+            // scannen“ als Musikordner übernommen. Dateien werden abgelehnt.
+            .dropDestination(for: URL.self) { urls, _ in
+                guard let folder = urls.first(where: { $0.hasDirectoryPath }) else { return false }
+                local.scanPicked(folder)
+                return true
+            }
+            #endif
             .safeAreaInset(edge: .top, spacing: 0) {
                 if local.scanned {
                     tabPicker
