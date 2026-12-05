@@ -334,12 +334,32 @@
         }
       }
     },
+    "A calm home page while a Focus is on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine ruhige Startseite, solange ein Fokus aktiv ist."
+          }
+        }
+      }
+    },
     "A ring for today's listening goal, badges for milestones and a recap of the last seven days." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Ring für dein Tagesziel, Abzeichen für Meilensteine und ein Rückblick auf die letzten sieben Tage."
+          }
+        }
+      }
+    },
+    "A-B loop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-B-Schleife"
           }
         }
       }
@@ -520,6 +540,16 @@
         }
       }
     },
+    "Cards give way when you press them, the home page glows in the colour of the playing cover and search results glide in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten geben beim Drücken nach, die Startseite leuchtet in der Farbe des laufenden Covers und Suchtreffer gleiten herein."
+          }
+        }
+      }
+    },
     "Change goal" : {
       "localizations" : {
         "de" : {
@@ -546,6 +576,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle einen Ordner, zum Beispiel in iCloud Drive. Dann bleiben deine Hördaten erhalten, auch wenn die App gelöscht wird."
+          }
+        }
+      }
+    },
+    "Chorus marks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refrain-Markierungen"
           }
         }
       }
@@ -696,6 +736,16 @@
         }
       }
     },
+    "Dots on the progress bar show where the chorus repeats." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkte im Fortschrittsbalken zeigen, wo sich der Refrain wiederholt."
+          }
+        }
+      }
+    },
     "Double-tap the cover in the player to like the song." : {
       "localizations" : {
         "de" : {
@@ -802,6 +852,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zum ersten Mal gehört"
+          }
+        }
+      }
+    },
+    "Focus filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Filter"
           }
         }
       }
@@ -1226,6 +1286,16 @@
         }
       }
     },
+    "More life in the app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Leben in der App"
+          }
+        }
+      }
+    },
     "Most Played" : {
       "localizations" : {
         "de" : {
@@ -1596,6 +1666,16 @@
         }
       }
     },
+    "Playlist folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner für Playlists"
+          }
+        }
+      }
+    },
     "Plays" : {
       "localizations" : {
         "de" : {
@@ -1682,6 +1762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover der Downloads neu laden"
+          }
+        }
+      }
+    },
+    "Repeat a part of a song to practise, from the player's menu." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhole zum Üben einen Teil eines Songs, über das Menü im Player."
           }
         }
       }
@@ -1862,6 +1952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach einem automatischen Übergang zeigt kein Song mehr das Cover eines anderen. Falsche Cover von Downloads lassen sich in den Einstellungen neu laden."
+          }
+        }
+      }
+    },
+    "Sort your playlists into folders on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordne deine Playlists auf diesem Gerät in Ordner."
           }
         }
       }

@@ -12,6 +12,16 @@ struct WhatsNewView: View {
     }
 
     private let items: [Item] = [
+        .init(symbol: "sparkles", title: "More life in the app",
+              detail: "Cards give way when you press them, the home page glows in the colour of the playing cover and search results glide in."),
+        .init(symbol: "folder", title: "Playlist folders",
+              detail: "Sort your playlists into folders on this device."),
+        .init(symbol: "repeat", title: "A-B loop",
+              detail: "Repeat a part of a song to practise, from the player's menu."),
+        .init(symbol: "music.note.list", title: "Chorus marks",
+              detail: "Dots on the progress bar show where the chorus repeats."),
+        .init(symbol: "moon", title: "Focus filter",
+              detail: "A calm home page while a Focus is on."),
         .init(symbol: "person.crop.circle.badge.questionmark", title: "Your listening type",
               detail: "Listening Stats shows whether you are a night owl, explorer or loyal soul, plus this year against last year."),
         .init(symbol: "film", title: "Replay as a video",
