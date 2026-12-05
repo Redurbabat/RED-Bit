@@ -96,7 +96,7 @@ struct ExploreView: View {
                     } label: {
                         MoodTile(category: item)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CardPressStyle())
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
@@ -228,6 +228,9 @@ private struct MoodTile: View {
         }
         .aspectRatio(1.72, contentMode: .fit)
         .clipShape(.rect(cornerRadius: 18, style: .continuous))
+        // Ein Schatten in der dunklen Tönung der Kachel statt neutralem
+        // Grau: Die Kachel liegt auf ihrer eigenen Farbe.
+        .shadow(color: rgbColor(shadowRGB).opacity(0.32), radius: 10, y: 5)
         .contentShape(.rect(cornerRadius: 18, style: .continuous))
         .accessibilityLabel(category.title)
     }
