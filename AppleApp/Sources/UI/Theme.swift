@@ -24,7 +24,7 @@ import SwiftUI
 enum Theme {
     /// The app's tint. Matches the artwork-derived accent the player uses, so
     /// chrome and content agree rather than fighting.
-    static let accent = Color.appAccent
+    static var accent: Color { Color.appAccent }
 
     // MARK: - Metrics
 

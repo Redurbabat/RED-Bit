@@ -40,6 +40,8 @@ SOURCES=(
   "$APP/Sources/UI/ListenTogetherSheets.swift"
   "$APP/Sources/UI/PartyMembersSheet.swift"
   "$APP/Sources/UI/Theme.swift"
+  "$APP/Sources/UI/AppAccent.swift"
+  "$APP/Sources/PlaybackSession/Haptics.swift"
   "$APP/Sources/UI/YtMusicLoginView.swift"
   "$APP/Sources/UI/SignInCapture.swift"
   "$APP/Sources/UI/SignInNavigation.swift"
