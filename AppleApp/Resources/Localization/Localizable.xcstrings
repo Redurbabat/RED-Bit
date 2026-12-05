@@ -1256,6 +1256,16 @@
         }
       }
     },
+    "Recently Played" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt gehört"
+          }
+        }
+      }
+    },
     "Reload Download Artwork" : {
       "localizations" : {
         "de" : {
