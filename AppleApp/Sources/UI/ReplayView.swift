@@ -637,7 +637,7 @@ struct ReplayCreditCardView: View {
             .clipShape(.rect(cornerRadius: 16, style: .continuous))
             .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
     }
 }
 
@@ -714,7 +714,7 @@ struct ReplayBanner: View {
             }
             .clipShape(.rect(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .onAppear { model = ReplayModel.load(period: .thisYear, holder: "You") }
     }
 

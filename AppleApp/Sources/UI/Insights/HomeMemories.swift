@@ -276,7 +276,7 @@ struct HomeMemoriesSection: View {
                 .frame(height: 170)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(CardPressStyle())
             .accessibilityLabel(Text("Mix: \(mix.artist.name)"))
         }
     }
