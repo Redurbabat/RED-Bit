@@ -154,6 +154,7 @@ jobs:
             AppleApp/Sources/UI/Library/DuplicateSongs.swift \
             AppleApp/Sources/UI/Library/FuzzyMatch.swift \
             AppleApp/Sources/UI/NowPlaying/ChorusMarks.swift \
+            AppleApp/Sources/App/BrandMigration.swift \
             scripts/listening-rules-verify/Stubs.swift \
             scripts/listening-rules-verify/main.swift \
             -o "$dir/check"

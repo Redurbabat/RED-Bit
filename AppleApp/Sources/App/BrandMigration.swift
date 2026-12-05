@@ -95,7 +95,8 @@ enum BrandMigration {
 
     /// Kopiert die alten Schlüssel, statt sie zu verschieben: ein Rückschritt
     /// auf eine ältere Fassung findet die Warteschlange dann noch vor.
-    private static func migrateDefaults(_ defaults: UserDefaults) {
+    /// Intern statt privat, damit die CI die Regel prüfen kann.
+    static func migrateDefaults(_ defaults: UserDefaults) {
         for (legacy, current) in defaultsKeys {
             guard defaults.object(forKey: current) == nil,
                   let value = defaults.object(forKey: legacy) else { continue }

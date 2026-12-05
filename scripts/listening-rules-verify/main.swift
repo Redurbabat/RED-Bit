@@ -169,6 +169,28 @@ check(marks == [0.15, 0.35, 0.6], "Blockanfänge wiederholter Zeilen, kurze Zeil
 check(ChorusMarks.fractions(chorusLines, durationMs: 0).isEmpty, "ohne Dauer keine Marken")
 check(ChorusMarks.fractions([lyric(0, "a"), lyric(0, "a")], durationMs: 1000).isEmpty, "ungetimte Lyrics ohne Marken")
 
+// Datenübernahme BitChord → RED Bit (gespeicherte Warteschlange)
+let migrationSuite = "redbit.verify.brand-migration"
+if let defaults = UserDefaults(suiteName: migrationSuite) {
+    defaults.removePersistentDomain(forName: migrationSuite)
+    defaults.set("alt", forKey: "bitchord_last_played")
+    defaults.set("neu", forKey: "redbit_last_played_previous")
+    defaults.set("alt-vorher", forKey: "bitchord_last_played_previous")
+    BrandMigration.migrateDefaults(defaults)
+    check(defaults.string(forKey: "redbit_last_played") == "alt", "alter Schlüssel wird übernommen")
+    check(defaults.string(forKey: "bitchord_last_played") == "alt", "alter Schlüssel bleibt für einen Rückschritt erhalten")
+    check(defaults.string(forKey: "redbit_last_played_previous") == "neu", "vorhandener neuer Wert wird nicht überschrieben")
+
+    defaults.removePersistentDomain(forName: migrationSuite)
+    defaults.set(true, forKey: "redbit_brand_migration_v2")
+    defaults.set("alt", forKey: "bitchord_last_played")
+    BrandMigration.run(defaults: defaults)
+    check(defaults.object(forKey: "redbit_last_played") == nil, "abgeschlossene Übernahme läuft nicht erneut")
+    defaults.removePersistentDomain(forName: migrationSuite)
+} else {
+    check(false, "Test-Defaults anlegen")
+}
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)
