@@ -264,17 +264,19 @@ struct WeekRecapView: View {
             if let title = recap.topTitle {
                 HStack(spacing: 8) {
                     Image(systemName: "trophy.fill").foregroundStyle(RedPalette.accent)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: title)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
-                            .lineLimit(1)
+                            .lineLimit(2)
                         Text("\(recap.topArtist ?? "") · \(recap.topCount) plays this week")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
                 }
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -286,12 +288,17 @@ struct DailyGoalRing: View {
     let minutesToday: Double
     @AppStorage("redbit.stats.daily_goal") private var goal = 30
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var grown = false
 
     private var progress: Double { minutesToday / Double(max(goal, 1)) }
 
     var body: some View {
-        HStack(spacing: 18) {
+        // Bei sehr großer Schrift steht der Text unter dem Ring statt daneben.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(spacing: 18))
+        layout {
             ZStack {
                 Circle().stroke(RedPalette.accent.opacity(0.18), lineWidth: 12)
                 Circle()
@@ -311,6 +318,7 @@ struct DailyGoalRing: View {
                     .foregroundStyle(.white)
             }
             .frame(width: 76, height: 76)
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Daily Goal")
                     .font(.caption.weight(.semibold))
@@ -323,6 +331,7 @@ struct DailyGoalRing: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityValue(Text("\(goal) min"))
             }
         }
         .padding(16)
@@ -341,6 +350,7 @@ struct MonthComparisonView: View {
     let months: [ListeningInsights.MonthRow]
     @State private var leftKey: String?
     @State private var rightKey: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var ordered: [ListeningInsights.MonthRow] { months.sorted { $0.key > $1.key } }
     private var left: ListeningInsights.MonthRow? {
@@ -351,7 +361,11 @@ struct MonthComparisonView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // Bei sehr großer Schrift untereinander, sonst nebeneinander.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
             column(left, selection: $leftKey)
             column(right, selection: $rightKey)
         }
