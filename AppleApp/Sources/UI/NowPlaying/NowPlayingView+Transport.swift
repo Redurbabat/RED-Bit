@@ -172,7 +172,7 @@ extension NowPlayingView {
     var moreMenu: some View {
         Menu {
             if let current = controller.current {
-                SongActionButtons(entry: current, showSleepTimer: true, showDebugLog: true)
+                SongActionButtons(entry: current, showSleepTimer: true, showDebugLog: true, showSoundOptions: true)
             }
             // The output route and live pipeline have their own player control;
             // this menu follows the upstream track-action list.

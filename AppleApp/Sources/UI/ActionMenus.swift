@@ -10,6 +10,8 @@ struct SongActionButtons: View {
     var playlistOwned: Bool = false
     var showSleepTimer: Bool = true
     var showDebugLog: Bool = false
+    /// Nur im Player: Lautstärkeausgleich direkt umschalten.
+    var showSoundOptions: Bool = false
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
     @Environment(AppModel.self) private var appModel
@@ -118,6 +120,20 @@ struct SongActionButtons: View {
         }
         if showSleepTimer {
             SleepTimerMenu()
+        }
+        if showSoundOptions {
+            // Gleicher Wert wie Einstellungen → Audio → Lautstärkeausgleich.
+            Picker(selection: Binding(
+                get: { controller.loudnessMode },
+                set: { controller.updateLoudnessMode($0) }
+            )) {
+                Text("Off").tag("OFF")
+                Text("Track").tag("TRACK")
+                Text("Album").tag("ALBUM")
+            } label: {
+                Label("Volume Leveling", systemImage: "speaker.wave.2")
+            }
+            .pickerStyle(.menu)
         }
         if showDebugLog {
             Button("Track Log…") {

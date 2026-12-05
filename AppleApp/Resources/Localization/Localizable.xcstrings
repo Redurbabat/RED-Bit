@@ -1786,6 +1786,16 @@
         }
       }
     },
+    "Volume Leveling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärkeausgleich"
+          }
+        }
+      }
+    },
     "Weekdays" : {
       "localizations" : {
         "de" : {
