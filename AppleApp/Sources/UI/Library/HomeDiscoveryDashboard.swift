@@ -58,7 +58,7 @@ struct HomeDiscoveryDashboard: View {
             .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 22))
             .contentShape(.rect(cornerRadius: 22))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .disabled(PartyStore.shared.inParty)
         .accessibilityHint(controller.current == nil ? Text("Öffnet deine Musikauswahl")
             : (controller.isPlaying ? Text("Öffnet den Vollplayer") : Text("Setzt die vorhandene Wiedergabesitzung fort")))
@@ -94,7 +94,7 @@ struct HomeDiscoveryDashboard: View {
                         .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
                         .padding(12)
                         .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 18))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(CardPressStyle())
                 }
             }
         }
