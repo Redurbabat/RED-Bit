@@ -173,9 +173,21 @@ extension View {
 struct ChromeGlass<S: Shape>: ViewModifier {
     let shape: S
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        glass(content)
+            // „Kontrast erhöhen“: ein klarer Rand, damit die Fläche sich vom
+            // Hintergrund abhebt. Ohne die Einstellung bleibt alles wie bisher.
+            .overlay {
+                if contrast == .increased {
+                    shape.stroke(Color.primary.opacity(0.55), lineWidth: 1)
+                }
+            }
+    }
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    private func glass(_ content: Content) -> some View {
         if reduceTransparency {
             content.background(shape.fill(Theme.Materials.opaque))
         } else if #available(iOS 26.0, macOS 26.0, *) {
