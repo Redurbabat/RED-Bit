@@ -1116,8 +1116,14 @@ struct ThinSlider: View {
                 if !dragging, let window = transitionWindow, window.upperBound > window.lowerBound {
                     let from = geo.size.width * window.lowerBound
                     let to = geo.size.width * window.upperBound
+                    // Das geplante Automix-Fenster als leiser Verlauf: Ein
+                    // gleichmäßig heller Block sah aus wie ein zweiter Griff.
                     Capsule()
-                        .fill(Color.white.opacity(0.5))
+                        .fill(LinearGradient(
+                            colors: [Color.white.opacity(0.08), Color.white.opacity(0.42)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        ))
                         .frame(width: max(0, to - from))
                         .offset(x: from)
                 }
