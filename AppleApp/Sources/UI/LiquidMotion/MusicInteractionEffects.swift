@@ -51,6 +51,9 @@ struct FavoriteStarConfirmation: ViewModifier {
 /// Zoom bleibt Teil der vorhandenen Navigation und bewahrt deren Rückweg.
 struct NativeCardZoomLink<Destination: View, Label: View>: View {
     let id: String
+    /// Zeilen (Suchtreffer) hinterlegen sich beim Drücken, statt wie Karten
+    /// einzusinken: Eine ganze Zeile, die schrumpft, wirkt unruhig.
+    var isRow: Bool = false
     @ViewBuilder var destination: Destination
     @ViewBuilder var label: Label
     @Namespace private var zoom
@@ -63,10 +66,24 @@ struct NativeCardZoomLink<Destination: View, Label: View>: View {
             else { destination.navigationTransition(.zoom(sourceID: id, in: zoom)) }
         } label: {
             label.matchedTransitionSource(id: id, in: zoom)
-        }.buttonStyle(CardPressStyle())
+        }.buttonStyle(ZoomLinkPressStyle(isRow: isRow))
         #else
-        PushLink(destination: destination) { label }.buttonStyle(CardPressStyle())
+        PushLink(destination: destination) { label }.buttonStyle(ZoomLinkPressStyle(isRow: isRow))
         #endif
+    }
+}
+
+/// Wählt zwischen Karten- und Zeilen-Rückmeldung beim Drücken.
+private struct ZoomLinkPressStyle: ButtonStyle {
+    let isRow: Bool
+
+    @ViewBuilder
+    func makeBody(configuration: Configuration) -> some View {
+        if isRow {
+            RowPressStyle().makeBody(configuration: configuration)
+        } else {
+            CardPressStyle().makeBody(configuration: configuration)
+        }
     }
 }
 

@@ -1354,7 +1354,7 @@ struct SearchView: View {
     private func searchHitRow(_ hit: SearchHitDTO) -> some View {
         Group {
             if hit.isBrowse, let browseId = hit.browseId {
-                NativeCardZoomLink(id: browseId) {
+                NativeCardZoomLink(id: browseId, isRow: true) {
                     DetailView(browseId: browseId, initialTitle: hit.title)
                 } label: {
                     browseRow(hit)
@@ -1409,7 +1409,7 @@ struct SearchView: View {
     private func typeaheadRow(_ hit: SearchHitDTO) -> some View {
         Group {
             if hit.isBrowse, let browseId = hit.browseId {
-                NativeCardZoomLink(id: browseId) {
+                NativeCardZoomLink(id: browseId, isRow: true) {
                     DetailView(browseId: browseId, initialTitle: hit.title)
                 } label: {
                     browseRow(hit)
@@ -1541,7 +1541,7 @@ struct SearchView: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             Button {
                 // Fill without searching: the completions update for the
                 // longer text and the results stay for what was searched.
@@ -1742,7 +1742,7 @@ struct SearchView: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
 
             Button {
                 RecentSearchStore.remove(id: entity.id)
