@@ -1032,7 +1032,14 @@ struct SongRow: View {
         // next double click would play.
         if isSelected { return Color.accentColor.opacity(0.16) }
         #endif
+        // Der laufende Titel trägt einen Hauch der App-Farbe, passend zu
+        // seinem eingefärbten Namen, statt nur grau hinterlegt zu sein.
+        // Auf dem Mac bleibt die App-Farbe der Auswahl vorbehalten.
+        #if os(macOS)
         if active { return Color.primary.opacity(0.08) }
+        #else
+        if active { return Color.accentColor.opacity(0.12) }
+        #endif
         if hovering { return Color.primary.opacity(0.05) }
         return .clear
     }
