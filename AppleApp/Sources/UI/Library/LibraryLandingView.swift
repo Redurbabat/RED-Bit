@@ -294,12 +294,24 @@ struct OnDeviceCard<Destination: View>: View {
         PushLink(destination: destination) {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack {
+                    // Verlauf statt flacher Fläche: oben kräftiger, unten
+                    // leiser, mit einem weichen Licht hinter dem Symbol.
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(tintColor.opacity(0.12))
+                        .fill(LinearGradient(
+                            colors: [tintColor.opacity(0.30), tintColor.opacity(0.08)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ))
                         .frame(width: 160, height: 160)
+                    Circle()
+                        .fill(tintColor.opacity(0.22))
+                        .frame(width: 90, height: 90)
+                        .blur(radius: 22)
+                        .accessibilityHidden(true)
                     Image(systemName: systemImage)
                         .scaledFont(size: 46, weight: .medium)
-                        .foregroundStyle(tintColor)
+                        .foregroundStyle(tintColor.gradient)
+                        .shadow(color: tintColor.opacity(0.35), radius: 8, y: 4)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -319,7 +331,7 @@ struct OnDeviceCard<Destination: View>: View {
             .frame(width: 160, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .modifier(MacCardHoverLift())
     }
 }
