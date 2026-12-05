@@ -295,6 +295,16 @@ Gleicher Ablauf vor und nach jeder Änderung an Bewegung oder Bildern, damit
    an/aus und Reduce Motion an/aus notieren.
 4. Für Ursachen: Instruments → Animation Hitches bzw. Time Profiler am Mac mit
    angeschlossenem iPhone. Jeder Hänger erscheint dort zusätzlich als Signpost
-   „Hitch“ (Kategorie Smoothness).
+   „Hitch“ (Kategorie Smoothness). Bildladen erscheint als Intervall
+   „Cover laden“ (Kategorie Artwork), so lässt sich ein Hänger einem Cover
+   zuordnen.
+5. Energie: iPhone → Einstellungen → Entwickler → Logging → **Energy** an,
+   denselben Messweg einmal mit Player im Vordergrund und einmal 10 min mit
+   gesperrtem Bildschirm abspielen. Danach in Xcode → Devices → Logs
+   importieren und in Instruments (Energy Log) die Werte für CPU, Netzwerk und
+   Anzeige notieren. Ziel: bei gesperrtem Bildschirm keine Last aus Ansichten
+   (Sternbild, Galaxy, Player-Hintergrund müssen pausieren).
+6. Abstürze und Hänger aus dem Alltag sammelt die App selbst (MetricKit):
+   Einstellungen → Wiedergabe → „Musik spielt nicht?“ → „Abstürze und Hänger“ teilen.
 
 Ergebnisse am Gerät bleiben NICHT GETESTET, bis sie hier eingetragen sind.
