@@ -301,6 +301,8 @@ struct PlayerPositionControls: View {
     @Binding var controlActivity: Int
     /// Coverfarbe, leicht in den gespielten Teil gemischt.
     @State private var accent: Color?
+    /// Refrain-Anfänge als Anteil der Dauer, aus den getimten Lyrics.
+    @State private var chorus: [Double] = []
 
     private var fill: Color {
         guard let accent, !reduceTransparency else { return .white }
@@ -336,6 +338,24 @@ struct PlayerPositionControls: View {
             )
             .tint(.white)
             .animation(.easeInOut(duration: 0.6), value: accent)
+            // Kleine Punkte über dem Balken: hier beginnt ein wiederholter Teil
+            // (meist der Refrain). Nur Anzeige, Tippen geht an den Balken.
+            .overlay(alignment: .topLeading) {
+                if !chorus.isEmpty {
+                    GeometryReader { proxy in
+                        ForEach(Array(chorus.enumerated()), id: \.offset) { _, fraction in
+                            Circle()
+                                .fill(.white.opacity(0.55))
+                                .frame(width: 4, height: 4)
+                                .position(x: proxy.size.width * fraction, y: -3)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.3), value: chorus)
             .overlay(alignment: .top) {
                 if let next = upcoming {
                     Text("Up next: \(next.title)")
@@ -377,6 +397,12 @@ struct PlayerPositionControls: View {
             .font(.caption.monospacedDigit().weight(.medium))
             .foregroundStyle(.white.opacity(0.7))
             .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+        }
+        .task(id: "\(controller.current?.id ?? "")-\(controller.lyrics.count)-\(controller.duration.isFinite ? Int(controller.duration) : 0)") {
+            let lines = controller.lyrics.filter { !$0.text.isEmpty }.map {
+                ChorusMarks.Line(ms: Double($0.timeMs), text: $0.text)
+            }
+            chorus = ChorusMarks.fractions(lines, durationMs: controller.duration * 1000)
         }
         .task(id: controller.current?.id) {
             let entry = controller.current

@@ -155,6 +155,20 @@ let night = NightSongs.rank(nightEvents, now: now, calendar: calendar)
 check(night == ["eule", "spaet"], "nur 22 bis 4 Uhr, mindestens zweimal, nur die letzten 90 Tage")
 check(NightSongs.rank([], now: now, calendar: calendar).isEmpty, "ohne Wiedergaben keine Nachtlieder")
 
+// Refrain-Markierungen
+func lyric(_ seconds: Double, _ text: String) -> ChorusMarks.Line { .init(ms: seconds * 1000, text: text) }
+let chorusLines = [
+    lyric(10, "Erste Strophe beginnt hier"), lyric(15, "noch eine Zeile der Strophe"),
+    lyric(30, "Das ist der Refrain, oh oh"), lyric(34, "Und er geht so weiter"),
+    lyric(50, "Zweite Strophe ganz anders"), lyric(55, "kurz"),
+    lyric(70, "das ist der REFRAIN oh oh!"), lyric(74, "und er geht so weiter"),
+    lyric(76, "kurz"), lyric(120, "Das ist der Refrain, oh oh"),
+]
+let marks = ChorusMarks.fractions(chorusLines, durationMs: 200_000)
+check(marks == [0.15, 0.35, 0.6], "Blockanfänge wiederholter Zeilen, kurze Zeilen zählen nicht")
+check(ChorusMarks.fractions(chorusLines, durationMs: 0).isEmpty, "ohne Dauer keine Marken")
+check(ChorusMarks.fractions([lyric(0, "a"), lyric(0, "a")], durationMs: 1000).isEmpty, "ungetimte Lyrics ohne Marken")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)
