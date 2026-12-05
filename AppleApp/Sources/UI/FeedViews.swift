@@ -161,6 +161,12 @@ struct FeedSectionHeader: View {
     /// Redaktioneller Stil der Künstlerseite: zentrierte Serifenschrift kursiv
     /// mit „SEE ALL“-Kapsel unter dem Titel.
     var editorial = false
+    @Environment(\.locale) private var locale
+
+    /// Titel kommen von YouTube Music auf Englisch. Bekannte Regalnamen
+    /// erscheinen bei deutscher App-Sprache übersetzt; alles andere bleibt.
+    private var shownTitle: String { ShelfTitleTranslation.translate(title, locale: locale) }
+    private var shownSubtitle: String? { subtitle.map { ShelfTitleTranslation.translate($0, locale: locale) } }
 
     var body: some View {
         if editorial {
@@ -172,11 +178,11 @@ struct FeedSectionHeader: View {
 
     private var editorialBody: some View {
         VStack(spacing: 8) {
-            Text(title)
+            Text(shownTitle)
                 .font(.custom("SnellRoundhand", size: 34, relativeTo: .largeTitle))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-            if let subtitle, !subtitle.isEmpty {
+            if let subtitle = shownSubtitle, !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -198,7 +204,7 @@ struct FeedSectionHeader: View {
                     .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Show all \(title)")
+                .accessibilityLabel("Show all \(shownTitle)")
             }
         }
         .frame(maxWidth: .infinity)
@@ -207,10 +213,10 @@ struct FeedSectionHeader: View {
     private var standardBody: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(shownTitle)
                     .font(.headline)
                     .lineLimit(2)
-                if let subtitle, !subtitle.isEmpty {
+                if let subtitle = shownSubtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -229,7 +235,7 @@ struct FeedSectionHeader: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.tint)
-                .accessibilityLabel("Show all \(title)")
+                .accessibilityLabel("Show all \(shownTitle)")
             }
         }
     }

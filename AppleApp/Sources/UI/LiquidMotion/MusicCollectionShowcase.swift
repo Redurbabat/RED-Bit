@@ -81,9 +81,10 @@ struct MusicCollectionShowcase: View {
                     }
                     HStack(spacing: 14) {
                         navigationButton("Previous collection", symbol: "chevron.left", step: -1)
-                        Text("\(index + 1) / \(items.count)")
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
+                        // Punkte statt „1 / 10“: ruhiger, und bei langen Regalen
+                        // wandert ein Fenster aus höchstens sieben Punkten mit.
+                        pageDots
+                            .accessibilityElement()
                             .accessibilityLabel("Collection \(index + 1) of \(items.count)")
                         navigationButton("Next collection", symbol: "chevron.right", step: 1)
                     }
@@ -94,6 +95,20 @@ struct MusicCollectionShowcase: View {
             .onChange(of: items.map(\.id)) { _, _ in selectedIndex = min(index, max(0, items.count - 1)) }
             .accessibilityElement(children: .contain)
         }
+    }
+
+    private var pageDots: some View {
+        let shown = min(items.count, 7)
+        let first = max(0, min(index - shown / 2, items.count - shown))
+        return HStack(spacing: 6) {
+            ForEach(first..<(first + shown), id: \.self) { dot in
+                Capsule()
+                    .fill(dot == index ? Color.primary : Color.secondary.opacity(0.35))
+                    .frame(width: dot == index ? 16 : 6, height: 6)
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.8), value: index)
+        .frame(minWidth: 60)
     }
 
     private func navigationButton(_ label: LocalizedStringKey, symbol: String, step: Int) -> some View {

@@ -350,6 +350,7 @@ struct RootView: View {
         #endif
         .preferredColorScheme(appModel.preferredScheme)
         .modifier(AppAccentTint())
+        .modifier(AppAccentCoverTracker())
         .environment(\.locale, AppLanguage.locale(for: appModel.appLanguage))
         .overlay {
             // One host, at the top of the tree, so a notice raised from a sheet or

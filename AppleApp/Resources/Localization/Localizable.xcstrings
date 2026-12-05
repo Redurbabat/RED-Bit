@@ -432,6 +432,12 @@
     },
     "Akzentfarbe" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent Color"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -490,6 +496,22 @@
         }
       }
     },
+    "Aus dem Cover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Cover Art"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Cover"
+          }
+        }
+      }
+    },
     "Automatic Backup" : {
       "localizations" : {
         "de" : {
@@ -532,6 +554,12 @@
     },
     "Blau" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -542,6 +570,12 @@
     },
     "Bordeaux" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burgundy"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -978,6 +1012,12 @@
     },
     "Gold" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -988,6 +1028,12 @@
     },
     "Graphit" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -998,6 +1044,12 @@
     },
     "Grün" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1088,6 +1140,12 @@
     },
     "Indigo" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1108,6 +1166,12 @@
     },
     "Koralle" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coral"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1178,6 +1242,12 @@
     },
     "Lila" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1288,6 +1358,12 @@
     },
     "Mint" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1448,6 +1524,12 @@
     },
     "Neu für dich" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New for You"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1668,6 +1750,12 @@
     },
     "Orange" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1698,6 +1786,12 @@
     },
     "Petrol" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1708,6 +1802,12 @@
     },
     "Pink" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pink"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1928,6 +2028,12 @@
     },
     "Rot" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2128,6 +2234,12 @@
     },
     "Startet die Wiedergabe" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts playback"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2578,6 +2690,12 @@
     },
     "Zufallsmix" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle Mix"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22118,6 +22236,12 @@
     },
     "Standard" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

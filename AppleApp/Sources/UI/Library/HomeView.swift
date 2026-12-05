@@ -193,7 +193,9 @@ struct HomeView: View {
                     if !personalFirst { personalRows }
                 }
                 if loading {
-                    ProgressView("Dein Feed wird geladen …").frame(maxWidth: .infinity, minHeight: 80)
+                    // Platzhalter in Regalform statt Drehscheibe: Die Seite
+                    // springt nicht, wenn die echten Regale ankommen.
+                    HomeShelfSkeleton()
                 } else if let failure {
                     EmptyStateView(icon: Image(.bchMusicNote), title: "Your feed couldn't load", subtitle: failure,
                         buttonTitle: "Retry") { Task { await loadFeed(force: true) } }
@@ -508,5 +510,42 @@ private struct RecentRibbonTransform: ViewModifier {
                     .opacity(1 - abs(phase.value) * 0.25)
             }
         }
+    }
+}
+
+/// Graue Platzhalter-Regale, solange der Feed lädt. Pulsieren leicht;
+/// unter „Bewegung reduzieren“ stehen sie still.
+struct HomeShelfSkeleton: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dim = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            ForEach(0..<3, id: \.self) { _ in
+                VStack(alignment: .leading, spacing: 10) {
+                    RoundedRectangle(cornerRadius: 5).frame(width: 150, height: 18)
+                    RoundedRectangle(cornerRadius: 4).frame(width: 96, height: 12).opacity(0.6)
+                    HStack(spacing: 14) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            VStack(alignment: .leading, spacing: 6) {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .frame(width: Theme.Metrics.shelfCard, height: Theme.Metrics.shelfCard)
+                                RoundedRectangle(cornerRadius: 4).frame(width: 110, height: 12)
+                                RoundedRectangle(cornerRadius: 4).frame(width: 70, height: 10).opacity(0.6)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipped()
+                }
+            }
+        }
+        .foregroundStyle(Color.primary.opacity(dim ? 0.06 : 0.11))
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("Dein Feed wird geladen …"))
     }
 }

@@ -11,6 +11,15 @@ import AppIntents
 
 private let groupDefaults = UserDefaults(suiteName: "group.com.babat.bbtbit")
 
+/// Die in der App gewählte Akzentfarbe (Einstellungen → Darstellung).
+/// Ohne Wahl bleibt der Systemakzent.
+private var widgetAccent: Color {
+    guard let rgb = groupDefaults?.array(forKey: "red.appAccentRGB") as? [Double], rgb.count == 3 else {
+        return .accentColor
+    }
+    return Color(red: rgb[0], green: rgb[1], blue: rgb[2])
+}
+
 struct MediaWidgetEntry: TimelineEntry {
     let date: Date
     let title: String
@@ -92,7 +101,7 @@ struct MediaWidgetView: View {
                             Text(entry.playing ? "Playing" : "Ready to play")
                                 .font(.caption2.weight(.medium))
                         }
-                        .foregroundStyle(entry.playing ? Color.accentColor : .secondary)
+                        .foregroundStyle(entry.playing ? widgetAccent : .secondary)
                     }
                     Spacer(minLength: 0)
                 }
