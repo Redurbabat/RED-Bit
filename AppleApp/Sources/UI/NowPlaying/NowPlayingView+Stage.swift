@@ -195,11 +195,19 @@ extension NowPlayingView {
             .frame(width: side, height: side)
             .overlay(alignment: .top) {
                 if let caption = playbackOriginCaption {
+                    // Links statt mittig: Rechts oben sitzt der Warteschlangen-
+                    // Knopf, und mittig lief der Text unter ihn („Wiedergabe von
+                    // YouTub…“). Platz rechts bleibt frei, lange Namen kürzen.
                     Text(caption)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.92))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                         .shadow(color: .black.opacity(0.55), radius: 5, y: 1)
-                        .padding(.top, 22)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 20)
+                        .padding(.trailing, 168)
+                        .padding(.top, 20)
                 }
             }
             .accessibilityLabel(controller.current?.title ?? "Nothing playing")

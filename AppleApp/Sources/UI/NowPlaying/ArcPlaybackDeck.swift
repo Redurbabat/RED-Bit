@@ -83,7 +83,9 @@ struct ArcPlaybackDeck<More: View>: View {
                     .background(.thinMaterial, in: Circle())
                     .position(x: proxy.size.width * 0.27, y: geometry.center.y - 13)
                     Text(NowPlayingView.timestamp(dragProgress == nil ? controller.position : progress * controller.duration))
-                        .font(.system(.body, design: .serif).monospacedDigit())
+                        // Dieselbe runde Systemschrift wie der übrige Player;
+                        // die Serifenschrift fiel als Fremdkörper auf.
+                        .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
                         .foregroundStyle(.white)
                         .position(x: geometry.center.x, y: geometry.center.y - 13)
                         .accessibilityHidden(true)
@@ -125,8 +127,13 @@ struct ArcPlaybackDeck<More: View>: View {
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(selected ? Theme.accent : .white)
+                .foregroundStyle(.white.opacity(enabled ? 1 : 0.4))
                 .frame(width: 44, height: 44)
+                // Aktiv heißt: ein heller Kreis hinter dem Symbol, wie bei den
+                // übrigen Player-Schaltern, statt systemblauer Schrift.
+                .background {
+                    if selected { Circle().fill(.white.opacity(0.18)).frame(width: 38, height: 38) }
+                }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -174,14 +181,19 @@ struct ArcPlaybackDeck<More: View>: View {
                 var trail = Path()
                 trail.move(to: geometry.point(progress: tail, radius: geometry.radius - 4))
                 trail.addLine(to: geometry.point(progress: min(progress, tail + 0.005), radius: geometry.radius - 4))
-                context.stroke(trail, with: .color(Theme.accent.opacity(0.7 * (1 - Double(segment) / 13))),
+                context.stroke(trail, with: .color(.white.opacity(0.7 * (1 - Double(segment) / 13))),
                                style: StrokeStyle(lineWidth: 3, lineCap: .round))
             }
         }
         var needle = Path()
         needle.move(to: geometry.point(progress: progress, radius: geometry.radius - 25))
         needle.addLine(to: geometry.point(progress: progress, radius: geometry.radius + 6))
-        context.stroke(needle, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        // Weiße Nadel mit leichtem Schein: passt zu jedem Cover, statt im
+        // Systemblau gegen die Farben des Videos zu stehen.
+        context.drawLayer { layer in
+            layer.addFilter(.shadow(color: .white.opacity(0.55), radius: 4))
+            layer.stroke(needle, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        }
     }
 }
 

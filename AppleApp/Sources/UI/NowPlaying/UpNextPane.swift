@@ -56,10 +56,15 @@ struct UpNextPane: View {
                     .foregroundStyle(.white)
                 Spacer()
                 if !manualUpcoming.isEmpty || !autoplayUpcoming.isEmpty {
+                    // Weiß wie die übrigen Player-Schalter; Systemblau stach
+                    // aus dem dunklen, covergefärbten Player heraus.
                     Button("Clear") { controller.clearUpcoming() }
                         .buttonStyle(.plain)
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.white.opacity(0.12), in: Capsule())
                 }
             }
             .padding(.horizontal, 24)

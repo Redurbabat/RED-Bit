@@ -20,9 +20,12 @@ struct QueueHorizon: View {
         let lap: Int
     }
 
-    private let cardWidth: CGFloat = 154
-    private let cardHeight: CGFloat = 190
-    private let step: CGFloat = 126
+    // Kompakt: Das Karussell teilt sich den Platz mit der Warteschlange darunter.
+    // In voller Größe ließ es auf dem iPhone kaum eine Zeile der Liste übrig.
+    private let cardWidth: CGFloat = 122
+    private let cardHeight: CGFloat = 150
+    private let artSide: CGFloat = 104
+    private let step: CGFloat = 100
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -36,19 +39,10 @@ struct QueueHorizon: View {
                 if reduceMotion {
                     accessibleStrip
                 } else {
+                    // Wischen blättert, ein Tipp auf die mittlere Karte spielt sie.
+                    // Die frühere Knopfzeile darunter kostete eine ganze Zeile
+                    // der Warteschlange; VoiceOver blättert über die Anpassen-Aktion.
                     carousel
-                    HStack(spacing: 14) {
-                        Button { focus(focusedIndex - 1) } label: {
-                            Image(systemName: "chevron.left").frame(width: 44, height: 44)
-                        }.accessibilityLabel("Previous track")
-                        Button("Play selected track") {
-                            guard entries.indices.contains(focusedIndex) else { return }
-                            onSelect(focusedIndex)
-                        }.frame(minHeight: 44).disabled(party.state.controlsLocked)
-                        Button { focus(focusedIndex + 1) } label: {
-                            Image(systemName: "chevron.right").frame(width: 44, height: 44)
-                        }.accessibilityLabel("Next track")
-                    }.buttonStyle(.plain).frame(maxWidth: .infinity)
                 }
             }
         }
@@ -102,7 +96,7 @@ struct QueueHorizon: View {
                 }
             }
         }
-        .frame(height: cardHeight + 80)
+        .frame(height: cardHeight + 34)
     }
 
     /// Keep the SwiftUI type-checker away from a nested ForEach + 3D transform.
@@ -115,14 +109,16 @@ struct QueueHorizon: View {
             let scale: CGFloat = max(0.74, 1 - distance * 0.14)
             let angle: Angle = .degrees(Double(-relative * 32))
             let theta = Double(relative) * 24 * .pi / 180
-            let radius = max(visibleStep * 2.1, 150)
+            let radius = max(visibleStep * 2.1, 130)
             let xOffset: CGFloat = sin(theta) * radius
             let yOffset: CGFloat = (1 - cos(theta)) * radius
             let alpha: Double = Double(max(0.12, 1 - distance * 0.30))
             card(entries[index], index: index)
                 .scaleEffect(scale)
                 .rotation3DEffect(angle, axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .rotationEffect(.degrees(Double(relative) * 9))
+                // Leichter als zuvor (9°): Stärker geneigt waren die Titel der
+                // Nachbarkarten schief abgeschnitten.
+                .rotationEffect(.degrees(Double(relative) * 4))
                 .offset(x: xOffset, y: yOffset)
                 .opacity(alpha)
                 .zIndex(10 - Double(distance))
@@ -137,24 +133,24 @@ struct QueueHorizon: View {
                 onSelect(index)
             }
         } label: {
-            VStack(spacing: 9) {
-                ArtworkView(entry: entry, side: 132)
-                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            VStack(spacing: 7) {
+                ArtworkView(entry: entry, side: artSide)
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                 Text(entry.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
                     .foregroundStyle(.white)
             }
-            .padding(10)
+            .padding(9)
             .frame(width: cardWidth, height: cardHeight)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(.ultraThinMaterial)
                     .environment(\.colorScheme, .dark)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.8)
             }
         }

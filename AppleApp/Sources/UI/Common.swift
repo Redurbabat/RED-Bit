@@ -711,6 +711,9 @@ struct ArtistCreditText: View {
         Text(attributed)
             .font(font)
             .foregroundStyle(color)
+            // Links zeichnet SwiftUI in der Tönung, nicht im Vordergrund: Ohne
+            // diese Zeile stand der Künstler im Player systemblau da.
+            .tint(color)
             .lineLimit(1)
             .environment(\.openURL, OpenURLAction { url in
                 guard url.scheme == "bbtbit", url.host == "artist",
