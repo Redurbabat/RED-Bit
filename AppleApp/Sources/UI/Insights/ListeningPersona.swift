@@ -362,6 +362,59 @@ struct DailyGoalRing: View {
     }
 }
 
+/// Monatsziel in Stunden als Balken: Hörzeit im laufenden Monat gegen ein
+/// selbst gewähltes Ziel (Standard 20 Stunden, 5 bis 300 in 5er-Schritten).
+struct MonthGoalBar: View {
+    let days: [Date: Double]
+    @AppStorage("redbit.stats.month_goal_hours") private var goal = 20
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+
+    private var minutesThisMonth: Double {
+        let calendar = Calendar.current
+        let now = Date()
+        return days.reduce(0) { sum, entry in
+            calendar.isDate(entry.key, equalTo: now, toGranularity: .month) ? sum + entry.value : sum
+        }
+    }
+
+    var body: some View {
+        let hours = minutesThisMonth / 60
+        let progress = min(1, hours / Double(max(goal, 1)))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Monthly Goal")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(RedPalette.accent)
+                Spacer(minLength: 8)
+                Text("\(Int(hours.rounded())) of \(goal) h")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+            }
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(RedPalette.accent.opacity(0.18))
+                    Capsule().fill(RedPalette.accent)
+                        .frame(width: proxy.size.width * (grown || reduceMotion ? progress : 0))
+                }
+            }
+            .frame(height: 10)
+            .accessibilityHidden(true)
+            Stepper(value: $goal, in: 5...300, step: 5) {
+                Text("Change goal")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityValue(Text("\(goal) h"))
+        }
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.spring(response: 0.8, dampingFraction: 0.8).delay(0.1)) { grown = true }
+        }
+    }
+}
+
 /// Zwei Monate nebeneinander: Minuten, Wiedergaben, Top-Song und neue
 /// Künstler. Standard ist der laufende gegen den vorherigen Monat.
 struct MonthComparisonView: View {

@@ -84,6 +84,16 @@
         }
       }
     },
+    "%lld h" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Std."
+          }
+        }
+      }
+    },
     "%lld min" : {
       "localizations" : {
         "de" : {
@@ -160,6 +170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld neue Künstler: %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld h" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Std."
           }
         }
       }
@@ -962,6 +982,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mix: %@"
+          }
+        }
+      }
+    },
+    "Monthly Goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsziel"
           }
         }
       }

@@ -47,6 +47,7 @@ struct ListeningInsightsView: View {
                     headline
                     PersonaCard(persona: ListeningPersona.from(insights))
                     DailyGoalRing(minutesToday: insights.days[Calendar.current.startOfDay(for: Date())] ?? 0)
+                    MonthGoalBar(days: insights.days)
                     InsightSection(title: "Last 7 Days") {
                         WeekRecapView(recap: WeekRecap.load(insights), discovery: discovery)
                     }
