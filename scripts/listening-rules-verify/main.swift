@@ -109,6 +109,24 @@ check(discovery.newSongs == 2, "neu sind nur Songs ohne frühere Wiedergabe (neu
 check(abs(discovery.share - 0.5) < 0.0001, "Anteil neuer Songs")
 check(DiscoveryRate.compute(months: [], now: now, calendar: calendar).share == 0, "ohne Daten keine Quote")
 
+// Doppelte Songs
+struct Song { let id: String; let title: String; let artist: String }
+let songs = [
+    Song(id: "1", title: "Bohemian Rhapsody", artist: "Queen"),
+    Song(id: "2", title: "Bohemian Rhapsody (Remastered 2011)", artist: "Queen"),
+    Song(id: "3", title: "bohemian rhapsody [Official Video]", artist: "QUEEN"),
+    Song(id: "4", title: "Bohemian Rhapsody (Live)", artist: "Queen"),
+    Song(id: "5", title: "Café", artist: "Zoë & Band"),
+    Song(id: "6", title: "Cafe", artist: "Zoe"),
+    Song(id: "7", title: "Shadow (Shadow Remix)", artist: "A"),
+    Song(id: "8", title: "Shadow", artist: "A"),
+    Song(id: "9", title: "", artist: ""),
+    Song(id: "10", title: "", artist: ""),
+]
+let dupes = DuplicateSongs.groups(songs, title: \.title, artist: \.artist)
+check(dupes.map { $0.map(\.id) } == [["1", "2", "3"], ["5", "6"]],
+      "Fassungszusätze, Akzente und Mitkünstler zählen nicht, Live und Remix schon")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)

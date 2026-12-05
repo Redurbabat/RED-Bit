@@ -1286,6 +1286,16 @@
         }
       }
     },
+    "Possible Duplicates (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mögliche Doppelte (%lld)"
+          }
+        }
+      }
+    },
     "Private Listening" : {
       "localizations" : {
         "de" : {
@@ -1332,6 +1342,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rückblick als Video"
+          }
+        }
+      }
+    },
+    "Same title and artist, ignoring notes like Official Video or Remastered. Nothing is deleted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleicher Titel und Künstler, Zusätze wie Official Video oder Remastered zählen nicht. Es wird nichts gelöscht."
           }
         }
       }
