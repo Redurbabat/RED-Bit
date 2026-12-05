@@ -283,8 +283,7 @@ struct SavedPlaylistsView: View {
                         ImportedPlaylistDetailView(playlist: playlist)
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "music.note.list")
-                                .foregroundStyle(.secondary)
+                            PlaylistMosaic(urls: playlist.tracks.map(\.thumbnailUrl))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(playlist.title).lineLimit(1)
                                 Text("\(playlist.matchedCount) of \(playlist.tracks.count) tracks · \(playlist.sourceName)")
