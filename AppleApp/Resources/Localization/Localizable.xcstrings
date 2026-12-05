@@ -796,6 +796,26 @@
         }
       }
     },
+    "Hide New From Your Artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Neu von deinen Künstlern“ ausblenden"
+          }
+        }
+      }
+    },
+    "Hides this year's new releases from your top artists on Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet die neuen Veröffentlichungen deiner Top-Künstler auf der Startseite aus"
+          }
+        }
+      }
+    },
     "Hides your streak, a year ago, more like this and long unplayed on Home" : {
       "localizations" : {
         "de" : {

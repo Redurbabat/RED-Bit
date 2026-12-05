@@ -11,6 +11,8 @@ import SwiftUI
 struct HomeMemories {
     /// Einstellung „Hörerinnerungen ausblenden“ (Darstellung).
     static let hiddenKey = "redbit.home.hide_memories"
+    /// Blendet das Regal „Neu von deinen Künstlern“ auf der Startseite aus.
+    static let hideNewReleasesKey = "redbit.home.hide_new_releases"
 
     var yearAgoTitle: LocalizedStringKey = "A Year Ago"
     var yearAgo: [ListeningStore.Track] = []

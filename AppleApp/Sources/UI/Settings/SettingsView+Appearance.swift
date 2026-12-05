@@ -57,6 +57,9 @@ extension SettingsView {
         rows.row("Hide Listening Memories", "home", "memories", "year ago", "streak", "listen now") {
             HideMemoriesLine()
         }
+        rows.row("Hide New From Your Artists", "home", "new releases", "artists", "listen now") {
+            HideNewReleasesLine()
+        }
         rows.row("Hide Recently Played", "home", "recents", "history", "listen now") {
             SettingsToggleLine(
                 glyph: .replay,
@@ -258,6 +261,19 @@ private struct HideMemoriesLine: View {
             glyph: .replay,
             title: "Hide Listening Memories",
             subtitle: "Hides your streak, a year ago, more like this and long unplayed on Home",
+            isOn: $hidden
+        )
+    }
+}
+
+private struct HideNewReleasesLine: View {
+    @AppStorage(HomeMemories.hideNewReleasesKey) private var hidden = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Hide New From Your Artists",
+            subtitle: "Hides this year's new releases from your top artists on Home",
             isOn: $hidden
         )
     }
