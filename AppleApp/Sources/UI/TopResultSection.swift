@@ -36,7 +36,7 @@ struct TopResultSection: View {
                 Button(action: play) {
                     artwork
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CardPressStyle())
                 .accessibilityLabel(hit.title)
                 .accessibilityHint("Plays the top result")
                 details
