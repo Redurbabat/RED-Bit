@@ -510,6 +510,16 @@
         }
       }
     },
+    "Choose Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat wählen"
+          }
+        }
+      }
+    },
     "Choose a folder, for example in iCloud Drive. Your listening history then survives deleting the app." : {
       "localizations" : {
         "de" : {
@@ -1126,6 +1136,16 @@
         }
       }
     },
+    "Month…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat …"
+          }
+        }
+      }
+    },
     "More Like This" : {
       "localizations" : {
         "de" : {
@@ -1642,6 +1662,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teile deinen Rückblick als kurzes Video für Storys."
+          }
+        }
+      }
+    },
+    "Show All Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles anzeigen"
           }
         }
       }

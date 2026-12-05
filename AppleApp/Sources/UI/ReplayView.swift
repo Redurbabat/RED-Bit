@@ -63,9 +63,11 @@ struct ReplayModel {
         return list
     }
 
-    static func load(period: ListeningPeriod, holder: String) -> ReplayModel {
+    /// `now` verschiebt den Bezugspunkt: „Dieser Monat“ mit einem Datum im
+    /// März ergibt den März. So wählt Replay einen beliebigen Monat.
+    static func load(period: ListeningPeriod, holder: String, now: Date = Date()) -> ReplayModel {
         let includeGenres = PlatformSettings.shared.getBoolean(key: "replay_genres", default: true)
-        let summary = ListeningStore.shared.summary(period: period, includeGenres: includeGenres)
+        let summary = ListeningStore.shared.summary(period: period, includeGenres: includeGenres, now: now)
         return ReplayModel(
             period: period,
             summary: summary,
@@ -143,6 +145,8 @@ struct ReplayView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(AuthController.self) private var auth
     @State private var period: ListeningPeriod = .thisYear
+    /// Ein frei gewählter Monat (Mitte des Monats); nil für die festen Chips.
+    @State private var pickedMonth: Date?
     @State private var model = ReplayModel.load(period: .thisYear, holder: "")
     @State private var storyPage: ReplayStoryPage?
     @State private var shareItem: ReplayShareItem?
@@ -155,7 +159,13 @@ struct ReplayView: View {
                         icon: Image(.bchClock),
                         title: "Your Replay is growing",
                         subtitle: emptyCopy,
-                        buttonTitle: nil, action: nil
+                        // Ohne Daten fehlt die Zeitraumleiste; der Knopf führt
+                        // aus einem leeren Zeitraum zurück zu allem.
+                        buttonTitle: period == .allTime && pickedMonth == nil ? nil : LocalizedStringKey("Show All Time"),
+                        action: {
+                            pickedMonth = nil
+                            if period == .allTime { reload() } else { period = .allTime }
+                        }
                     )
                 } else {
                     replayPage
@@ -329,18 +339,22 @@ struct ReplayView: View {
             ForEach([ListeningPeriod.thisWeek, .thisMonth, .lastMonth, .thisYear, .lastYear, .allTime]) { item in
                 Button {
                     Haptics.play(.select)
-                    period = item
+                    let wasPicked = pickedMonth != nil
+                    pickedMonth = nil
+                    if period == item && wasPicked { reload() } else { period = item }
                 } label: {
+                    let active = period == item && pickedMonth == nil
                     Text(LocalizedStringKey(item.chip))
                         .font(.caption.weight(.bold))
                         .lineLimit(1)
-                        .foregroundStyle(period == item ? .black : .white.opacity(0.75))
+                        .foregroundStyle(active ? .black : .white.opacity(0.75))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(period == item ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(active ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
+            monthMenu
         }
         .padding(3)
         .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -456,9 +470,45 @@ struct ReplayView: View {
         }
     }
 
+    /// Freie Monatswahl: alle Monate mit Aufzeichnungen, neueste zuerst.
+    private var monthMenu: some View {
+        Menu {
+            ForEach(Self.recordedMonths(), id: \.self) { month in
+                Button(month.formatted(.dateTime.month(.wide).year())) {
+                    Haptics.play(.select)
+                    pickedMonth = month
+                    if period == .thisMonth { reload() } else { period = .thisMonth }
+                }
+            }
+        } label: {
+            let active = pickedMonth != nil
+            Text(pickedMonth.map { $0.formatted(.dateTime.month(.abbreviated).year()) } ?? String(localized: "Month…"))
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(active ? .black : .white.opacity(0.75))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(active ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Choose Month")
+    }
+
+    /// Monatsschlüssel „yyyy-MM“ als Datum in der Monatsmitte.
+    private static func recordedMonths() -> [Date] {
+        let calendar = Calendar.current
+        return ListeningStore.shared.allMonths().map(\.month).sorted(by: >).compactMap { key in
+            let parts = key.split(separator: "-")
+            guard parts.count == 2, let year = Int(parts[0]), let month = Int(parts[1]) else { return nil }
+            return calendar.date(from: DateComponents(year: year, month: month, day: 15, hour: 12))
+        }
+    }
+
     private func reload() {
         let name = auth.accountName ?? ""
-        model = ReplayModel.load(period: period, holder: name.isEmpty ? "You" : name)
+        let reference = pickedMonth ?? Date()
+        model = ReplayModel.load(period: period, holder: name.isEmpty ? "You" : name, now: reference)
         let artists = model.summary.artists.map(\.name)
         Task {
             await ArtistFacts.shared.warmup(artists: artists)
@@ -468,7 +518,7 @@ struct ReplayView: View {
             }
             await MainActor.run {
                 ListeningStore.shared.knownGenres = map
-                model = ReplayModel.load(period: period, holder: model.holder)
+                model = ReplayModel.load(period: period, holder: model.holder, now: reference)
             }
         }
     }
