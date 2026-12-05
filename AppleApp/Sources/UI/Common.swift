@@ -1,6 +1,7 @@
 import SwiftUI
 import RedBitShared
 import ImageIO
+import os
 #if os(iOS)
 import UIKit
 #else
@@ -297,9 +298,19 @@ final class ArtworkCache: @unchecked Sendable {
         qos: .userInitiated
     )
 
+    /// Messmarken für Instruments (Kategorie „Artwork“): Laden und Dekodieren.
+    static let signposter = OSSignposter(subsystem: "com.babat.bbtbit", category: "Artwork")
+
     init() {
         memory.totalCostLimit = 48 * 1024 * 1024
         memory.countLimit = 400
+        #if os(iOS)
+        // Bei Speicherwarnung zuerst die dekodierten Cover freigeben; sie kommen
+        // aus dem Plattenspeicher schnell zurück.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+        ) { [memory = self.memory] _ in memory.removeAllObjects() }
+        #endif
     }
 
     /// The warm path. A memory hit returns immediately; a miss returns nil and
@@ -408,6 +419,8 @@ final class ArtworkCache: @unchecked Sendable {
 
     func load(_ url: String) async -> PlatformImage? {
         if let hit = get(url) { return hit }
+        let signpost = Self.signposter.beginInterval("Cover laden")
+        defer { Self.signposter.endInterval("Cover laden", signpost) }
         let onDisk = await withCheckedContinuation { (cont: CheckedContinuation<PlatformImage?, Never>) in
             readQueue.async { [weak self] in cont.resume(returning: self?.readFromDisk(url)) }
         }
