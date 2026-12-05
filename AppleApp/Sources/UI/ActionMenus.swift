@@ -182,7 +182,7 @@ struct SongActionButtons: View {
                 store.cancel(activeJob.id)
                 toast.show("Cancelled \(entry.title)")
             }
-        } else if let failedJob {
+        } else if failedJob != nil {
             Button("Retry Download") {
                 // The same switch the fresh download shows: a retry can be
                 // refused on metered data like anything else.
