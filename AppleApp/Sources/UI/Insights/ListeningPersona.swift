@@ -9,6 +9,12 @@ extension YearOverYear {
     }
 }
 
+extension DiscoveryRate {
+    static func load(now: Date = Date()) -> DiscoveryRate {
+        compute(months: ListeningStore.shared.allMonths(), now: now)
+    }
+}
+
 extension WeekRecap {
     static func load(_ insights: ListeningInsights, now: Date = Date()) -> WeekRecap {
         compute(days: insights.days, events: insights.events, now: now)
@@ -240,6 +246,7 @@ struct MilestoneGrid: View {
 
 struct WeekRecapView: View {
     let recap: WeekRecap
+    var discovery: DiscoveryRate? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -275,6 +282,17 @@ struct WeekRecapView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let discovery, discovery.weekSongs > 0 {
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkle.magnifyingglass").foregroundStyle(RedPalette.accent)
+                        .accessibilityHidden(true)
+                    Text("\(Int((discovery.share * 100).rounded())) % new: \(discovery.newSongs) of \(discovery.weekSongs) songs heard for the first time")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
                 }
                 .accessibilityElement(children: .combine)
             }

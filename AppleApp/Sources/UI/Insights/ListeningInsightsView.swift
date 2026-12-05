@@ -35,6 +35,7 @@ struct ListeningInsightsView: View {
     @State private var genreTrend = GenreTrend()
     @State private var skippedSongs: [SkippedSong] = []
     @State private var profileImage: Image?
+    @State private var discovery: DiscoveryRate?
     @State private var yearOverYear = YearOverYear(thisYear: Calendar.current.component(.year, from: Date()))
 
     var body: some View {
@@ -47,7 +48,7 @@ struct ListeningInsightsView: View {
                     PersonaCard(persona: ListeningPersona.from(insights))
                     DailyGoalRing(minutesToday: insights.days[Calendar.current.startOfDay(for: Date())] ?? 0)
                     InsightSection(title: "Last 7 Days") {
-                        WeekRecapView(recap: WeekRecap.load(insights))
+                        WeekRecapView(recap: WeekRecap.load(insights), discovery: discovery)
                     }
                     calendarSection
                     streakSection
@@ -126,6 +127,7 @@ struct ListeningInsightsView: View {
             guard !loaded else { return }
             insights = ListeningInsights.load()
             yearOverYear = YearOverYear.load()
+            discovery = DiscoveryRate.load()
             genreTrend = GenreTrend.load()
             skippedSongs = SkipStats.mostSkipped(insights.events)
             if !insights.isEmpty {

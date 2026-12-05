@@ -90,6 +90,25 @@ check(skipped.map(\.id) == ["x", "y"], "nur Songs ab drei Starts und halb übers
 check(skipped.first?.skips == 3 && skipped.first?.plays == 4, "Sprünge und Starts gezählt")
 check(SkipStats.mostSkipped([]).isEmpty, "ohne Wiedergaben keine Liste")
 
+// Entdeckungsquote (Woche 29.11. bis 05.12.2026)
+let discoveryMonths: [ListeningStore.StoredBucket] = [
+    .init(month: "2026-10", tracks: [track("alt", 1)]),
+    .init(month: "2026-11", tracks: [track("nov", 1), track("neu1", 1)], dayTracks: [
+        "2026-11-20": [track("nov", 1)],
+        "2026-11-30": [track("neu1", 1), track("alt", 1)],
+    ]),
+    .init(month: "2026-12", tracks: [], dayTracks: [
+        "2026-12-04": [track("nov", 1), track("neu2", 1)],
+        "2026-12-05": [track("neu1", 1)],
+        "2026-12-06": [track("zukunft", 1)],
+    ]),
+]
+let discovery = DiscoveryRate.compute(months: discoveryMonths, now: now, calendar: calendar)
+check(discovery.weekSongs == 4, "Songs der Woche ohne doppelte und ohne Zukunft")
+check(discovery.newSongs == 2, "neu sind nur Songs ohne frühere Wiedergabe (neu1, neu2)")
+check(abs(discovery.share - 0.5) < 0.0001, "Anteil neuer Songs")
+check(DiscoveryRate.compute(months: [], now: now, calendar: calendar).share == 0, "ohne Daten keine Quote")
+
 if failures > 0 {
     print("\(failures) Prüfung(en) fehlgeschlagen")
     exit(1)

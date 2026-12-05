@@ -23,6 +23,7 @@ final class ListeningStore {
         var month: String
         var tracks: [Track] = []
         var artists: [NameEntry] = []
+        var dayTracks: [String: [Track]]? = nil
     }
 }
 

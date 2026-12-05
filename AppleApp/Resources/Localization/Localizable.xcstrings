@@ -44,6 +44,16 @@
         }
       }
     },
+    "%lld %% new: %lld of %lld songs heard for the first time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %% neu: %2$lld von %3$lld Songs zum ersten Mal gehört"
+          }
+        }
+      }
+    },
     "%lld %% vs. last week" : {
       "localizations" : {
         "de" : {

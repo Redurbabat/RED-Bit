@@ -173,3 +173,44 @@ enum SkipStats {
             .map { $0 }
     }
 }
+
+/// Entdeckungsquote: wie viele der Songs der letzten sieben Tage du vorher
+/// noch nie gehört hattest. Grundlage sind die Monatsdateien mit ihren
+/// Tageslisten (`dayTracks`); ältere Monate ohne Tageslisten zählen als
+/// Ganzes zur Vorgeschichte.
+struct DiscoveryRate: Equatable {
+    var weekSongs = 0
+    var newSongs = 0
+
+    var share: Double { weekSongs > 0 ? Double(newSongs) / Double(weekSongs) : 0 }
+
+    static func compute(months: [ListeningStore.StoredBucket], now: Date,
+                        calendar: Calendar = .current) -> DiscoveryRate {
+        let today = calendar.startOfDay(for: now)
+        guard let start = calendar.date(byAdding: .day, value: -6, to: today) else { return DiscoveryRate() }
+        let startKey = key(start, calendar: calendar)
+        let todayKey = key(today, calendar: calendar)
+        let startMonth = String(startKey.prefix(7))
+        var before = Set<String>()
+        var week = Set<String>()
+        for bucket in months {
+            if bucket.month < startMonth {
+                bucket.tracks.forEach { before.insert($0.id) }
+                continue
+            }
+            for (day, tracks) in bucket.dayTracks ?? [:] {
+                if day < startKey {
+                    tracks.forEach { before.insert($0.id) }
+                } else if day <= todayKey {
+                    tracks.forEach { week.insert($0.id) }
+                }
+            }
+        }
+        return DiscoveryRate(weekSongs: week.count, newSongs: week.subtracting(before).count)
+    }
+
+    private static func key(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+}
