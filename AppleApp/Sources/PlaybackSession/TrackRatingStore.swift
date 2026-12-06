@@ -17,7 +17,7 @@ final class TrackRatingStore {
 
     private init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("BitChord", isDirectory: true)
+            .appendingPathComponent("RedBit", isDirectory: true)
         fileURL = support.appendingPathComponent("track-ratings.json")
         load()
     }

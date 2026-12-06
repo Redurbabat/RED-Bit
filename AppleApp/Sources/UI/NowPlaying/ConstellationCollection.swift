@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
 /// Ein gesichertes Sternbild aus der Lyrics-Konstellation, pro Titel höchstens einmal.
 struct SavedConstellation: Codable, Identifiable, Hashable {
@@ -70,7 +70,7 @@ final class ConstellationCollectionStore {
 
     private init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("BitChord", isDirectory: true)
+            .appendingPathComponent("RedBit", isDirectory: true)
         fileURL = support.appendingPathComponent("constellations.json")
         load()
     }
