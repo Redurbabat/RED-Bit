@@ -1982,7 +1982,16 @@
         }
       }
     },
-    "Clear Diagnostic History": {},
+    "Clear Diagnostic History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseverlauf löschen"
+          }
+        }
+      }
+    },
     "Clear completed jobs": {},
     "Clear downloads on this device": {},
     "Clear the filter": {},
@@ -11339,7 +11348,16 @@
         }
       }
     },
-    "Share Diagnostic Report": {},
+    "Share Diagnostic Report": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnosebericht teilen"
+          }
+        }
+      }
+    },
     "Share invite": {},
     "Share poster": {},
     "Shared secret": {},
@@ -16801,6 +16819,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bild-Zwischenspeicher leeren"
+          }
+        }
+      }
+    },
+    "Storage Overview": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher-Übersicht"
+          }
+        }
+      }
+    },
+    "See what uses space on this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt, was auf diesem Gerät Platz belegt"
+          }
+        }
+      }
+    },
+    "Song Cache": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song-Zwischenspeicher"
+          }
+        }
+      }
+    },
+    "Image Cache": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild-Zwischenspeicher"
+          }
+        }
+      }
+    },
+    "AI Models": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Modelle"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesamt"
+          }
+        }
+      }
+    },
+    "Sizes are calculated when this page opens and can change during playback.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Größen werden beim Öffnen berechnet und können sich während der Wiedergabe ändern."
+          }
+        }
+      }
+    },
+    "Diagnostic history cleared.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseverlauf gelöscht."
           }
         }
       }
