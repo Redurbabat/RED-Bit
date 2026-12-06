@@ -69,7 +69,7 @@ struct LyricsLanguageSheet: View {
             List {
                 if showsAppDefault {
                     Button {
-                        UserDefaults.standard.set("", forKey: "translation_language")
+                        translator.remember(mode: .translate, languageCode: "")
                         if let target = appDefaultTarget {
                             translator.run(
                                 mode: .translate,
@@ -102,7 +102,7 @@ struct LyricsLanguageSheet: View {
                         Section(section.key) {
                             ForEach(section.values) { language in
                                 Button {
-                                    if mode == .translate { UserDefaults.standard.set(language.code, forKey: "translation_language") }
+                                    translator.remember(mode: mode, languageCode: language.code)
                                     translator.run(
                                         mode: mode,
                                         target: language,
@@ -135,7 +135,7 @@ struct LyricsLanguageSheet: View {
             // other searchable sheet in this app has it and where a Mac user looks
             // for it.
             .searchable(text: $search)
-            .navigationTitle(mode.title)
+            .navigationTitle(LocalizedStringKey(mode.title))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -158,16 +158,14 @@ struct LyricsTranslationNote: View {
 
     var body: some View {
         if case .done(let language, let fromCache) = outcome {
-            Text(name(of: language) + (fromCache ? " · already translated" : ""))
+            doneText(language: language, fromCache: fromCache)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.10), in: Capsule())
         } else if case .alreadyInLanguage(let language) = outcome {
-            Text(language.isEmpty
-                 ? "Already in Latin script"
-                 : "Already in \(name(of: language))")
+            alreadyText(language: language)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .padding(.horizontal, 14)
@@ -186,6 +184,20 @@ struct LyricsTranslationNote: View {
     /// The endpoint's own name for a language, where we have one.
     private func name(of code: String) -> String {
         Locale.current.localizedString(forIdentifier: code) ?? code
+    }
+
+    // Literal strings, so the catalog translates them; a concatenated String would
+    // be shown as written.
+    private func doneText(language: String, fromCache: Bool) -> Text {
+        fromCache
+            ? Text("\(name(of: language)) · already translated")
+            : Text(verbatim: name(of: language))
+    }
+
+    private func alreadyText(language: String) -> Text {
+        language.isEmpty
+            ? Text("Already in Latin script")
+            : Text("Already in \(name(of: language))")
     }
 }
 

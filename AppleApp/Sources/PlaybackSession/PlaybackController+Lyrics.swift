@@ -153,6 +153,13 @@ extension PlaybackController {
         // The search finished either way, which is what the deck's
         // strip reads to tell "none" apart from "looking".
         attemptedLyrics = true
+        if current?.id == entry.id {
+            lyricsTranslator.runAutomaticallyIfEnabled(
+                trackId: entry.id,
+                lines: lines,
+                appLanguage: AppLanguage.locale(for: AppLanguage.identifier()).identifier
+            )
+        }
         alignFetchedLyricsIfNeeded(
             lines,
             for: entry,

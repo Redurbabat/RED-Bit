@@ -24,6 +24,16 @@
         }
       }
     },
+    "%@ · already translated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · bereits übersetzt"
+          }
+        }
+      }
+    },
     "%lld %% less than last year" : {
       "localizations" : {
         "de" : {
@@ -648,6 +658,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatische Sicherung"
+          }
+        }
+      }
+    },
+    "Automatically for New Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch für neue Titel"
           }
         }
       }
@@ -2336,6 +2356,16 @@
         }
       }
     },
+    "Romanise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautschrift"
+          }
+        }
+      }
+    },
     "Rot" : {
       "localizations" : {
         "en" : {
@@ -2498,6 +2528,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meine Hörstatistik zeigen"
+          }
+        }
+      }
+    },
+    "Show the words in another language" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text in einer anderen Sprache zeigen"
+          }
+        }
+      }
+    },
+    "Show them in Latin script, as a pronunciation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In lateinischer Schrift als Aussprache zeigen"
           }
         }
       }
@@ -2854,6 +2904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gesamt"
+          }
+        }
+      }
+    },
+    "Translate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersetzen"
           }
         }
       }

@@ -181,8 +181,19 @@ struct TranslationPreferenceView: View {
     @Binding var selection: String
     let translator: LyricsTranslator
     @State private var search = ""
+    @AppStorage(LyricsTranslator.StoredChoice.automatic) private var automatic = false
     var body: some View {
         List {
+            Section {
+                Toggle("Automatically for New Songs", isOn: $automatic)
+                    .onChange(of: automatic) { _, on in
+                        // Ohne frühere Wahl gilt Übersetzen als Standard.
+                        let key = LyricsTranslator.StoredChoice.mode
+                        if on && PlatformSettings.shared.getString(key: key, default: "").isEmpty {
+                            PlatformSettings.shared.putString(key: key, value: LyricsTranslator.Mode.translate.rawValue)
+                        }
+                    }
+            }
             Button { selection = "" } label: {
                 HStack { Text("Follow the App Language"); Spacer(); if selection.isEmpty { Image(systemName: "checkmark") } }
             }
