@@ -1284,6 +1284,16 @@
         }
       }
     },
+    "Jump to Chorus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Refrain"
+          }
+        }
+      }
+    },
     "Karaoke" : {
       "localizations" : {
         "de" : {

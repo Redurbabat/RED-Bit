@@ -51,6 +51,13 @@ extension NowPlayingView {
                     label: controller.isLiked ? "Remove Like" : "Like"
                 ) { controller.toggleLike() }
             }
+            if chorusSeekSeconds != nil {
+                GlassCircleButton(system: "arrow.uturn.forward", label: "Jump to Chorus") {
+                    Haptics.play(.tap)
+                    if let seconds = chorusSeekSeconds { controller.seek(to: seconds) }
+                }
+                .help("Jump to Chorus")
+            }
             if controller.displayedLyrics.isEmpty {
                 moreMenu
             } else {
@@ -153,6 +160,19 @@ extension NowPlayingView {
             at: controller.position,
             offsetMs: lyricsOffsetMs
         )
+    }
+
+    /// Where "Jump to Chorus" seeks, in seconds, or nil when the lyrics have no
+    /// recognisable chorus. Measured on the same adjusted clock as [currentLyric]
+    /// and the tap-to-seek in the lyrics pane: the target gets the offset added
+    /// back, as `seekTarget(for:)` does.
+    private var chorusSeekSeconds: Double? {
+        let lines = controller.displayedLyrics.map { (timeMs: $0.timeMs, text: $0.text) }
+        let adjustedNowMs = Int64(controller.position * 1000) - Int64(lyricsOffsetMs)
+        guard let start = ChorusLocator.chorusStart(lines: lines, afterMs: adjustedNowMs) else {
+            return nil
+        }
+        return Double(max(0, start + Int64(lyricsOffsetMs))) / 1000.0
     }
 
     /// Use the first strong letter's direction for the compact preview. Checking
