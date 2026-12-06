@@ -62,7 +62,7 @@ struct LyricsPane: View {
     @State private var shareImageData: Data?
     @State private var storyCardFormat = false
     @State private var showPhotoSaveAlert = false
-    @State private var photoSaveMessage = ""
+    @State private var photoSaveMessage: LocalizedStringKey = ""
     /// True while the listener is scrolling the list themselves, which stands the
     /// auto-scroll down until they have been still for a moment.
     @State private var reading = false
@@ -399,7 +399,9 @@ struct LyricsPane: View {
                 ShareLink(
                     item: shareImage,
                     preview: SharePreview(
-                        trackTitle.isEmpty ? "Lyrics" : "\(trackTitle) — lyrics",
+                        trackTitle.isEmpty
+                            ? String(localized: "Lyrics")
+                            : String(localized: "\(trackTitle) — lyrics"),
                         image: shareImage
                     )
                 ) {

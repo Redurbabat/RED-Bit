@@ -6515,6 +6515,226 @@
       }
     },
     "Lyrics Offset": {},
+    "(…)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(…)"
+          }
+        }
+      }
+    },
+    "RED Bit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RED Bit"
+          }
+        }
+      }
+    },
+    "Remove from Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Teilen entfernen"
+          }
+        }
+      }
+    },
+    "Add to Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Teilen hinzufügen"
+          }
+        }
+      }
+    },
+    "Double-tap to add to the share card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppeltippen, um der Teilen-Karte hinzuzufügen"
+          }
+        }
+      }
+    },
+    "Save Share Card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen-Karte sichern"
+          }
+        }
+      }
+    },
+    "%lld/%lld characters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld Zeichen"
+          }
+        }
+      }
+    },
+    "Standard card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardkarte"
+          }
+        }
+      }
+    },
+    "Story · 9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story · 9:16"
+          }
+        }
+      }
+    },
+    "Share card format": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format der Teilen-Karte"
+          }
+        }
+      }
+    },
+    "Save to Photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos sichern"
+          }
+        }
+      }
+    },
+    "%@ — lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — Songtext"
+          }
+        }
+      }
+    },
+    "Pick lines to share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen zum Teilen auswählen"
+          }
+        }
+      }
+    },
+    "9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "9:16"
+          }
+        }
+      }
+    },
+    "Card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        }
+      }
+    },
+    "Story format, 9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story-Format, 9:16"
+          }
+        }
+      }
+    },
+    "Standard card format": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard-Kartenformat"
+          }
+        }
+      }
+    },
+    "Allow RED Bit to add photos in Settings to save this card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube RED Bit in den Einstellungen, Fotos hinzuzufügen, um diese Teilen-Karte zu sichern."
+          }
+        }
+      }
+    },
+    "Saved to Photos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos gesichert."
+          }
+        }
+      }
+    },
+    "The share card could not be saved to Photos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Teilen-Karte konnte nicht in Fotos gesichert werden."
+          }
+        }
+      }
+    },
+    "Share lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songtexte teilen"
+          }
+        }
+      }
+    },
+    "Stop picking lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl der Songtexte beenden"
+          }
+        }
+      }
+    },
     "Lyrics Offset…": {},
     "Lyrics Sources": {
       "localizations": {
@@ -7881,7 +8101,16 @@
       }
     },
     "Now singing: %@": {},
-    "OK": {},
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "de": {
