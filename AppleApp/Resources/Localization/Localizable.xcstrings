@@ -2361,7 +2361,16 @@
         }
       }
     },
-    "Create": {},
+    "Create": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen"
+          }
+        }
+      }
+    },
     "Create a party": {
       "localizations": {
         "de": {
@@ -9470,6 +9479,146 @@
       }
     },
     "Playlists couldn't load": {},
+    "New Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Ordner"
+          }
+        }
+      }
+    },
+    "Folder name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnername"
+          }
+        }
+      }
+    },
+    "Edit Playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists bearbeiten"
+          }
+        }
+      }
+    },
+    "Rename Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner umbenennen"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Delete Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner löschen"
+          }
+        }
+      }
+    },
+    "Delete Folder?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner löschen?"
+          }
+        }
+      }
+    },
+    "The playlists stay and return to the overview.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Playlists bleiben erhalten und erscheinen wieder in der Übersicht."
+          }
+        }
+      }
+    },
+    "Folders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner"
+          }
+        }
+      }
+    },
+    "1 playlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Playlist"
+          }
+        }
+      }
+    },
+    "%lld playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Playlists"
+          }
+        }
+      }
+    },
+    "This folder is empty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Ordner ist leer"
+          }
+        }
+      }
+    },
+    "Use Edit Playlists to add playlists.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Playlists bearbeiten“ fügst du Playlists hinzu."
+          }
+        }
+      }
+    },
+    "Create a folder on this device for your playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt auf diesem Gerät einen Ordner für deine Playlists an"
+          }
+        }
+      }
+    },
     "Playlists you save show up here.": {},
     "Playlists, albums and artists you save show up here.": {},
     "Plays on this account show up here, newest first.": {},
