@@ -18,6 +18,7 @@ struct LibraryLandingView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(PlaybackController.self) private var controller
     @State private var downloadStore = DownloadStore.shared
+    @State private var constellations = ConstellationCollectionStore.shared
     @State private var local = LocalLibrary.shared
     @State private var shelves: [FeedShelf] = []
     @State private var dataGeneration: Int64?
@@ -134,6 +135,15 @@ struct LibraryLandingView: View {
                         tintColor: .purple,
                         destination: LibraryView(lockedSection: .podcasts)
                     )
+                    if !constellations.items.isEmpty {
+                        OnDeviceCard(
+                            title: String(localized: "Constellations"),
+                            subtitle: String(localized: "Lyrics constellations saved"),
+                            systemImage: "star.circle.fill",
+                            tintColor: .purple,
+                            destination: ConstellationCollectionView()
+                        )
+                    }
                 }
                 .padding(.vertical, 2)
             }

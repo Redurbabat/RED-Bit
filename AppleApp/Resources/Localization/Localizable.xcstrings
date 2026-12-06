@@ -844,6 +844,26 @@
         }
       }
     },
+    "Constellation of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternbild von %@"
+          }
+        }
+      }
+    },
+    "Constellations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternbilder"
+          }
+        }
+      }
+    },
     "Correct covers" : {
       "localizations" : {
         "de" : {
@@ -1576,6 +1596,16 @@
         }
       }
     },
+    "Lyrics constellations saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics-Sternbilder gesichert"
+          }
+        }
+      }
+    },
     "Made with RED Bit" : {
       "localizations" : {
         "de" : {
@@ -1848,6 +1878,16 @@
         }
       }
     },
+    "No constellations yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Sternbilder"
+          }
+        }
+      }
+    },
     "No music found" : {
       "localizations" : {
         "de" : {
@@ -2004,6 +2044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Song 50-mal"
+          }
+        }
+      }
+    },
+    "Open the lyrics constellation for a song and save it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne bei einem Song die Lyrics-Konstellation und sichere sie."
           }
         }
       }
@@ -2408,6 +2458,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offline speichern"
+          }
+        }
+      }
+    },
+    "Save to Collection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Sammlung sichern"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert"
           }
         }
       }

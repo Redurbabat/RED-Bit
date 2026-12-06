@@ -13,6 +13,8 @@ struct LyricsConstellationView: View {
     var onShowList: (() -> Void)? = nil
 
     var duration: Double = 0
+    /// Sichert das Sternbild in der Sammlung. Ohne Wert erscheint kein Knopf.
+    var onSave: (() -> Void)? = nil
     @Environment(PlaybackController.self) private var controller
     @State private var timelineWords: [ConstellationWord] = []
     @State private var lineCaptions: [String] = []
@@ -51,7 +53,8 @@ struct LyricsConstellationView: View {
             onShowList: onShowList,
             duration: duration, audioPosition: position, beatTimes: beats, lineTexts: lineCaptions,
             voices: voices,
-            trackArtist: controller.current?.artist ?? ""
+            trackArtist: controller.current?.artist ?? "",
+            onSave: onSave
         )
         .onChange(of: lines, initial: true) { _, _ in
             timelineWords = lines.indices.flatMap { starWords(for: $0) }.sorted { $0.start < $1.start }
@@ -113,6 +116,7 @@ struct ConstellationStage: View {
     var voices: [ConstellationVoice] = []
     /// Für das teilbare Video; leer im UI-Fixture.
     var trackArtist = ""
+    var onSave: (() -> Void)? = nil
     @State private var historyIndex: Int?
     @State private var manualMap = false
     @State private var finaleDismissed = false
@@ -283,6 +287,9 @@ struct ConstellationStage: View {
                         words: words, layout: layout, beats: beatTimes, lineTexts: lineTexts,
                         title: trackTitle, artist: trackArtist
                     )
+                    if let onSave {
+                        ConstellationSaveButton(onSave: onSave, trackTitle: trackTitle)
+                    }
                     Spacer(minLength: 0)
                     Button(action: onShowList ?? onClose) {
                         Label("List", systemImage: "text.alignleft")
@@ -323,4 +330,39 @@ struct ConstellationStage: View {
         .padding(.top, immersive ? 44 : 0)
     }
 
+}
+
+/// Kleiner Stern-Knopf: sichert das Sternbild in der Sammlung und bestätigt
+/// zwei Sekunden lang mit einem Haken.
+struct ConstellationSaveButton: View {
+    let onSave: () -> Void
+    let trackTitle: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var saved = false
+    @State private var saveTick = 0
+
+    var body: some View {
+        Button {
+            onSave()
+            saveTick += 1
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { saved = true }
+            Haptics.play(.select)
+        } label: {
+            Image(systemName: saved ? "checkmark.circle.fill" : "star.circle")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(saved ? "Saved" : "Save to Collection")
+        .accessibilityIdentifier("red.lyrics.constellation.save")
+        .onChange(of: trackTitle) { saved = false }
+        .task(id: saveTick) {
+            guard saveTick > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { saved = false }
+        }
+    }
 }
