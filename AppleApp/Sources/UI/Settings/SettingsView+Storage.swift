@@ -88,6 +88,19 @@ extension SettingsView {
         rows.row("Private Listening", "private", "privacy", "incognito", "history", "statistics", "scrobble") {
             PrivateListeningLine()
         }
+        rows.row("Storage Overview", "storage", "space", "disk", "overview", "usage", "size") {
+            PushLink {
+                StorageOverviewView()
+            } label: {
+                SettingsLine(
+                    glyph: .storage,
+                    title: "Storage Overview",
+                    subtitle: "See what uses space on this device"
+                ) {
+                    EmptyView()
+                }
+            }
+        }
         rows.row("Song Cache Limit", "cache", "storage", "disk", "limit", "space", "songs", "size",
                  "clear cache", "show cache folder") {
             SettingsSliderRow(

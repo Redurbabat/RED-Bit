@@ -404,6 +404,16 @@
         }
       }
     },
+    "AI Models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Modelle"
+          }
+        }
+      }
+    },
     "Abstürze und Hänger" : {
       "localizations" : {
         "de" : {
@@ -880,6 +890,16 @@
         }
       }
     },
+    "Diagnostic history cleared." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnoseverlauf gelöscht."
+          }
+        }
+      }
+    },
     "Dots on the progress bar show where the chorus repeats." : {
       "localizations" : {
         "de" : {
@@ -1204,6 +1224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blendet Serie, Vor einem Jahr, Mehr davon und Lange nicht gehört auf der Startseite aus"
+          }
+        }
+      }
+    },
+    "Image Cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild-Zwischenspeicher"
           }
         }
       }
@@ -2262,6 +2292,16 @@
         }
       }
     },
+    "See what uses space on this device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, was auf diesem Gerät Platz belegt"
+          }
+        }
+      }
+    },
     "See which songs you keep skipping." : {
       "localizations" : {
         "de" : {
@@ -2402,12 +2442,32 @@
         }
       }
     },
+    "Sizes are calculated when this page opens and can change during playback." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Größen werden beim Öffnen berechnet und können sich während der Wiedergabe ändern."
+          }
+        }
+      }
+    },
     "Skipped means stopped within the first 30 seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Übersprungen heißt: in den ersten 30 Sekunden abgebrochen."
+          }
+        }
+      }
+    },
+    "Song Cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Zwischenspeicher"
           }
         }
       }
@@ -2464,6 +2524,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Startet die Wiedergabe"
+          }
+        }
+      }
+    },
+    "Storage Overview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher-Übersicht"
           }
         }
       }
@@ -2664,6 +2734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Top-Song: %1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
           }
         }
       }
