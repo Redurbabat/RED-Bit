@@ -73,6 +73,13 @@ impl VocalReducer {
                 self.current = (self.current - self.ramp_step).max(self.target);
             }
             let (l, r) = (frame[0], frame[1]);
+            if !l.is_finite() || !r.is_finite() {
+                // Ein kaputtes Bild darf den Tiefpass nicht dauerhaft vergiften:
+                // sonst bliebe ab hier jede Ausgabe NaN, also stumm.
+                frame[0] = 0.0;
+                frame[1] = 0.0;
+                continue;
+            }
             let mid = 0.5 * (l + r);
             let side = 0.5 * (l - r);
             self.lp_state += self.lp_coeff * (mid - self.lp_state);
@@ -165,6 +172,21 @@ mod tests {
         let mut back = sine(1_000.0, RATE as usize / 5, 0.7, 0.7);
         reducer.process(&mut back);
         assert!(!reducer.is_active());
+    }
+
+    #[test]
+    fn a_broken_sample_does_not_silence_everything_after_it() {
+        let mut reducer = VocalReducer::new(RATE);
+        reducer.set_amount(0.6);
+        let mut broken = sine(1_000.0, 480, 0.7, 0.2);
+        broken[100] = f32::NAN;
+        broken[101] = f32::INFINITY;
+        reducer.process(&mut broken);
+        assert!(broken.iter().all(|s| s.is_finite()), "NaN im Ausgang");
+        let mut after = sine(1_000.0, 4_800, 0.7, 0.2);
+        reducer.process(&mut after);
+        assert!(after.iter().all(|s| s.is_finite()));
+        assert!(rms(&after) > 0.1, "nach einem kaputten Wert bleibt es stumm");
     }
 
     #[test]
