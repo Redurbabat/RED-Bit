@@ -1708,7 +1708,16 @@
     },
     "Cancel All": {},
     "Cancel download": {},
-    "Cancel timer": {},
+    "Cancel timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer abbrechen"
+          }
+        }
+      }
+    },
     "Can’t reach it right now · %@": {},
     "Can’t read that share": {},
     "Capture 30 seconds": {},
@@ -12008,10 +12017,46 @@
       }
     },
     "Skipped": {},
-    "Sleep 15 min": {},
-    "Sleep 30 min": {},
-    "Sleep 45 min": {},
-    "Sleep 60 min": {},
+    "Sleep 15 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 15 Min."
+          }
+        }
+      }
+    },
+    "Sleep 30 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 30 Min."
+          }
+        }
+      }
+    },
+    "Sleep 45 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 45 Min."
+          }
+        }
+      }
+    },
+    "Sleep 60 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 60 Min."
+          }
+        }
+      }
+    },
     "Sleep timer": {
       "localizations": {
         "de": {
@@ -12118,7 +12163,66 @@
         }
       }
     },
-    "Sleep timer · %@": {},
+    "Fade Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        }
+      }
+    },
+    "10 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s"
+          }
+        }
+      }
+    },
+    "30 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 s"
+          }
+        }
+      }
+    },
+    "60 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 s"
+          }
+        }
+      }
+    },
+    "2 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Min."
+          }
+        }
+      }
+    },
+    "Sleep timer · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer · %@"
+          }
+        }
+      }
+    },
     "Songs": {
       "localizations": {
         "es": {
@@ -12779,7 +12883,16 @@
       }
     },
     "Step %lld of 3": {},
-    "Stop after this track": {},
+    "Stop after this track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach diesem Titel stoppen"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "de": {
