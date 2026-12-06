@@ -16,8 +16,7 @@ pub trait EngineEvents: Send + Sync {
     fn source_error(&self, _source: String, message: String) {
         self.error(message);
     }
-    /// The incoming track became audible: current-track metadata flips now
-    /// (upstream fires `onHandoff` as the first note sounds, not at blend end).
+    /// Metadatenübergabe am stilabhängigen Punkt der bereits laufenden Mischung.
     fn handoff(&self, info: TrackInfo);
     fn duration_changed(&self, seconds: f64);
 }
@@ -290,6 +289,8 @@ pub enum Command {
     },
     SetVolume(f32),
     SetSleepGain(f32),
+    /// Karaoke-Stärke 0…1.
+    SetVocalReduction(f32),
     HoldTrackEnd(bool),
     SetPlaybackRegions {
         source: String,

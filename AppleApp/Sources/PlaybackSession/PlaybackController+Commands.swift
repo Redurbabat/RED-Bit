@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 import os
 #if os(iOS)
 import UIKit
@@ -19,11 +19,20 @@ extension PlaybackController {
 
     func startSleep(minutes: Int) { armSleep(seconds: Double(max(0, minutes)) * 60) }
 
+    /// Gewählte Ausblenddauer des Schlaf-Timers in Sekunden (0 = aus). Standard 30 s.
+    var sleepFadeSeconds: Int {
+        get { Int(PlatformSettings.shared.getInt(key: "sleep_fade_seconds", default: 30)) }
+        set { PlatformSettings.shared.putInt(key: "sleep_fade_seconds", value: Int32(max(0, newValue))) }
+    }
+
     func armSleep(seconds: Double) {
         cancelSleep()
         let deadline = ContinuousClock.now.advanced(by: .seconds(max(0, seconds)))
         sleepDeadline = deadline; sleepSecondsRemaining = Int(seconds.rounded(.up))
+        sleepDurationSeconds = max(0, seconds)
         let engine = self.engine
+        // Das Ausblenden endet mit dem Timer: nie länger als die Gesamtlaufzeit.
+        let fadeWindow = min(Double(sleepFadeSeconds), max(0, seconds))
         sleepTask = Task.detached(priority: .userInitiated) { [weak self, engine] in
             var displayedSeconds = -1
             while !Task.isCancelled {
@@ -36,16 +45,18 @@ extension PlaybackController {
                     try? engine.setSleepGain(gain: 1)
                     await MainActor.run { [weak self] in
                         guard let self, self.sleepDeadline == deadline else { return }
-                        self.sleepDeadline = nil; self.sleepSecondsRemaining = nil; self.sleepTask = nil
+                        self.sleepDeadline = nil; self.sleepSecondsRemaining = nil; self.sleepDurationSeconds = nil; self.sleepTask = nil
                         self.pausePlayback(releaseAudioSession: true)
                         self.debugLog.record("sleep deadline expired; output paused and gain restored")
                     }
                     return
                 }
-                try? engine.setSleepGain(gain: Float(min(1, remaining / 6)))
+                // Bei „Aus“ (fadeWindow 0) bleibt die Verstärkung 1 bis zum Ablauf.
+                let gain = fadeWindow > 0 ? Float(min(1, remaining / fadeWindow)) : 1
+                try? engine.setSleepGain(gain: gain)
                 await MainActor.run { [weak self] in
                     guard let self, self.sleepDeadline == deadline else { return }
-                    self.dolbyRenderer?.volume = self.targetOutputGain * Float(min(1, remaining / 6))
+                    self.dolbyRenderer?.volume = self.targetOutputGain * gain
                 }
                 let whole = Int(remaining.rounded(.up))
                 if whole != displayedSeconds {
@@ -71,6 +82,7 @@ extension PlaybackController {
     func cancelSleep() {
         sleepTask?.cancel(); sleepTask = nil
         sleepDeadline = nil; sleepSecondsRemaining = nil
+        sleepDurationSeconds = nil
         sleepAfterTrack = false
         try? engine.setSleepGain(gain: 1)
         dolbyRenderer?.volume = targetOutputGain
@@ -116,7 +128,7 @@ extension PlaybackController {
         AppSettings.shared.setAutoplay(value: autoplayEnabled)
         if !autoplayEnabled {
             autoplayRefresh.invalidate()
-            // BitChord entfernt beim Abschalten alle noch nicht gehörten
+            // RedBit entfernt beim Abschalten alle noch nicht gehörten
             // automatischen Titel, nicht die manuell hinzugefügte Queue.
             let before = queue.count
             queue = queue.enumerated().filter {

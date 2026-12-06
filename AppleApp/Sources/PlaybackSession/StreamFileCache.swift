@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import BitChordShared
+import RedBitShared
 
 /// Disk LRU of completed stream files — Apple stand-in for upstream `AudioCache`
 /// + `DynamicLruCacheEvictor`. Keyed by video id, ceiling from Settings
@@ -341,6 +341,17 @@ actor StreamFileCache {
         return out.sorted { $0.modified > $1.modified }.filter { seen.insert($0.videoId).inserted }
     }
 
+    /// Entfernt alle gespeicherten Cover neben den zwischengespeicherten Liedern.
+    /// Die Audiodateien bleiben; die Cover kommen beim nächsten Abspielen neu.
+    /// Für die einmalige Reparatur falsch zugeordneter Cover (`ArtworkHandoffRepair`).
+    func removeArtworkSidecars() {
+        artworkTasks.values.forEach { $0.task.cancel() }; artworkTasks.removeAll()
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent.hasSuffix(".artwork") || file.lastPathComponent.hasSuffix(".artwork.json") {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     /// Drops one track's cached audio and its manifest.
     func remove(_ videoId: String) {
         forget(videoId: videoId)
@@ -541,7 +552,7 @@ enum DiskCache {
     }
     static func cachesSubfolder(_ name: String) -> URL {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("BitChord/\(name)", isDirectory: true)
+            .appendingPathComponent("RedBit/\(name)", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         if name == "audio" { allowLockedPlayback(dir) }
         return dir

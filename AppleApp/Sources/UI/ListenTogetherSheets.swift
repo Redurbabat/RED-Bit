@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import CoreImage
 import CoreImage.CIFilterBuiltins
 #if os(iOS)
@@ -454,7 +454,7 @@ struct PartyServerEditor: View {
                         // Under the address rather than in a toast, because the
                         // interesting case is the one nobody is watching for: a server
                         // that answered when it was saved and has since gone quiet.
-                        Text(result).foregroundStyle(reached ? Color.accentColor : Color.red)
+                        Text(result).foregroundStyle(reached ? Color.appAccent : Color.red)
                     } else {
                         Text("A party server is a deployment somebody has to run. This app does not ship one.")
                     }
@@ -622,8 +622,8 @@ private struct GlowingPartyAvatar: View {
                 .fill(
                     RadialGradient(
                         colors: [
-                            Color.accentColor.opacity(breathing ? 0.6 : 0.35),
-                            Color.accentColor.opacity(breathing ? 0.21 : 0.12),
+                            Color.appAccent.opacity(breathing ? 0.6 : 0.35),
+                            Color.appAccent.opacity(breathing ? 0.21 : 0.12),
                             .clear,
                         ],
                         center: .center,
@@ -727,7 +727,7 @@ struct PartyCodeField: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(
-                        isNext ? Color.accentColor : Color.secondary.opacity(0.35),
+                        isNext ? Color.appAccent : Color.secondary.opacity(0.35),
                         lineWidth: isNext ? 1.5 : 1
                     )
             }
@@ -740,7 +740,7 @@ struct PartyCodeField: View {
                     // is a character to show, the character already answers "where am
                     // I".
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(Color.accentColor)
+                        .fill(Color.appAccent)
                         .frame(width: 2, height: 22)
                         .opacity(caretOn ? 1 : 0.15)
                         .animation(
@@ -785,7 +785,7 @@ struct MemberAvatarStack: View {
             let extra = max(0, total - min(shown, members.count))
             if extra > 0 {
                 ZStack {
-                    Circle().fill(Color.accentColor)
+                    Circle().fill(Color.appAccent)
                     Text("+\(extra)")
                         .scaledFont(size: faceSize * 0.34, weight: .semibold)
                         .foregroundStyle(.white)

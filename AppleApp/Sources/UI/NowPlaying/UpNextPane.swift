@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 import AVKit
 import CoreImage
@@ -17,6 +17,7 @@ import AppKit
 struct UpNextPane: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var showsCurrentTrackHeader = true
     var onOpenLyrics: () -> Void = {}
@@ -43,29 +44,10 @@ struct UpNextPane: View {
             if showsCurrentTrackHeader {
                 queueHeader
             }
-            if !horizonEntries.isEmpty {
-                QueueHorizon(entries: horizonEntries.map(\.entry)) { selected in
-                    guard horizonEntries.indices.contains(selected) else { return }
-                    controller.playQueueItem(at: horizonEntries[selected].index)
-                }
-                .padding(.horizontal, 24)
-            }
-            HStack(alignment: .firstTextBaseline) {
-                Text("Queue")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(.white)
-                Spacer()
-                if !manualUpcoming.isEmpty || !autoplayUpcoming.isEmpty {
-                    Button("Clear") { controller.clearUpcoming() }
-                        .buttonStyle(.plain)
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                }
-            }
-            .padding(.horizontal, 24)
-            .id("queueTop")
 
             if controller.current == nil && manualUpcoming.isEmpty && autoplayUpcoming.isEmpty {
+                queueTitle
+                    .padding(.horizontal, 24)
                 Text("Nothing playing.")
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.55))
@@ -75,6 +57,28 @@ struct UpNextPane: View {
             } else {
                 ScrollViewReader { proxy in
                     List {
+                        // Karussell und Überschrift scrollen mit der Liste: Fest
+                        // darüber ließen sie auf dem iPhone kaum Platz für Titel.
+                        if !horizonEntries.isEmpty {
+                            QueueHorizon(entries: horizonEntries.map(\.entry)) { selected in
+                                guard horizonEntries.indices.contains(selected) else { return }
+                                controller.playQueueItem(at: horizonEntries[selected].index)
+                            }
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 24, bottom: 4, trailing: 24))
+                            .id("queueTop")
+                            queueTitle
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 0, trailing: 24))
+                        } else {
+                            queueTitle
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 0, trailing: 24))
+                                .id("queueTop")
+                        }
                         if !historyRows.isEmpty {
                             Text("Previously Played")
                                 .font(.headline.weight(.medium))
@@ -204,6 +208,27 @@ struct UpNextPane: View {
         .padding(.top, 8)
     }
 
+    /// „Warteschlange“ mit „Löschen“.
+    private var queueTitle: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Queue")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+            Spacer()
+            if !manualUpcoming.isEmpty || !autoplayUpcoming.isEmpty {
+                // Weiß wie die übrigen Player-Schalter; Systemblau stach
+                // aus dem dunklen, covergefärbten Player heraus.
+                Button("Clear") { controller.clearUpcoming() }
+                    .buttonStyle(.plain)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(.white.opacity(0.12), in: Capsule())
+            }
+        }
+    }
+
     private var currentQueueRow: some View {
         Button {
             let at = controller.playingIndex
@@ -229,12 +254,22 @@ struct UpNextPane: View {
                 Image(systemName: "waveform")
                     .font(.body.weight(.medium))
                     .foregroundStyle(.white)
+                    // Die Wellen laufen, solange Musik spielt; pausiert und
+                    // unter „Bewegung reduzieren“ stehen sie still.
+                    .symbolEffect(.variableColor.iterative, isActive: controller.isPlaying && !reduceMotion)
                     .accessibilityLabel("Now playing")
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
+        .buttonStyle(RowPressStyle())
+        // Der laufende Titel liegt auf einer leisen Glasfläche und hebt sich
+        // so von der Liste ab, statt wie jede andere Zeile auszusehen.
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.white.opacity(0.10))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 2)
+        )
         .listRowSeparator(.hidden)
         .id("nowPlaying")
     }
@@ -271,7 +306,7 @@ struct UpNextPane: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
         .accessibilityLabel("Play \(item.entry.title), previously played")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -306,7 +341,7 @@ struct UpNextPane: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             Button {
                 controller.removeFromQueue(at: item.index)
             } label: {

@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 
 /// Translation and romanisation of the lyric on screen.
 ///
@@ -36,6 +36,15 @@ final class LyricsTranslator {
             case .romanize: return "textformat.abc"
             }
         }
+    }
+
+    /// Keys under which the listener's last choice is kept. The translation language
+    /// key is the one Settings already writes, so both screens agree on it.
+    enum StoredChoice {
+        static let automatic = "translation_auto"
+        static let mode = "translation_mode"
+        static let translateLanguage = "translation_language"
+        static let romanizeLanguage = "romanization_language"
     }
 
     struct Language: Identifiable, Hashable, Decodable {
@@ -79,6 +88,10 @@ final class LyricsTranslator {
     private var romanizeLanguages: [Language] = []
     private var loaded = false
 
+    /// Counts requests, so a result that arrives after the track changed is dropped
+    /// rather than shown over the next track's lyric.
+    private var requestToken = 0
+
     /// Languages for [mode], with the platform's own name where it has one.
     func languages(for mode: Mode) -> [Language] {
         let list = mode == .translate ? translateLanguages : romanizeLanguages
@@ -116,6 +129,8 @@ final class LyricsTranslator {
         lines: [LyricLineDto],
         then: @escaping ([LyricLineDto]?) -> Void,
     ) {
+        requestToken &+= 1
+        let token = requestToken
         originalSides = lines.map { $0.alignment == .end }
         guard !lines.isEmpty else {
             outcome = .unavailable
@@ -131,9 +146,11 @@ final class LyricsTranslator {
         outcome = .working
         let settle: @Sendable (String, String, String, Bool) -> Void = { status, body, language, cached in
             Task { @MainActor in
+                guard token == self.requestToken else { return }
                 switch status {
                 case "translated":
                     let decoded = self.decode(body)
+                    self.translatedLines = decoded
                     self.outcome = .done(language: language, fromCache: cached)
                     then(decoded)
                 case "same":
@@ -170,8 +187,56 @@ final class LyricsTranslator {
 
     /// Back to the lyric as fetched.
     func reset() {
+        requestToken &+= 1
         translatedLines = nil
         outcome = .idle
+    }
+
+    // MARK: - Automatic for new songs
+
+    /// The translation target for [code], or for the app's own language when [code]
+    /// is empty. Shared by the menu and the automatic run, so both pick the same one.
+    func translateTarget(preferring code: String, appLanguage: String) -> Language? {
+        let wanted = code.isEmpty ? appLanguage : code
+        let available = languages(for: .translate)
+        return available.first { $0.code.caseInsensitiveCompare(wanted) == .orderedSame }
+            ?? available.first {
+                $0.code.split(separator: "-").first
+                    == wanted.split(whereSeparator: { $0 == "-" || $0 == "_" }).first
+            }
+    }
+
+    /// Records the choice the listener just made, so the automatic run repeats it.
+    ///
+    /// A `nil` language leaves the stored one alone: choosing a mode from a menu must
+    /// not turn "follow the app" into a fixed language.
+    func remember(mode: Mode, languageCode: String? = nil) {
+        PlatformSettings.shared.putString(key: StoredChoice.mode, value: mode.rawValue)
+        guard let languageCode else { return }
+        let key = mode == .translate ? StoredChoice.translateLanguage : StoredChoice.romanizeLanguage
+        PlatformSettings.shared.putString(key: key, value: languageCode)
+    }
+
+    /// Runs the listener's last choice on a track that has just got its lyric, when
+    /// "Automatically for New Songs" is on. Nothing is requested otherwise.
+    func runAutomaticallyIfEnabled(trackId: String, lines: [LyricLineDto], appLanguage: String) {
+        guard PlatformSettings.shared.getBoolean(key: StoredChoice.automatic, default: false),
+              !lines.isEmpty,
+              let mode = Mode(rawValue: PlatformSettings.shared.getString(key: StoredChoice.mode, default: ""))
+        else { return }
+        loadLanguages()
+        switch mode {
+        case .translate:
+            let stored = PlatformSettings.shared.getString(key: StoredChoice.translateLanguage, default: "")
+            guard let target = translateTarget(preferring: stored, appLanguage: appLanguage) else { return }
+            run(mode: .translate, target: target, trackId: trackId, lines: lines) { _ in }
+        case .romanize:
+            let code = PlatformSettings.shared.getString(key: StoredChoice.romanizeLanguage, default: "")
+            guard canRomanize(lines: lines),
+                  let target = languages(for: .romanize).first(where: { $0.code == code })
+            else { return }
+            run(mode: .romanize, target: target, trackId: trackId, lines: lines) { _ in }
+        }
     }
 
     // MARK: - Plumbing

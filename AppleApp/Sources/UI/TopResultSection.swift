@@ -1,12 +1,7 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
-/// The promoted result: what YouTube Music says the listener meant.
-///
-/// A card rather than a row, because the thing it carries is the *answer* to the
-/// query — a heading above a list of equally plausible rows is what tells someone
-/// "not those, this one". The row list below is the other reading of the same
-/// words, not a continuation of this one.
+/// Das hervorgehobene Suchergebnis mit getrennten Wiedergabe- und Playlist-Aktionen.
 struct TopResultSection: View {
     @Environment(PlaybackController.self) private var controller
     @Environment(AppModel.self) private var appModel
@@ -17,6 +12,10 @@ struct TopResultSection: View {
     /// reached by name — and by the time someone wants it, the name is what they
     /// typed.
     let onGoToAlbum: (String) -> Void
+
+    /// Farbe aus dem Cover, als leichte Tönung hinter dem Material.
+    @State private var accent: Color?
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -37,7 +36,7 @@ struct TopResultSection: View {
                 Button(action: play) {
                     artwork
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CardPressStyle())
                 .accessibilityLabel(hit.title)
                 .accessibilityHint("Plays the top result")
                 details
@@ -57,7 +56,21 @@ struct TopResultSection: View {
             actionsRow
         }
         .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.regularMaterial)
+                if let accent, !reduceTransparency {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(LinearGradient(colors: [accent.opacity(0.45), accent.opacity(0.08)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.4), value: accent)
+        }
+        .task(id: hit.thumbnailUrl) {
+            accent = await ArtworkPalette.accent(data: nil, url: hit.thumbnailUrl, seed: hit.title.hashValue)
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(.separator.opacity(0.35), lineWidth: 0.5)
@@ -75,6 +88,7 @@ struct TopResultSection: View {
         }
         // Aktionen bleiben für VoiceOver einzeln erreichbar.
         .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("bbt.search.topResult")
     }
 
     @ViewBuilder
@@ -156,13 +170,17 @@ struct TopResultSection: View {
                 playButton
                 addToPlaylistButton
             }
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize(horizontal: true, vertical: true)
 
             VStack(alignment: .leading, spacing: 8) {
                 playButton
                 addToPlaylistButton
             }
         }
+        // List bietet der Zeile bei der Messung auch große Höhen an.
+        // Die Aktionsleiste braucht ihre Texthöhe, nicht diese verfügbare Höhe.
+        .fixedSize(horizontal: false, vertical: true)
+        .labelStyle(.titleAndIcon)
     }
 
     private var playButton: some View {
@@ -170,8 +188,10 @@ struct TopResultSection: View {
             Label("Play", systemImage: "play.fill")
                 .font(.callout.weight(.semibold))
                 .frame(minHeight: 44)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.bordered)
+        .accessibilityIdentifier("bbt.search.topResult.play")
     }
 
     private var addToPlaylistButton: some View {
@@ -191,8 +211,10 @@ struct TopResultSection: View {
             Label("Add to Playlist", systemImage: "text.badge.plus")
                 .font(.callout.weight(.semibold))
                 .frame(minHeight: 44)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.bordered)
+        .accessibilityIdentifier("bbt.search.topResult.playlist")
         .disabled(hit.videoId == nil)
     }
 

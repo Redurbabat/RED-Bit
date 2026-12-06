@@ -401,9 +401,13 @@ pub(super) fn handle_command(state: &mut MixerState, cmd: Command, ring: &mut Pr
                 1.0
             }
         }
+        Command::SetVocalReduction(amount) => state.vocal_reducer.set_amount(amount),
         Command::HoldTrackEnd(hold) => {
             state.hold_end = hold;
             if hold {
+                if state.transition.as_ref().is_some_and(|t| t.phase == Phase::Fading && !t.handed_off) {
+                    state.bail();
+                }
                 if state.transition.as_ref().is_some_and(|t| t.handed_off) {
                     state.current = state.incoming.take();
                     if let Some(voice) = &mut state.current {
@@ -628,6 +632,7 @@ pub(super) fn handle_command(state: &mut MixerState, cmd: Command, ring: &mut Pr
                 state.device_rate = rate;
                 state.eq.retarget(rate, 2);
                 state.clarity.retarget(rate);
+                state.vocal_reducer.set_sample_rate(rate);
                 state.protector = Protector::new(rate);
                 let spatial = state.spatial_enabled;
                 let yaw = state.head_yaw;

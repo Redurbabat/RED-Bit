@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 import AVKit
 import CoreImage
@@ -46,6 +46,7 @@ extension NowPlayingView {
                     controller.toggleLike()
                 }
                 .help(controller.isLiked ? "Remove from Liked Music" : "Like")
+                .modifier(FavoriteStarConfirmation(videoID: controller.current?.videoId))
             }
             moreMenu
         }
@@ -261,7 +262,7 @@ extension NowPlayingView {
                     .frame(width: 22, height: 22)
                     .foregroundStyle(.white.opacity(controller.shuffleEnabled ? 1 : 0.75))
                     .frame(width: 52, height: 44)
-                    .background(.white.opacity(controller.shuffleEnabled ? 0.14 : 0))
+                    .background { Capsule().fill(.white.opacity(controller.shuffleEnabled ? 0.14 : 0)).padding(4) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(controller.shuffleEnabled ? "Shuffle on" : "Shuffle off")
@@ -281,7 +282,7 @@ extension NowPlayingView {
                 }
                 .foregroundStyle(.white.opacity(controller.repeatMode == .off ? 0.75 : 1))
                 .frame(width: 52, height: 44)
-                .background(.white.opacity(controller.repeatMode == .off ? 0 : 0.14))
+                .background { Capsule().fill(.white.opacity(controller.repeatMode == .off ? 0 : 0.14)).padding(4) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(repeatLabel)
@@ -297,7 +298,7 @@ extension NowPlayingView {
                     .frame(width: 22, height: 22)
                     .foregroundStyle(.white.opacity(controller.effectiveAutoplayEnabled ? 1 : 0.75))
                     .frame(width: 52, height: 44)
-                    .background(.white.opacity(controller.effectiveAutoplayEnabled ? 0.14 : 0))
+                    .background { Capsule().fill(.white.opacity(controller.effectiveAutoplayEnabled ? 0.14 : 0)).padding(4) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(controller.effectiveAutoplayEnabled ? "AutoPlay on" : "AutoPlay off")
@@ -314,7 +315,7 @@ extension NowPlayingView {
                     .frame(width: 22, height: 22)
                     .foregroundStyle(.white.opacity(controller.automixEnabled ? 1 : 0.75))
                     .frame(width: 52, height: 44)
-                    .background(.white.opacity(controller.automixEnabled ? 0.14 : 0))
+                    .background { Capsule().fill(.white.opacity(controller.automixEnabled ? 0.14 : 0)).padding(4) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(controller.automixEnabled ? "AutoMix on" : "AutoMix off")
@@ -343,8 +344,10 @@ extension NowPlayingView {
         }
     }
 
+    /// Kurze, leise Trennlinie: Eine volle Höhe stieß oben und unten an die
+    /// runde Glaskante.
     private var pillDivider: some View {
-        Rectangle().fill(.white.opacity(0.20)).frame(width: 1, height: 44)
+        Rectangle().fill(.white.opacity(0.14)).frame(width: 1, height: 22)
     }
 
     var outputCaption: String {

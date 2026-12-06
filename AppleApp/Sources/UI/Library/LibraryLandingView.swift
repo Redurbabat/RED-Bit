@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// Upstream's unified Library landing page (`LibraryScreen.kt`):
@@ -18,6 +18,7 @@ struct LibraryLandingView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(PlaybackController.self) private var controller
     @State private var downloadStore = DownloadStore.shared
+    @State private var constellations = ConstellationCollectionStore.shared
     @State private var local = LocalLibrary.shared
     @State private var shelves: [FeedShelf] = []
     @State private var dataGeneration: Int64?
@@ -76,7 +77,8 @@ struct LibraryLandingView: View {
                 .font(.title3.weight(.bold))
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
+                // Faul, weil hier jedes heruntergeladene Album mit Cover steht.
+                LazyHStack(spacing: 14) {
                     // Upstream's On-Device shelf leads with the playlists and
                     // albums downloaded whole, as artwork cards, before the
                     // folder destinations — they are the things a listener is
@@ -97,7 +99,7 @@ struct LibraryLandingView: View {
                         title: "Downloads",
                         subtitle: "\(downloadStore.items.count) downloaded song\(downloadStore.items.count == 1 ? "" : "s")",
                         systemImage: "arrow.down.circle.fill",
-                        tintColor: .accentColor,
+                        tintColor: Color.appAccent,
                         destination: DownloadsView()
                     )
 
@@ -124,6 +126,24 @@ struct LibraryLandingView: View {
                         tintColor: .orange,
                         destination: HistoryView()
                     )
+
+                    // Gespeicherte Podcasts des Kontos; jede Sendung öffnet ihre Folgen.
+                    OnDeviceCard(
+                        title: "Podcasts",
+                        subtitle: "Saved shows",
+                        systemImage: "mic.fill",
+                        tintColor: .purple,
+                        destination: LibraryView(lockedSection: .podcasts)
+                    )
+                    if !constellations.items.isEmpty {
+                        OnDeviceCard(
+                            title: String(localized: "Constellations"),
+                            subtitle: String(localized: "Lyrics constellations saved"),
+                            systemImage: "star.circle.fill",
+                            tintColor: .purple,
+                            destination: ConstellationCollectionView()
+                        )
+                    }
                 }
                 .padding(.vertical, 2)
             }
@@ -134,7 +154,7 @@ struct LibraryLandingView: View {
         VStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(Color.appAccent.opacity(0.12))
                     .frame(width: 56, height: 56)
                 Image(systemName: "person.crop.circle.badge.plus")
                     .scaledFont(size: 26, weight: .semibold)
@@ -284,12 +304,24 @@ struct OnDeviceCard<Destination: View>: View {
         PushLink(destination: destination) {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack {
+                    // Verlauf statt flacher Fläche: oben kräftiger, unten
+                    // leiser, mit einem weichen Licht hinter dem Symbol.
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(tintColor.opacity(0.12))
+                        .fill(LinearGradient(
+                            colors: [tintColor.opacity(0.30), tintColor.opacity(0.08)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ))
                         .frame(width: 160, height: 160)
+                    Circle()
+                        .fill(tintColor.opacity(0.22))
+                        .frame(width: 90, height: 90)
+                        .blur(radius: 22)
+                        .accessibilityHidden(true)
                     Image(systemName: systemImage)
                         .scaledFont(size: 46, weight: .medium)
-                        .foregroundStyle(tintColor)
+                        .foregroundStyle(tintColor.gradient)
+                        .shadow(color: tintColor.opacity(0.35), radius: 8, y: 4)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -309,7 +341,7 @@ struct OnDeviceCard<Destination: View>: View {
             .frame(width: 160, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .modifier(MacCardHoverLift())
     }
 }

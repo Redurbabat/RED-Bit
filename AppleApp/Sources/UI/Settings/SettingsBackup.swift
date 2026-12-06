@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
@@ -20,11 +20,11 @@ struct SettingsBackupFile: FileDocument {
 }
 
 @MainActor
-enum BitChordBackup {
+enum RedBitBackup {
     static func suggestedName() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
-        return "bitchord-backup-\(formatter.string(from: Date()))"
+        return "redbit-backup-\(formatter.string(from: Date()))"
     }
 
     static func exportText() -> String {
@@ -35,7 +35,10 @@ enum BitChordBackup {
             prefs = prefs == "{}" ? "{\(insert)}" : String(prefs.dropLast()) + ",\(insert)}"
         }
         let listening = ListeningStore.shared.exportJSON().flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        return "{\"app\":\"bitchord\",\"version\":1,\"prefs\":\(prefs),\"listening\":\(listening)}"
+        // Jeder einzelne Abspielvorgang mit Uhrzeit; ältere Sicherungen haben das
+        // Feld nicht und werden weiter gelesen.
+        let plays = PlayHistoryLog.shared.exportJSON().flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        return "{\"app\":\"redbit\",\"version\":1,\"prefs\":\(prefs),\"listening\":\(listening),\"plays\":\(plays)}"
     }
 
     static func importText(_ raw: String) {
@@ -47,6 +50,10 @@ enum BitChordBackup {
         if let listening = obj["listening"],
            let payload = try? JSONSerialization.data(withJSONObject: listening) {
             ListeningStore.shared.importJSON(payload)
+        }
+        if let plays = obj["plays"],
+           let payload = try? JSONSerialization.data(withJSONObject: plays) {
+            PlayHistoryLog.shared.importJSON(payload)
         }
         if let prefs = obj["prefs"],
            let payload = try? JSONSerialization.data(withJSONObject: prefs),

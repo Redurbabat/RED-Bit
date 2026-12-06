@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
 /// Detail page for an album / artist / playlist browseId.
 ///
@@ -15,6 +15,7 @@ struct DetailView: View {
     let initialTitle: String
     @Environment(PlaybackController.self) private var controller
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -207,6 +208,15 @@ struct DetailView: View {
                         releaseHeader(page, tint: tint, width: width)
                     }
 
+                    if kind(of: page) == .playlist, !page.songs.isEmpty {
+                        PlaylistCoverFan(entries: page.songs.map { toEntry($0, fallbackArt: fallbackArt(page)) }) { selected in
+                            controller.play(page.songs.map { toEntry($0, fallbackArt: fallbackArt(page)) },
+                                at: selected, context: page.title, contextID: browseId,
+                                shuffleRequested: controller.shuffleEnabled, boundedContext: true,
+                                continuationToken: handoffContinuation(page))
+                        }.padding(.vertical, 12)
+                    }
+
                     if isArtist, let shelf = latestReleaseShelf(page), let card = shelf.items.first {
                         latestReleaseCard(card)
                             .padding(.horizontal, 16)
@@ -317,7 +327,8 @@ struct DetailView: View {
                                         ? { showAllGrid = ShowAllGrid(title: shelf.title, items: cards) }
                                         : nil,
                                     inset: 28,
-                                    rail: isArtist
+                                    rail: isArtist,
+                                    records: isArtist && cards.contains { $0.browseId?.hasPrefix("MPRE") == true }
                                 )
                                 .padding(.horizontal, 28)
                                 .padding(.top, 28)
@@ -449,6 +460,7 @@ struct DetailView: View {
                 .allowsHitTesting(false)
             }
             .frame(height: artHeight)
+            .modifier(HeroScrollMotion(height: artHeight, enabled: !reduceMotion))
             .frame(maxHeight: .infinity, alignment: .top)
             .overlay(alignment: .bottom) {
                 mergeBand(tint: tint)
@@ -541,6 +553,15 @@ struct DetailView: View {
 
         return VStack(spacing: 14) {
             ZStack {
+                // Farbiger Schein unter der Hülle: dieselbe Akzentfarbe wie
+                // Credit und Knöpfe, damit das Cover auf seinem Licht liegt.
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(tint.accent)
+                    .frame(width: sleeve * 0.86, height: sleeve * 0.86)
+                    .offset(y: sleeve * 0.08)
+                    .blur(radius: 34)
+                    .opacity(colorScheme == .dark ? 0.55 : 0.38)
+                    .accessibilityHidden(true)
                 ArtworkView(url: page.thumbnailUrl, data: headerArt, side: sleeve)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .shadow(color: .black.opacity(0.24), radius: 18, y: 9)
@@ -717,6 +738,15 @@ struct DetailView: View {
     /// top bar because the bar is about the page and this is about the artist.
     private func artistMoreMenu(_ page: DetailPageModel) -> some View {
         CircleMenuButton(label: "More actions") {
+            // Künstler-Radio: startet beim meistgehörten Song der Seite und
+            // füllt die Warteschlange mit ähnlicher Musik.
+            if let top = page.songs.first {
+                Button {
+                    controller.playRadio(toEntry(top, fallbackArt: fallbackArt(page)))
+                } label: {
+                    Label("Start Artist Radio", systemImage: "dot.radiowaves.left.and.right")
+                }
+            }
             if let urlString = page.url, let url = URL(string: urlString) {
                 ShareLink(item: url) {
                     Label("Share", systemImage: "square.and.arrow.up")
@@ -1657,7 +1687,7 @@ private struct CircleIconButton: View {
     var body: some View {
         Button(action: action) {
             Circle()
-                .fill(active ? (activeColor ?? .accentColor) : Color.primary.opacity(0.12))
+                .fill(active ? (activeColor ?? Color.appAccent) : Color.primary.opacity(0.12))
                 .overlay {
                     icon
                         .renderingMode(.template)
@@ -1668,7 +1698,7 @@ private struct CircleIconButton: View {
                 }
                 .frame(width: size, height: size)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .help(label)
@@ -1690,6 +1720,7 @@ private struct PlayPill: View {
                         .overlay {
                             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                                 .resizable()
+                                .contentTransition(.symbolEffect(.replace))
                                 .scaledToFit()
                                 .frame(width: size * 0.40, height: size * 0.40)
                                 .offset(x: isPlaying ? 0 : 1.5)
@@ -1700,6 +1731,7 @@ private struct PlayPill: View {
                     HStack(spacing: 8) {
                         Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                             .font(.body.weight(.bold))
+                            .contentTransition(.symbolEffect(.replace))
                             .foregroundStyle(Color.black)
                         Text(isPlaying ? "Pause" : "Play")
                             .font(.body.weight(.semibold))
@@ -1712,7 +1744,7 @@ private struct PlayPill: View {
             }
             .shadow(color: .black.opacity(0.20), radius: 6, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .accessibilityLabel(isPlaying ? "Pause" : "Play")
         .help(isPlaying ? "Pause" : "Play")
     }
@@ -1742,7 +1774,7 @@ private struct ShufflePill: View {
             .background(.thinMaterial, in: Capsule())
             .overlay(Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .accessibilityLabel("Shuffle")
         .help("Shuffle")
     }
@@ -1780,5 +1812,38 @@ private struct CircleMenuButton<Content: View>: View {
         #endif
         .accessibilityLabel(label)
         .help(label)
+    }
+}
+
+/// Das Künstlerfoto reagiert aufs Scrollen: Nach unten gezogen dehnt es sich
+/// vom Fuß aus und füllt die Lücke, nach oben gescrollt wird es leicht
+/// unscharf, während es aus dem Bild läuft. Kein Versatz nach unten: Der Kopf
+/// ist nicht beschnitten, damit das Dehnen nach oben Platz hat, und ein
+/// Versatz schöbe das Foto unter die Titelliste. Unter Reduce Motion fest.
+private struct HeroScrollMotion: ViewModifier {
+    let height: CGFloat
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.visualEffect { effect, proxy in
+                let minY: CGFloat = proxy.frame(in: .scrollView).minY
+                let pull: CGFloat = max(0, minY)
+                let push: CGFloat = max(0, -minY)
+                let stretch: CGFloat = 1 + pull / max(height, 1)
+                let blur: CGFloat = min(8, push / 40)
+                // Parallaxe: Beim Hochschieben läuft das Foto mit 40 % der
+                // Geschwindigkeit nach und dunkelt leicht ab.
+                let drift: CGFloat = min(push, height) * 0.4
+                let dim: Double = Double(min(0.35, push / max(height, 1) * 0.5))
+                return effect
+                    .scaleEffect(stretch, anchor: .bottom)
+                    .offset(y: drift)
+                    .blur(radius: blur)
+                    .brightness(-dim)
+            }
+        } else {
+            content
+        }
     }
 }

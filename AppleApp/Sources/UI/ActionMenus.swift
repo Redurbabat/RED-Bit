@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
 /// Apple equivalent of upstream `SongActionsSheet` / `BrowseActionsSheet`:
 /// context menu on both platforms, swipe actions on iOS.
@@ -10,6 +10,8 @@ struct SongActionButtons: View {
     var playlistOwned: Bool = false
     var showSleepTimer: Bool = true
     var showDebugLog: Bool = false
+    /// Nur im Player: Lautstärkeausgleich direkt umschalten.
+    var showSoundOptions: Bool = false
     @Environment(PlaybackController.self) private var controller
     @Environment(AuthController.self) private var auth
     @Environment(AppModel.self) private var appModel
@@ -62,6 +64,8 @@ struct SongActionButtons: View {
                 }
             }
         }
+        Divider()
+        ratingMenu
         // Revert / upgrade are two halves of one decision, so they are offered on
         // opposite sides of it and never both. Upstream gates them on the
         // player's copy of the track specifically — a row opened from a list has
@@ -119,11 +123,96 @@ struct SongActionButtons: View {
         if showSleepTimer {
             SleepTimerMenu()
         }
+        if showSoundOptions {
+            // Gleicher Wert wie Einstellungen → Audio → Lautstärkeausgleich.
+            Picker(selection: Binding(
+                get: { controller.loudnessMode },
+                set: { controller.updateLoudnessMode($0) }
+            )) {
+                Text("Off").tag("OFF")
+                Text("Track").tag("TRACK")
+                Text("Album").tag("ALBUM")
+            } label: {
+                Label("Volume Leveling", systemImage: "speaker.wave.2")
+            }
+            .pickerStyle(.menu)
+            // Karaoke: Gesang in der Stereomitte leiser.
+            Picker(selection: Binding(
+                get: { controller.karaokeLevel },
+                set: { controller.setKaraokeLevel($0) }
+            )) {
+                Text("Off").tag(0.0)
+                Text("Quieter Vocals").tag(0.6)
+                Text("Almost No Vocals").tag(1.0)
+            } label: {
+                Label("Karaoke", systemImage: "music.mic")
+            }
+            .pickerStyle(.menu)
+            // A-B-Schleife: erst Start, dann Ende, dann aufheben.
+            Button {
+                controller.advanceABLoop()
+            } label: {
+                if controller.abLoop?.trackID != controller.current?.id || controller.abLoop == nil {
+                    Label("Loop: Set Start (A)", systemImage: "repeat")
+                } else if controller.abLoop?.end == nil {
+                    Label("Loop: Set End (B)", systemImage: "repeat.1")
+                } else {
+                    Label("Clear A-B Loop", systemImage: "xmark")
+                }
+            }
+        }
         if showDebugLog {
             Button("Track Log…") {
                 toast.showTrackLog(entry)
             }
         }
+    }
+
+    /// Lokale Sternbewertung, unabhängig vom YouTube-Like. Der Schlüssel ist die
+    /// Video-ID, sonst die ID des Eintrags.
+    private var ratingMenu: some View {
+        let key = entry.videoId ?? entry.id
+        let rating = TrackRatingStore.shared.rating(for: key)
+        return Menu {
+            ForEach(TrackRatingStore.range, id: \.self) { stars in
+                Button {
+                    TrackRatingStore.shared.setRating(stars, for: key)
+                } label: {
+                    if rating == stars {
+                        Label(Self.starsTitle(stars), systemImage: "checkmark")
+                    } else {
+                        Text(Self.starsTitle(stars))
+                    }
+                }
+            }
+            if rating != nil {
+                Divider()
+                Button("Remove Rating") {
+                    TrackRatingStore.shared.setRating(nil, for: key)
+                }
+            }
+        } label: {
+            if let rating {
+                Label("Rating · \(Self.stars(rating))", systemImage: "star")
+                    .accessibilityLabel(Text("Rating: \(rating) of 5 stars"))
+            } else {
+                Label("Rate", systemImage: "star")
+            }
+        }
+    }
+
+    private static func starsTitle(_ stars: Int) -> LocalizedStringKey {
+        switch stars {
+        case 1: return "1 Star"
+        case 2: return "2 Stars"
+        case 3: return "3 Stars"
+        case 4: return "4 Stars"
+        default: return "5 Stars"
+        }
+    }
+
+    private static func stars(_ rating: Int) -> String {
+        String(repeating: "★", count: rating) + String(repeating: "☆", count: 5 - rating)
     }
 
     private var shareURL: URL {
@@ -154,7 +243,7 @@ struct SongActionButtons: View {
                 store.cancel(activeJob.id)
                 toast.show("Cancelled \(entry.title)")
             }
-        } else if let failedJob {
+        } else if failedJob != nil {
             Button("Retry Download") {
                 // The same switch the fresh download shows: a retry can be
                 // refused on metered data like anything else.
@@ -360,7 +449,11 @@ extension View {
         liftPreview {
             ShelfCardActionButtons(card: card)
         } preview: {
-            ContextMenuPreview(card: card, roundArtwork: roundArtwork)
+            if card.supportsCollectionPeek, !roundArtwork {
+                AlbumPeekPreview(card: card)
+            } else {
+                ContextMenuPreview(card: card, roundArtwork: roundArtwork)
+            }
         }
     }
 }
@@ -429,6 +522,7 @@ struct BrowseActionButtons: View {
 
     @ViewBuilder
     private func browseRows(_ browseId: String) -> some View {
+        QueueCollectionNextButton(browseID: browseId, title: card.title)
         Button("Open") {
             appModel.pendingDetail = .detail(browseId: browseId, title: card.title)
         }
@@ -565,6 +659,15 @@ struct PlaylistPickerRequest: Identifiable {
     let id = UUID()
     let videoId: String
     let title: String
+    /// Mehrfachauswahl: alle Titel, die hinzugefügt werden. Leer heißt:
+    /// nur `videoId`, wie bisher.
+    var videoIds: [String] = []
+
+    /// Die tatsächlich hinzuzufügenden Titel, in Reihenfolge, ohne Doppelte.
+    var allVideoIds: [String] {
+        var seen = Set<String>()
+        return (videoIds.isEmpty ? [videoId] : videoIds).filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
 }
 
 struct PlaylistPickerView: View {
@@ -618,7 +721,7 @@ struct PlaylistPickerView: View {
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(list.playlistId) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected.contains(list.playlistId) ? Color.accentColor : .secondary)
+                                    .foregroundStyle(selected.contains(list.playlistId) ? Color.appAccent : .secondary)
                                     .font(.title3)
                             }
                             .contentShape(.rect)
@@ -651,11 +754,20 @@ struct PlaylistPickerView: View {
     private func addToSelected() {
         adding = true
         let ids = selected
-        let videoId = request.videoId
+        let videoIds = request.allVideoIds
         Task {
             let failures = await withTaskGroup(of: (String, String?).self) { group in
                 for id in ids {
-                    group.addTask { (id, await LibraryActions.addToPlaylist(playlistId: id, videoId: videoId)) }
+                    // Je Playlist nacheinander, damit die Reihenfolge der
+                    // Auswahl erhalten bleibt; die Playlists laufen parallel.
+                    group.addTask {
+                        for videoId in videoIds {
+                            if let err = await LibraryActions.addToPlaylist(playlistId: id, videoId: videoId) {
+                                return (id, err)
+                            }
+                        }
+                        return (id, nil)
+                    }
                 }
                 var failed: [String] = []
                 for await (id, err) in group where err != nil { failed.append(id) }
@@ -675,6 +787,8 @@ struct PlaylistPickerView: View {
 
 struct SleepTimerMenu: View {
     @Environment(PlaybackController.self) private var controller
+    /// Spiegel der gespeicherten Ausblenddauer, damit der Haken sofort wechselt.
+    @State private var fadeSeconds = 30
 
     var body: some View {
         Menu {
@@ -683,6 +797,13 @@ struct SleepTimerMenu: View {
             Button("Sleep 45 min") { controller.startSleep(minutes: 45) }
             Button("Sleep 60 min") { controller.startSleep(minutes: 60) }
             Button("Stop after this track") { controller.startSleepAfterTrack() }
+            Menu("Fade Out") {
+                fadeOption(0, "Off")
+                fadeOption(10, "10 s")
+                fadeOption(30, "30 s")
+                fadeOption(60, "60 s")
+                fadeOption(120, "2 min")
+            }
             if controller.sleepTimerStatus != nil {
                 Button("Cancel timer", role: .destructive) { controller.cancelSleep() }
             }
@@ -691,6 +812,20 @@ struct SleepTimerMenu: View {
                 Label("Sleep timer · \(status)", systemImage: "moon.zzz")
             } else {
                 Label("Sleep timer", systemImage: "moon.zzz")
+            }
+        }
+        .onAppear { fadeSeconds = controller.sleepFadeSeconds }
+    }
+
+    private func fadeOption(_ seconds: Int, _ title: LocalizedStringKey) -> some View {
+        Button {
+            controller.sleepFadeSeconds = seconds
+            fadeSeconds = seconds
+        } label: {
+            if fadeSeconds == seconds {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
             }
         }
     }
@@ -780,7 +915,7 @@ struct ConfirmationDialog<ConfirmLabel: View>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(destructive ? .red : .accentColor)
+                .tint(destructive ? .red : Color.appAccent)
                 Button("Cancel", role: .cancel) { dismiss() }
                     .frame(maxWidth: .infinity)
             }
@@ -863,60 +998,5 @@ struct TrackLogSheet: View {
         return dump.split(separator: "\n").map(String.init).filter { line in
             needles.contains { line.contains($0) }
         }
-    }
-}
-
-/// Upstream `SpotifyCanvasAuthScreen`: the full Canvas setup, Apple Settings style.
-///
-/// The `sp_dc` cookie (persisted through the shared settings like the rest of
-/// the canvas configuration), plus the two switches upstream puts on the same
-/// screen: auto-hide the motion art when the still sleeve tells the story, and
-/// prefer Spotify's catalogue when looking motion art up. The lookup itself runs
-/// in the shared `CanvasBridge`, which reads these same keys — so these rows
-/// steer the selection logic rather than duplicating it.
-struct SpotifyCanvasSettingsView: View {
-    @State private var cookie = PlatformSettings.shared.getString(key: "spotify_spdc_token", default: "")
-    @State private var autoHide = PlatformSettings.shared.getBoolean(key: "canvas_autohide", default: false)
-    @State private var prioritizeSpotify = PlatformSettings.shared.getBoolean(key: "prioritize_spotify_canvas", default: false)
-
-    /// Whether motion art should play over this track right now.
-    ///
-    /// The still sleeve wins when auto-hide is on and nothing is moving — the
-    /// caller decides what "nothing is moving" means for the artwork it holds.
-    static func shouldShowCanvas(hasCanvasURL: Bool) -> Bool {
-        guard PlatformSettings.shared.getBoolean(key: "animated_canvas", default: true) else { return false }
-        if PlatformSettings.shared.getBoolean(key: "canvas_autohide", default: false), !hasCanvasURL {
-            return false
-        }
-        return hasCanvasURL
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                SecureField("sp_dc cookie", text: $cookie)
-                    #if os(iOS)
-                    .textContentType(.password)
-                    #endif
-            } header: {
-                Text("Spotify Cookie")
-            } footer: {
-                Text("Paste the sp_dc cookie from an open Spotify web session. RED Bit uses it only to look up looping motion art. Leave blank to skip.")
-            }
-            Section {
-                Toggle("Auto-hide motion art", isOn: $autoHide)
-                Toggle("Prefer Spotify catalogue", isOn: $prioritizeSpotify)
-            } footer: {
-                Text("Auto-hide keeps the still sleeve when no motion clip was found. Prefer Spotify asks Spotify's catalogue first when looking one up.")
-            }
-        }
-        .formStyle(.grouped)
-        .navigationTitle("Spotify Canvas")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .onChange(of: cookie) { _, value in AppSettings.shared.setSpotifySpdc(value: value) }
-        .onChange(of: autoHide) { _, value in PlatformSettings.shared.putBoolean(key: "canvas_autohide", value: value) }
-        .onChange(of: prioritizeSpotify) { _, value in PlatformSettings.shared.putBoolean(key: "prioritize_spotify_canvas", value: value) }
     }
 }

@@ -18,7 +18,13 @@ enum Haptic {
 /// Respects Reduce Motion and a process-wide enabled flag.
 enum Haptics {
     /// Set to false to mute every call without tearing the UI wiring out.
-    static var isEnabled = true
+    /// Schlüssel für den Schalter „Haptik“ in den Einstellungen (Darstellung).
+    static let enabledKey = "redbit.haptics_enabled"
+    /// Standardmäßig an; der Schalter in den Einstellungen schaltet alle Haptik ab.
+    static var isEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: enabledKey) }
+    }
 
     static func play(_ haptic: Haptic) {
         guard isEnabled, !reduceMotion else { return }

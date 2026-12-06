@@ -133,18 +133,19 @@ struct ConfirmationRequest: Identifiable {
 /// hanging their sheets here is what lets them appear at all.
 struct ToastHost: View {
     @Environment(ToastCenter.self) private var center
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack {
             Spacer(minLength: 0)
             if let notice = center.current {
                 ToastBanner(notice: notice)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .padding(.bottom, 8)
                     .padding(.horizontal, 16)
             }
         }
-        .animation(.spring(response: 0.36, dampingFraction: 0.86), value: center.current)
+        .animation(Motion.once(reduceMotion, curve: .spring(response: 0.36, dampingFraction: 0.86)), value: center.current)
         // A toast is decorative confirmation; the action it announces has already
         // happened, and re-announcing it would double up with whatever caused it.
         .allowsHitTesting(center.current != nil)
@@ -180,12 +181,17 @@ struct ToastHost: View {
 private struct ToastBanner: View {
     let notice: ToastCenter.Notice
     @Environment(ToastCenter.self) private var center
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.callout)
                 .foregroundStyle(tint)
+                // Das Symbol hüpft einmal, wenn der Hinweis erscheint; unter
+                // „Bewegung reduzieren“ bleibt es still.
+                .symbolEffect(.bounce, value: reduceMotion ? false : appeared)
             Text(notice.message)
                 .font(.callout)
                 .foregroundStyle(.primary)
@@ -197,7 +203,8 @@ private struct ToastBanner: View {
                 }
                 .buttonStyle(.plain)
                 .font(.callout.weight(.semibold))
-            }        }
+            }
+        }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
         .background(.regularMaterial, in: .capsule)
@@ -208,6 +215,7 @@ private struct ToastBanner: View {
         .frame(maxWidth: 420)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
+        .onAppear { appeared = true }
     }
 
     private var symbol: String {
@@ -222,7 +230,7 @@ private struct ToastBanner: View {
         switch notice.kind {
         case .success: .green
         case .failure: .orange
-        case .info: .accentColor
+        case .info: Color.appAccent
         }
     }
 }

@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// The On Device row: everything that lives on this hardware — downloads,
@@ -22,7 +22,7 @@ struct OnDeviceView: View {
         List {
             PushLink(destination: DownloadsView()) {
                 deviceRow(
-                    systemImage: "arrow.down.circle.fill", tint: .accentColor,
+                    systemImage: "arrow.down.circle.fill", tint: Color.appAccent,
                     title: "Downloads",
                     subtitle: "\(downloadStore.items.count) downloaded song\(downloadStore.items.count == 1 ? "" : "s")"
                 )

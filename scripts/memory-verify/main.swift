@@ -3,7 +3,7 @@ import AppKit
 import JavaScriptCore
 import ImageIO
 import UniformTypeIdentifiers
-import BitChordShared
+import RedBitShared
 
 private func expect(_ value: @autoclosure () -> Bool, _ message: String) {
     guard value() else { fatalError(message) }
@@ -43,19 +43,19 @@ private final class Callback: EngineCallback, @unchecked Sendable {
         }
         print("PASS 40 interpreter lifecycles, module exports, and timer execution")
 
-        let paths = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", playbackStarted: false, enabled: true, efficient: false)
+        let paths = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", accelerator: nil, playbackStarted: false, enabled: true, efficient: false)
         expect(paths.beat.isEmpty && paths.vocal.isEmpty, "browsing loaded models")
-        let disabled = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", playbackStarted: true, enabled: false, efficient: false)
+        let disabled = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", accelerator: nil, playbackStarted: true, enabled: false, efficient: false)
         expect(disabled.beat.isEmpty && disabled.vocal.isEmpty, "disabled Automix retained models")
-        let efficient = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", playbackStarted: true, enabled: true, efficient: true)
+        let efficient = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", accelerator: nil, playbackStarted: true, enabled: true, efficient: true)
         expect(efficient.beat == "beat" && efficient.vocal.isEmpty, "Efficient mode loaded vocals")
-        let enabled = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", playbackStarted: true, enabled: true, efficient: false)
+        let enabled = AutomixModelPolicy.paths(beat: "beat", vocal: "vocal", accelerator: nil, playbackStarted: true, enabled: true, efficient: false)
         expect(enabled.beat == "beat" && enabled.vocal == "vocal", "normal Automix lost models")
         print("PASS model lifetime policy for browsing, disabled, Efficient, and normal playback")
 
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("bitchord-memory-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("redbit-memory-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder); unsetenv("BITCHORD_LIBRARY_PATH") }
+        defer { try? FileManager.default.removeItem(at: folder); unsetenv("REDBIT_LIBRARY_PATH") }
         let fixture = ProcessInfo.processInfo.environment["MEMORY_FIXTURE"]!
         let cover = makeCover(red: 1, blue: 0, alpha: 0.4)
         for (index, title) in ["zebra", "Alpha", "MiXeD"].enumerated() {
@@ -63,7 +63,7 @@ private final class Callback: EngineCallback, @unchecked Sendable {
             try FileManager.default.copyItem(atPath: fixture, toPath: path)
             expect(writeTrackTags(path: path, title: title, artist: "Artist", album: "Album", artwork: index == 2 ? Data() : cover), "fixture tag write failed")
         }
-        setenv("BITCHORD_LIBRARY_PATH", folder.path, 1)
+        setenv("REDBIT_LIBRARY_PATH", folder.path, 1)
         let library = LocalLibrary()
         library.restore()
         await library.waitForScan()

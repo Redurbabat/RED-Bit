@@ -1,7 +1,7 @@
 #if os(macOS)
 import SwiftUI
 import AppKit
-import BitChordShared
+import RedBitShared
 
 /// The Mac's small players: a floating Mini Player window (⌥⌘M, as in Music)
 /// and the same controls in a menu bar extra. Both are the ordinary transport
@@ -32,7 +32,7 @@ struct MiniPlayerView: View {
                 if controller.current != nil {
                     Button { controller.toggleLike() } label: {
                         Image(systemName: controller.isLiked ? "heart.fill" : "heart")
-                            .foregroundStyle(controller.isLiked ? Color.accentColor : .secondary)
+                            .foregroundStyle(controller.isLiked ? Color.appAccent : .secondary)
                     }
                     .buttonStyle(.plain)
                     .help(controller.isLiked ? "Remove from Liked" : "Like")

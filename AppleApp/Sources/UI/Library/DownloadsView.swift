@@ -4,13 +4,14 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// Dedicated Downloads destination with Songs, Albums, and Artists tabs,
 /// matching upstream's unified LocalMusicScreen (isDownloads = true).
 struct DownloadsView: View {
     @Environment(PlaybackController.self) private var controller
+    @Environment(AppModel.self) private var appModel
     @State private var store = DownloadStore.shared
     @State private var selectedTab: Tab = .songs
     @State private var searchQuery: String = ""
@@ -61,12 +62,7 @@ struct DownloadsView: View {
     private var filteredAndSortedTracks: [LocalTrack] {
         var result = localTracks
         if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let q = searchQuery.lowercased()
-            result = result.filter {
-                $0.title.lowercased().contains(q) ||
-                $0.artist.lowercased().contains(q) ||
-                $0.album.lowercased().contains(q)
-            }
+            result = result.filter { FuzzyMatch.matches(searchQuery, in: [$0.title, $0.artist, $0.album]) }
         }
         switch sort {
         case .titleAsc:
@@ -140,6 +136,7 @@ struct DownloadsView: View {
     @ViewBuilder
     private var content: some View {
         VStack(spacing: 0) {
+            DownloadTransferScene()
             tabPicker
             toolbar
             switch selectedTab {
@@ -262,6 +259,15 @@ struct DownloadsView: View {
         .padding(.vertical, 6)
     }
 
+    /// YouTube-Kennungen der ausgewählten Downloads, in Listenreihenfolge.
+    private var selectedVideoIds: [String] {
+        filteredAndSortedTracks
+            .filter { selectedPaths.contains($0.path) }
+            .compactMap { store.selectedYouTubeVideoId(for: $0.path) }
+    }
+
+    private var selectionHasVideoIds: Bool { !selectedVideoIds.isEmpty }
+
     private var songsContent: some View {
         VStack(spacing: 0) {
             if !filteredAndSortedTracks.isEmpty, !selecting {
@@ -283,6 +289,34 @@ struct DownloadsView: View {
                         selectedPaths = Set(filteredAndSortedTracks.map(\.path))
                     }
                     .buttonStyle(.bordered)
+                    // Auswahl in Listenreihenfolge ans Ende der Warteschlange.
+                    Button {
+                        for track in filteredAndSortedTracks where selectedPaths.contains(track.path) {
+                            controller.addToQueue(QueueEntry.from(track))
+                        }
+                        selecting = false
+                        selectedPaths = []
+                    } label: {
+                        Image(systemName: "text.badge.plus")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(selectedPaths.isEmpty)
+                    .help("Add selected to queue")
+                    .accessibilityLabel("Add selected to queue")
+                    // Auswahl in eine oder mehrere Playlists legen (nur Titel
+                    // mit YouTube-Kennung; reine Dateien haben keine).
+                    Button {
+                        let ids = selectedVideoIds
+                        guard !ids.isEmpty else { return }
+                        appModel.playlistPicker = PlaylistPickerRequest(
+                            videoId: ids[0], title: "\(ids.count) songs", videoIds: ids)
+                    } label: {
+                        Image(systemName: "music.note.list")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!selectionHasVideoIds)
+                    .help("Add selected to playlist")
+                    .accessibilityLabel("Add selected to playlist")
                     Button(action: uploadSelectedDownloads) {
                         if uploadingSelection {
                             ProgressView().controlSize(.small)

@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 import AVKit
 import CoreImage
@@ -26,6 +26,7 @@ extension NowPlayingView {
                     canvasURL: controller.canvasURL,
                     fallbackURL: controller.canvasFallbackURL,
                     isPlaying: controller.isPlaying,
+                    isBuffering: controller.isBuffering,
                     side: PlayerLayout.sleeveCollapsedSide
                 )
                 .id(controller.current?.id)
@@ -49,6 +50,13 @@ extension NowPlayingView {
                     icon: controller.isLiked ? .bchHeartFilled : .bchHeart,
                     label: controller.isLiked ? "Remove Like" : "Like"
                 ) { controller.toggleLike() }
+            }
+            if chorusSeekSeconds != nil {
+                GlassCircleButton(system: "arrow.uturn.forward", label: "Jump to Chorus") {
+                    Haptics.play(.tap)
+                    if let seconds = chorusSeekSeconds { controller.seek(to: seconds) }
+                }
+                .help("Jump to Chorus")
             }
             if controller.displayedLyrics.isEmpty {
                 moreMenu
@@ -90,7 +98,9 @@ extension NowPlayingView {
                     // and the glyph is the part that says "this opens
                     // something".
                     HStack(spacing: 6) {
-                        Text(line)
+                        // In Liedpausen ist die Zeile leer; dann stand nur der
+                        // Pfeil allein da. Eine Note sagt „gerade instrumental“.
+                        Text(line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "♪ ♪ ♪" : line)
                             .foregroundStyle(.white.opacity(0.92))
                             .multilineTextAlignment(currentLyricIsRightToLeft ? .trailing : .leading)
                             .layoutPriority(1)
@@ -116,13 +126,16 @@ extension NowPlayingView {
                     // Nothing has been looked for yet — a track whose lyrics are
                     // off, or a player with nothing loaded. Saying so is better
                     // than an empty gap where the words would be.
-                    Text(controller.current == nil ? "" : "Lyrics off")
-                        .foregroundStyle(.white.opacity(0.4))
+                    Text(controller.current == nil ? LocalizedStringKey("") : LocalizedStringKey("Lyrics off"))
+                        .foregroundStyle(.white.opacity(0.7))
                 }
             }
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
             .truncationMode(.tail)
+            // Die nächste Zeile blendet weich über, statt zu springen.
+            .contentTransition(.opacity)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: currentLyric)
             .frame(maxWidth: .infinity, alignment: .center)
             .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
             .padding(.horizontal, 24)
@@ -147,6 +160,19 @@ extension NowPlayingView {
             at: controller.position,
             offsetMs: lyricsOffsetMs
         )
+    }
+
+    /// Where "Jump to Chorus" seeks, in seconds, or nil when the lyrics have no
+    /// recognisable chorus. Measured on the same adjusted clock as [currentLyric]
+    /// and the tap-to-seek in the lyrics pane: the target gets the offset added
+    /// back, as `seekTarget(for:)` does.
+    private var chorusSeekSeconds: Double? {
+        let lines = controller.displayedLyrics.map { (timeMs: $0.timeMs, text: $0.text) }
+        let adjustedNowMs = Int64(controller.position * 1000) - Int64(lyricsOffsetMs)
+        guard let start = ChorusLocator.chorusStart(lines: lines, afterMs: adjustedNowMs) else {
+            return nil
+        }
+        return Double(max(0, start + Int64(lyricsOffsetMs))) / 1000.0
     }
 
     /// Use the first strong letter's direction for the compact preview. Checking

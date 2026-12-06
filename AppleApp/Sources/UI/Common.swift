@@ -1,6 +1,7 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import ImageIO
+import os
 #if os(iOS)
 import UIKit
 #else
@@ -27,6 +28,9 @@ struct ArtworkView: View {
     /// library page, the queue, the mini player and the player itself, which is
     /// upstream's list of `rememberRemoteArtworkUrl` callers as well.
     var remoteId: String?
+    /// Die Pixelgröße, in der dieses Cover gezeichnet wird; eigene Bilddaten werden
+    /// auf diese Größe herunterdekodiert statt in voller Auflösung.
+    private var pixels = 900
     @State private var embedded: Data?
 
     init(entry: QueueEntry?, side: CGFloat? = nil) {
@@ -46,6 +50,7 @@ struct ArtworkView: View {
         let scale = Double(PlatformScale.current)
         self.fill = fill
         self.fallbackInitials = fallbackInitials
+        self.pixels = min(2048, max(64, Int((points * scale).rounded())))
         self.url = url.flatMap { SharedArtwork.sized($0, Int((points * scale).rounded())) }
         self.data = data
         self.side = side
@@ -73,6 +78,9 @@ struct ArtworkView: View {
         // Keyed on the track, so a row that scrolls round and comes back as a
         // different track re-resolves instead of showing the previous one's cover.
         .task(id: remoteId) {
+            // Erst leeren: Wird dieselbe Ansicht für einen Titel ohne eingebettetes
+            // Cover wiederverwendet, bliebe sonst das Bild des vorigen stehen.
+            embedded = nil
             guard let remoteId else { return }
             embedded = await EmbeddedArtwork.embeddedCoverData(id: remoteId)
         }
@@ -80,17 +88,26 @@ struct ArtworkView: View {
 
     @ViewBuilder
     private var artwork: some View {
-        // Bytes already in hand win: a downloaded track's own artwork, and a remote
-        // track's extracted cover once it has arrived.
-        if let bytes = data ?? embedded, let image = Self.image(from: bytes) {
-            scaled(image)
-        } else if let url, let cached = ArtworkCache.shared.get(url) {
-            scaled(cached)
-        } else if let url {
-            RemoteArtwork(url: url, fallbackInitials: fallbackInitials)
+        // Ein einziger Weg für eigene Bytes und Adressen, damit ein Wechsel zwischen
+        // beiden die Ansicht nicht neu aufbaut. Bytes in der Hand haben Vorrang: das
+        // eigene Cover eines Downloads und ein aus der Datei gelesenes Cover.
+        if let request = artworkRequest {
+            AsyncArtwork(request: request, fallbackInitials: fallbackInitials)
         } else {
             placeholder
         }
+    }
+
+    private var artworkRequest: AsyncArtwork.Request? {
+        if let bytes = data ?? embedded {
+            let key = ArtworkCache.dataKey(bytes, maxPixels: pixels)
+            return .init(source: .bytes(bytes, maxPixels: pixels), key: key,
+                         initial: ArtworkCache.shared.cachedImage(forKey: key))
+        }
+        if let url {
+            return .init(source: .url(url), key: url, initial: ArtworkCache.shared.get(url))
+        }
+        return nil
     }
 
     /// One drawing of a decoded image, for both platforms.
@@ -112,14 +129,6 @@ struct ArtworkView: View {
         #endif
     }
 
-    private static func image(from data: Data) -> PlatformImage? {
-        #if os(iOS)
-        return UIImage(data: data)
-        #else
-        return NSImage(data: data)
-        #endif
-    }
-
     private var placeholder: some View {
         ZStack {
             Rectangle().fill(.quaternary.opacity(0.6))
@@ -135,52 +144,105 @@ struct ArtworkView: View {
     }
 }
 
-private struct RemoteArtwork: View {
-    let url: String
-    var fallbackInitials: String? = nil
+/// Lädt ein Cover abseits des Hauptthreads und blendet weich über.
+///
+/// Beim Wechsel zu einem neuen Cover bleibt das alte stehen, bis das neue fertig
+/// ist; erst dann blendet es kurz über. Früher wurde das Bild bei jedem Wechsel
+/// geleert und eine Drehscheibe gezeigt, das war das Flackern bei Listen und
+/// Titelwechseln. Beim ersten Laden steht statt der Drehscheibe eine ruhige, aus
+/// dem Schlüssel abgeleitete Farbfläche. Unter Reduce Motion wird direkt getauscht.
+private struct AsyncArtwork: View {
+    enum Source {
+        case url(String)
+        case bytes(Data, maxPixels: Int)
+    }
+
+    struct Request {
+        let source: Source
+        /// Identität des Covers; ein neuer Schlüssel startet das Laden neu.
+        let key: String
+        /// Ein Treffer aus dem Speicher, der ohne Warten gezeigt werden kann.
+        let initial: PlatformImage?
+    }
+
+    let request: Request
+    var fallbackInitials: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var image: PlatformImage?
+    @State private var shownKey: String?
     @State private var finished = false
+
+    /// Nur das Bild, das zu genau diesem Schlüssel geladen wurde. Während ein
+    /// neues Cover lädt, steht die ruhige Farbfläche statt des alten Bildes:
+    /// sonst zeigte ein Titel sekundenlang das Cover eines anderen.
+    private var displayed: PlatformImage? {
+        request.initial ?? (shownKey == request.key ? image : nil)
+    }
+    private var displayedKey: String? { request.initial != nil ? request.key : shownKey }
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(AsyncArtwork.tint(for: request.key))
+            if let displayed {
+                drawn(displayed)
+                    .id(displayedKey)
+                    .transition(.opacity)
+            } else {
+                missingArtwork
+            }
+        }
+        .task(id: request.key) {
+            if let initial = request.initial {
+                image = initial
+                shownKey = request.key
+                finished = true
+                return
+            }
+            finished = false
+            let result: PlatformImage?
+            switch request.source {
+            case .url(let url):
+                result = await ArtworkCache.shared.load(url)
+            case .bytes(let data, let maxPixels):
+                result = await ArtworkCache.shared.image(for: data, key: request.key, maxPixels: maxPixels)
+            }
+            guard !Task.isCancelled else { return }
+            finished = true
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) {
+                // Ein fehlgeschlagenes neues Cover darf nicht das alte stehen lassen:
+                // das wäre das Bild eines anderen Titels.
+                image = result
+                shownKey = result == nil ? nil : request.key
+            }
+        }
+    }
 
     @ViewBuilder private var missingArtwork: some View {
         if let fallbackInitials {
             Text(fallbackInitials).font(.title2.weight(.semibold)).foregroundStyle(.secondary)
-        } else if finished && LocalArtwork.isReference(url) {
+        } else if finished {
             Image(.bchMusicNote).resizable().scaledToFit().padding(20).foregroundStyle(.secondary)
-        } else {
-            ProgressView().controlSize(.mini)
         }
     }
-#if os(iOS)
-    @State private var image: UIImage?
-#else
-    @State private var image: NSImage?
-#endif
 
-    var body: some View {
-        Group {
-#if os(iOS)
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Rectangle().fill(.quaternary.opacity(0.6))
-                    .overlay { missingArtwork }
-            }
-#else
-            if let image {
-                Image(nsImage: image).resizable().scaledToFill()
-            } else {
-                Rectangle().fill(.quaternary.opacity(0.6))
-                    .overlay { missingArtwork }
-            }
-#endif
+    @ViewBuilder private func drawn(_ image: PlatformImage) -> some View {
+        #if os(iOS)
+        Image(uiImage: image).resizable().scaledToFill()
+        #else
+        Image(nsImage: image).resizable().scaledToFill()
+        #endif
+    }
+
+    /// Eine ruhige, gedämpfte Farbe pro Cover, stabil über Starts hinweg (FNV-1a),
+    /// damit die Fläche vor dem Laden nicht bei jedem Aufbau anders aussieht.
+    static func tint(for key: String) -> Color {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in key.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01b3
         }
-        .task(id: url) {
-            image = nil
-            finished = false
-            let result = await ArtworkCache.shared.load(url)
-            guard !Task.isCancelled else { return }
-            image = result
-            finished = true
-        }
+        let hue = Double(hash % 360) / 360
+        return Color(hue: hue, saturation: 0.28, brightness: 0.42).opacity(0.35)
     }
 }
 
@@ -236,9 +298,19 @@ final class ArtworkCache: @unchecked Sendable {
         qos: .userInitiated
     )
 
+    /// Messmarken für Instruments (Kategorie „Artwork“): Laden und Dekodieren.
+    static let signposter = OSSignposter(subsystem: "com.babat.bbtbit", category: "Artwork")
+
     init() {
         memory.totalCostLimit = 48 * 1024 * 1024
         memory.countLimit = 400
+        #if os(iOS)
+        // Bei Speicherwarnung zuerst die dekodierten Cover freigeben; sie kommen
+        // aus dem Plattenspeicher schnell zurück.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+        ) { [memory = self.memory] _ in memory.removeAllObjects() }
+        #endif
     }
 
     /// The warm path. A memory hit returns immediately; a miss returns nil and
@@ -263,12 +335,62 @@ final class ArtworkCache: @unchecked Sendable {
         return resolved
     }
 
+    /// Schlüssel für eigene Bilddaten. Er wird bei jedem Zeichnen auf dem
+    /// Hauptthread gebildet und liest darum nicht alle Bytes, sondern Länge,
+    /// Anfang, Ende und 32 gleichmäßig verteilte Stichproben aus der Mitte.
+    ///
+    /// Früher waren es nur Anfang und Ende. Zwei Cover aus demselben Programm
+    /// haben oft gleiche Kopfdaten und gleiches Auffüllen am Ende; bei gleicher
+    /// Größe bekamen sie denselben Schlüssel und zeigten dasselbe Bild.
+    /// `Hasher` ist pro Prozessstart zufällig gesät; der Schlüssel lebt nur im
+    /// Speicher-Cache und muss Neustarts nicht überdauern.
+    static func dataKey(_ data: Data, maxPixels: Int) -> String {
+        var hasher = Hasher()
+        hasher.combine(data.count)
+        hasher.combine(data.prefix(256))
+        hasher.combine(data.suffix(256))
+        let window = 64
+        let samples = 32
+        if data.count > 512 + window {
+            let span = data.count - window
+            for index in 1...samples {
+                let offset = data.startIndex + span * index / (samples + 1)
+                hasher.combine(data[offset..<(offset + window)])
+            }
+        }
+        return "bytes:\(maxPixels):\(data.count):\(hasher.finalize())"
+    }
+
+    /// Ein schon dekodiertes Bild zu `dataKey(_:maxPixels:)`, ohne zu warten.
+    func cachedImage(forKey key: String) -> PlatformImage? {
+        memory.object(forKey: key as NSString)
+    }
+
+    /// Dekodiert eigene Bilddaten im Hintergrund auf die Zeichengröße und behält
+    /// das Ergebnis im Speicher. Ersetzt das frühere `UIImage(data:)` im `body`.
+    func image(for data: Data, key: String, maxPixels: Int) async -> PlatformImage? {
+        if let hit = cachedImage(forKey: key) { return hit }
+        return await withCheckedContinuation { continuation in
+            readQueue.async { [weak self] in
+                guard let self, let image = Self.decode(data, maxPixels: maxPixels) else {
+                    continuation.resume(returning: nil); return
+                }
+                self.memory.setObject(image, forKey: key as NSString, cost: self.imageCost(image))
+                continuation.resume(returning: image)
+            }
+        }
+    }
+
     private static func decode(_ data: Data, url: String) -> PlatformImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let requested: Int
         if let range = url.range(of: #"w\d+-h\d+"#, options: .regularExpression) {
             requested = min(2048, max(64, Int(url[range].dropFirst().split(separator: "-").first ?? "1200") ?? 1200))
         } else { requested = 1200 }
+        return decode(data, maxPixels: requested)
+    }
+
+    private static func decode(_ data: Data, maxPixels requested: Int) -> PlatformImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: requested,
             kCGImageSourceShouldCacheImmediately: true]
@@ -297,6 +419,8 @@ final class ArtworkCache: @unchecked Sendable {
 
     func load(_ url: String) async -> PlatformImage? {
         if let hit = get(url) { return hit }
+        let signpost = Self.signposter.beginInterval("Cover laden")
+        defer { Self.signposter.endInterval("Cover laden", signpost) }
         let onDisk = await withCheckedContinuation { (cont: CheckedContinuation<PlatformImage?, Never>) in
             readQueue.async { [weak self] in cont.resume(returning: self?.readFromDisk(url)) }
         }
@@ -329,6 +453,18 @@ final class ArtworkCache: @unchecked Sendable {
 
     private func diskURL(_ url: String) -> URL {
         folder.appendingPathComponent(cacheKey(url))
+    }
+}
+
+extension Array where Element: Identifiable {
+    /// Behält von Einträgen mit gleicher ID nur den ersten.
+    ///
+    /// `ForEach` verlangt eindeutige IDs. Feeds und Playlists liefern aber
+    /// manchmal dieselbe Karte zweimal; SwiftUI verwechselt dann Zeilen, und
+    /// eine Zeile zeigt Titel oder Cover einer anderen.
+    func uniquedByID() -> [Element] {
+        var seen = Set<Element.ID>()
+        return filter { seen.insert($0.id).inserted }
     }
 }
 
@@ -410,17 +546,6 @@ struct SkeletonRows: View {
     }
 }
 
-/// One loading shelf card, square like the artwork cards it stands in for.
-struct SkeletonShelfCard: View {
-    var side: CGFloat = Theme.Metrics.shelfCard
-    var cornerRadius: CGFloat = 12
-
-    var body: some View {
-        SkeletonBlock(height: side, cornerRadius: cornerRadius)
-            .frame(width: side)
-    }
-}
-
 /// Music's centered empty state: glyph, bold title, subtitle, one bordered button.
 ///
 /// The copy is `LocalizedStringKey`, not `String`: a call site passing a UI
@@ -487,6 +612,9 @@ struct EmptyStateView: View {
         verbatimSubtitle.map { Text(verbatim: $0) } ?? Text(subtitle)
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
     var body: some View {
         VStack(spacing: 12) {
             icon
@@ -494,7 +622,15 @@ struct EmptyStateView: View {
                 .scaledToFit()
                 .frame(width: 42)
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 4)
+                // Ein leiser Kreis in der App-Farbe, damit das Symbol nicht
+                // allein im Leeren steht.
+                .background {
+                    Circle()
+                        .fill(Color.appAccent.opacity(0.10))
+                        .frame(width: 88, height: 88)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 18)
             Text(title)
                 .font(.title3.weight(.bold))
             subtitleLabel
@@ -507,8 +643,13 @@ struct EmptyStateView: View {
                     .padding(.top, 6)
             }
         }
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown || reduceMotion ? 0 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(32)
+        .onAppear {
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.4)) { shown = true }
+        }
     }
 }
 
@@ -517,7 +658,7 @@ struct EmptyStateView: View {
 /// its title. Static under Reduce Motion.
 struct PlayingBars: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var color: Color = .accentColor
+    var color: Color = Color.appAccent
     @State private var phase = false
 
     private static let shapes: [[CGFloat]] = [[4, 10, 7], [10, 5, 9], [7, 9, 4]]
@@ -570,6 +711,9 @@ struct ArtistCreditText: View {
         Text(attributed)
             .font(font)
             .foregroundStyle(color)
+            // Links zeichnet SwiftUI in der Tönung, nicht im Vordergrund: Ohne
+            // diese Zeile stand der Künstler im Player systemblau da.
+            .tint(color)
             .lineLimit(1)
             .environment(\.openURL, OpenURLAction { url in
                 guard url.scheme == "bbtbit", url.host == "artist",
@@ -695,6 +839,21 @@ extension EnvironmentValues {
 /// A queue row: artwork, title/artist, duration; hover highlight, context
 /// menu (macOS nuance from UI spec §5). Rows always show a sleeve — album
 /// tracks that omit per-song art inherit the page cover at the call site.
+/// Sieht aus wie `.plain`, hinterlegt die Zeile beim Drücken aber kurz mit
+/// einer leisen Fläche, damit der Finger eine Antwort sieht. Ohne Bewegung,
+/// daher auch unter „Bewegung reduzieren“ gleich.
+struct RowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(.rect)
+            .background {
+                RoundedRectangle(cornerRadius: Theme.Metrics.rowRadius, style: .continuous)
+                    .fill(Color.primary.opacity(configuration.isPressed ? 0.08 : 0))
+            }
+            .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.25), value: configuration.isPressed)
+    }
+}
+
 struct SongRow: View {
     let entry: QueueEntry
     var isCurrent: Bool = false
@@ -751,7 +910,7 @@ struct SongRow: View {
             Button(action: play) {
                 rowContent
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             #endif
         }
         .background {
@@ -830,7 +989,7 @@ struct SongRow: View {
                 HStack(spacing: 6) {
                     Text(entry.title)
                         .font(.body.weight(active ? .semibold : .regular))
-                        .foregroundStyle(active ? Color.accentColor : .primary)
+                        .foregroundStyle(active ? Color.appAccent : .primary)
                         .lineLimit(titleLines)
                     if active { PlayingBars() }
                 }
@@ -874,9 +1033,16 @@ struct SongRow: View {
         #if os(macOS)
         // A selected row outranks the playing and hover tints: it is the row the
         // next double click would play.
-        if isSelected { return Color.accentColor.opacity(0.16) }
+        if isSelected { return Color.appAccent.opacity(0.16) }
         #endif
+        // Der laufende Titel trägt einen Hauch der App-Farbe, passend zu
+        // seinem eingefärbten Namen, statt nur grau hinterlegt zu sein.
+        // Auf dem Mac bleibt die App-Farbe der Auswahl vorbehalten.
+        #if os(macOS)
         if active { return Color.primary.opacity(0.08) }
+        #else
+        if active { return Color.appAccent.opacity(0.12) }
+        #endif
         if hovering { return Color.primary.opacity(0.05) }
         return .clear
     }
@@ -927,6 +1093,8 @@ struct ThinSlider: View {
     var label: String = "Playback position"
     var mixing: Bool = false
     var transitionWindow: ClosedRange<Double>? = nil
+    /// Farbe des gespielten Teils; im Player leicht in Richtung Coverfarbe.
+    var fill: Color = .white
     var onEditingChanged: (Double) -> Void
     var onDraggingChanged: (Bool) -> Void = { _ in }
 
@@ -948,14 +1116,20 @@ struct ThinSlider: View {
                 if !dragging, let window = transitionWindow, window.upperBound > window.lowerBound {
                     let from = geo.size.width * window.lowerBound
                     let to = geo.size.width * window.upperBound
+                    // Das geplante Automix-Fenster als leiser Verlauf: Ein
+                    // gleichmäßig heller Block sah aus wie ein zweiter Griff.
                     Capsule()
-                        .fill(Color.white.opacity(0.5))
+                        .fill(LinearGradient(
+                            colors: [Color.white.opacity(0.08), Color.white.opacity(0.42)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        ))
                         .frame(width: max(0, to - from))
                         .offset(x: from)
                 }
                 if fraction > 0 {
                     Capsule()
-                        .fill(Color.white.opacity(0.92))
+                        .fill(fill.opacity(0.92))
                         .overlay {
                             if mixing && !dragging { MixSheenBar().opacity(0.35) }
                         }
@@ -1010,7 +1184,7 @@ private struct MixSheenBar: View {
         // Automix transition in progress. With Reduce Motion on it would be the
         // single most active thing on screen, so it is replaced by a static tint
         // that still reads as "something is happening here".
-        if reduceMotion {
+        if reduceMotion || PowerState.shared.lowPower {
             Capsule().fill(Color.white.opacity(0.22))
         } else {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
@@ -1043,6 +1217,7 @@ private struct MixSheenBar: View {
 /// Transport haptics — upstream `Haptics.kt`, respecting system settings.
 enum PlaylistPinning {
     static let maxPins = 5
+    static let didChange = Notification.Name("redbit.pins.changed")
 
     static func pinnedIds() -> [String] {
         PlatformSettings.shared.getString(key: "pinned_playlists", default: "")
@@ -1054,7 +1229,9 @@ enum PlaylistPinning {
     static func toggle(browseId: String) -> Bool {
         let before = pinnedIds()
         if !before.contains(browseId), before.count >= maxPins { return false }
-        return AppSettings.shared.togglePinnedPlaylist(browseId: browseId) || before.contains(browseId)
+        let changed = AppSettings.shared.togglePinnedPlaylist(browseId: browseId) || before.contains(browseId)
+        if changed { NotificationCenter.default.post(name: didChange, object: nil) }
+        return changed
     }
 }
 
