@@ -645,6 +645,12 @@ struct PlaybackPill: View {
 
         Divider()
 
+        if let current = controller.current {
+            Menu(current.title) {
+                SongActionButtons(entry: current, showSleepTimer: true)
+            }
+        }
+
         Button {
             PlatformSettings.shared.putString(key: "last_player_screen", value: "QUEUE")
             appModel.nowPlayingPresented = true

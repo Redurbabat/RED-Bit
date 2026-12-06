@@ -738,6 +738,8 @@ struct PlaylistPickerView: View {
 
 struct SleepTimerMenu: View {
     @Environment(PlaybackController.self) private var controller
+    /// Spiegel der gespeicherten Ausblenddauer, damit der Haken sofort wechselt.
+    @State private var fadeSeconds = 30
 
     var body: some View {
         Menu {
@@ -746,6 +748,13 @@ struct SleepTimerMenu: View {
             Button("Sleep 45 min") { controller.startSleep(minutes: 45) }
             Button("Sleep 60 min") { controller.startSleep(minutes: 60) }
             Button("Stop after this track") { controller.startSleepAfterTrack() }
+            Menu("Fade Out") {
+                fadeOption(0, "Off")
+                fadeOption(10, "10 s")
+                fadeOption(30, "30 s")
+                fadeOption(60, "60 s")
+                fadeOption(120, "2 min")
+            }
             if controller.sleepTimerStatus != nil {
                 Button("Cancel timer", role: .destructive) { controller.cancelSleep() }
             }
@@ -754,6 +763,20 @@ struct SleepTimerMenu: View {
                 Label("Sleep timer · \(status)", systemImage: "moon.zzz")
             } else {
                 Label("Sleep timer", systemImage: "moon.zzz")
+            }
+        }
+        .onAppear { fadeSeconds = controller.sleepFadeSeconds }
+    }
+
+    private func fadeOption(_ seconds: Int, _ title: LocalizedStringKey) -> some View {
+        Button {
+            controller.sleepFadeSeconds = seconds
+            fadeSeconds = seconds
+        } label: {
+            if fadeSeconds == seconds {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
             }
         }
     }
