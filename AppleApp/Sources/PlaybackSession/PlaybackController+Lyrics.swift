@@ -76,6 +76,12 @@ extension PlaybackController {
             return
         }
         lyricsLoading = true
+        // Offline-Vorrat: Schon einmal gefundene Zeilen erscheinen sofort, auch
+        // ohne Netz. Die Suche läuft trotzdem; ein frischer Fund ersetzt sie.
+        let cached = OfflineLyricsStore.shared.load(id: entry.id)
+        if let cached {
+            applyLyrics(cached.lines, label: cached.label, entry: entry, generation: requestGeneration)
+        }
         // Compare provider timelines with the decoded audio that is playing.
         // Queue metadata can describe a longer video upload or another edition.
         let knownDuration = duration > 0 ? duration : entry.durationSeconds
@@ -97,6 +103,18 @@ extension PlaybackController {
                     // The listener's choice outranks the race: when both the
                     // winner and the chosen source have lines, the chosen one
                     // is what this track sings.
+                    if lines.isEmpty, cached != nil {
+                        // Offline oder nichts gefunden: der Vorrat bleibt stehen.
+                        return
+                    }
+                    if !lines.isEmpty {
+                        OfflineLyricsStore.shared.save(id: entry.id, label: label, lines: lines)
+                    }
+                    if let cached, cached.lines == lines, self.lyricsProviderChoice == nil {
+                        // Gleicher Text wie im Vorrat: nicht noch einmal ausrichten.
+                        self.lyricsSourceLabel = label.isEmpty ? nil : label
+                        return
+                    }
                     let chosen = self.lyricsProviderChoice
                     if let chosen, chosen != label,
                        let chosenLines = self.lyricsProviderResults[chosen], !chosenLines.isEmpty {
@@ -150,6 +168,7 @@ extension PlaybackController {
               let entry = current else { return }
         lyricsProviderChoice = source
         Self.storeProviderChoice(source, for: entry.id)
+        OfflineLyricsStore.shared.save(id: entry.id, label: source, lines: lines)
         lyricsRequestGeneration &+= 1
         applyLyrics(lines, label: source, entry: entry, generation: lyricsRequestGeneration)
     }
