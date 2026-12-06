@@ -48,6 +48,9 @@ struct NowPlayingView: View {
     /// The same switch as Settings ▸ Playback ▸ Show Music Videos, flipped
     /// from the pill while the track plays.
     @AppStorage("show_music_videos") var showMusicVideos = false
+    /// Das laufende Musikvideo zusätzlich stumm und weichgezeichnet hinter dem
+    /// ganzen Player.
+    @AppStorage("video_backdrop") var videoBackdropOn = true
     /// Lyrics als Sternbild statt Liste (nur bei zeitlich synchronisierten Lyrics).
     @AppStorage("lyrics_constellation") var lyricsConstellation = false
     @AppStorage("hide_status_bar_in_player") private var hideStatusBarInPlayer = false

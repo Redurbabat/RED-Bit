@@ -669,17 +669,19 @@ struct VideoSurface<Fallback: View>: View {
 struct VideoLayerView: UIViewRepresentable {
     let player: AVPlayer
     var gravity: AVLayerVideoGravity = .resizeAspect
+    /// Der weichgezeichnete Hintergrund darf nicht Bild-in-Bild-Quelle werden.
+    var registersPictureInPicture = true
     func makeUIView(context: Context) -> VideoLayerHost {
         let view = VideoLayerHost()
         view.player = player
         view.gravity = gravity
-        VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer)
+        if registersPictureInPicture { VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer) }
         return view
     }
     func updateUIView(_ view: VideoLayerHost, context: Context) {
         view.player = player
         view.gravity = gravity
-        VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer)
+        if registersPictureInPicture { VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer) }
     }
     static func dismantleUIView(_ view: VideoLayerHost, coordinator: ()) {
         VideoPlayback.shared.unregisterPictureInPictureLayer(view.playerLayer)
@@ -703,17 +705,19 @@ final class VideoLayerHost: UIView {
 struct VideoLayerView: NSViewRepresentable {
     let player: AVPlayer
     var gravity: AVLayerVideoGravity = .resizeAspect
+    /// Der weichgezeichnete Hintergrund darf nicht Bild-in-Bild-Quelle werden.
+    var registersPictureInPicture = true
     func makeNSView(context: Context) -> VideoLayerHost {
         let view = VideoLayerHost()
         view.player = player
         view.gravity = gravity
-        VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer)
+        if registersPictureInPicture { VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer) }
         return view
     }
     func updateNSView(_ view: VideoLayerHost, context: Context) {
         view.player = player
         view.gravity = gravity
-        VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer)
+        if registersPictureInPicture { VideoPlayback.shared.registerPictureInPictureLayer(view.playerLayer) }
     }
     static func dismantleNSView(_ view: VideoLayerHost, coordinator: ()) {
         VideoPlayback.shared.unregisterPictureInPictureLayer(view.playerLayer)

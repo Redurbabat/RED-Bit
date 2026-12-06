@@ -84,6 +84,11 @@ extension NowPlayingView {
                             .ignoresSafeArea()
                             .transition(.opacity)
                     }
+                    if videoShowing && videoBackdropOn {
+                        MusicVideoBackdrop()
+                            .ignoresSafeArea()
+                            .transition(.opacity)
+                    }
 
                     // One decision, then one of two arrangements. The
                     // cross-fade is bound to `pane` rather than to the shape,

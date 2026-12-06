@@ -77,6 +77,9 @@ extension SettingsView {
             SettingsSubToggle(title: "Play Music Videos over Cellular", isOn: $videoOverCellular).disabled(!showMusicVideos)
             if !showMusicVideos { Text("Inactive · Show Music Videos is off.").font(.footnote).foregroundStyle(.secondary) }
         }
+        rows.row("Music Video as Background", "video", "background", "backdrop", "hintergrund", "blur") {
+            VideoBackdropToggle(enabled: showMusicVideos)
+        }
         rows.row("Trim Leading and Trailing Silence", "silence", "trim", "edges", "gap") {
             Toggle("Trim Leading and Trailing Silence", isOn: $trimEdges)
                 .onChange(of: trimEdges) { _, value in
@@ -272,4 +275,15 @@ extension SettingsView {
     }
 
     // MARK: - Appearance
+}
+
+/// Musikvideo zusätzlich stumm und weichgezeichnet hinter dem ganzen Player.
+private struct VideoBackdropToggle: View {
+    let enabled: Bool
+    @AppStorage("video_backdrop") private var on = true
+
+    var body: some View {
+        SettingsSubToggle(title: "Music Video as Background", isOn: $on).disabled(!enabled)
+        if !enabled { Text("Inactive · Show Music Videos is off.").font(.footnote).foregroundStyle(.secondary) }
+    }
 }

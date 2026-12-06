@@ -1532,6 +1532,16 @@
         }
       }
     },
+    "Music Video as Background" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musikvideo als Hintergrund"
+          }
+        }
+      }
+    },
     "Music is part of every day for you." : {
       "localizations" : {
         "de" : {
