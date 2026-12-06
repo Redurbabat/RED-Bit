@@ -172,7 +172,8 @@ jobs:
           assert 'controller.lastError' in diagnostics
           assert 'AudioSessionManager.isActive' in diagnostics
           assert 'NetworkQuality.shared.connected' in diagnostics
-          assert 'bbt.playbackDiagnosis.saveReport' in diagnostics
+          assert 'bbt.playbackDiagnosis.shareReport' in diagnostics
+          assert 'PlaybackDebugLog.shared.saveReport(snapshot:' in diagnostics
           assert 'freshResolution: true' in diagnostics
           assert 'rows.row("Musik spielt nicht?"' in playbackSettings
           assert 'playback load FAILED' in loadResults

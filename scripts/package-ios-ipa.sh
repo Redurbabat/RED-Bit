@@ -52,6 +52,10 @@ if [[ "$fast" -eq 1 ]]; then
   # xcodebuild build is faster than a Release archive for iterative testing.
   # This Debug IPA is still unsigned and requires external signing to install.
   app="$stage/DerivedData/Build/Products/Debug-iphoneos/BitChord.app"
+  # ENABLE_DEBUG_DYLIB=NO: Im Debug-Modus lagert Xcode den Programmcode standardmäßig
+  # in eine Preview-Dylib (BitChord.debug.dylib) aus. Für das seitlich installierte
+  # Test-IPA soll das eigenständige Programm ohne diese Dylib enthalten sein, sonst
+  # fehlt sie unter Frameworks/ und scripts/verify-ios-test-ipa.py schlägt fehl.
   xcodebuild \
     -project "$repo_root/AppleApp/BitChord.xcodeproj" \
     -scheme BitChord \
@@ -62,6 +66,7 @@ if [[ "$fast" -eq 1 ]]; then
     build \
     BITCHORD_BUILD_REVISION="$build_revision" \
     COMPILATION_CACHE_ENABLE_CACHING=YES \
+    ENABLE_DEBUG_DYLIB=NO \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY=

@@ -12,6 +12,76 @@
         }
       }
     },
+    "Constellations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sternbilder"
+          }
+        }
+      }
+    },
+    "Lyrics constellations saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics-Sternbilder gesichert"
+          }
+        }
+      }
+    },
+    "Save to Collection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Sammlung sichern"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesichert"
+          }
+        }
+      }
+    },
+    "No constellations yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Sternbilder"
+          }
+        }
+      }
+    },
+    "Open the lyrics constellation for a song and save it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne bei einem Song die Lyrics-Konstellation und sichere sie."
+          }
+        }
+      }
+    },
+    "Constellation of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sternbild von %@"
+          }
+        }
+      }
+    },
     "Search artists, songs and lyrics": {
       "localizations": {
         "de": {
@@ -906,8 +976,26 @@
     "Albums couldn't load": {},
     "Albums group themselves once a folder with tagged music is scanned.": {},
     "Albums you save on YouTube Music show up here — or scan a folder on this device.": {},
-    "Already in %@": {},
-    "Already in Latin script": {},
+    "Already in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits in %@"
+          }
+        }
+      }
+    },
+    "Already in Latin script": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits in lateinischer Schrift"
+          }
+        }
+      }
+    },
     "Always on": {
       "localizations": {
         "de": {
@@ -1708,7 +1796,16 @@
     },
     "Cancel All": {},
     "Cancel download": {},
-    "Cancel timer": {},
+    "Cancel timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer abbrechen"
+          }
+        }
+      }
+    },
     "Can’t reach it right now · %@": {},
     "Can’t read that share": {},
     "Capture 30 seconds": {},
@@ -1851,7 +1948,16 @@
     "Choose Another Folder": {},
     "Choose File": {},
     "Choose Folder": {},
-    "Choose Language…": {},
+    "Choose Language…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache wählen…"
+          }
+        }
+      }
+    },
     "Choose Output": {},
     "Choose another profile": {},
     "Choose audio output": {},
@@ -1973,7 +2079,16 @@
         }
       }
     },
-    "Clear Diagnostic History": {},
+    "Clear Diagnostic History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseverlauf löschen"
+          }
+        }
+      }
+    },
     "Clear completed jobs": {},
     "Clear downloads on this device": {},
     "Clear the filter": {},
@@ -2308,7 +2423,16 @@
       }
     },
     "Core ML · Neural Engine": {},
-    "Could not translate this lyric": {},
+    "Could not translate this lyric": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Liedtext konnte nicht übersetzt werden"
+          }
+        }
+      }
+    },
     "Couldn't load": {},
     "Couldn't play “%@” — %@": {
       "extractionState": "manual",
@@ -2343,7 +2467,16 @@
         }
       }
     },
-    "Create": {},
+    "Create": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen"
+          }
+        }
+      }
+    },
     "Create a party": {
       "localizations": {
         "de": {
@@ -3712,7 +3845,16 @@
       }
     },
     "Follow artists on YouTube Music — or scan a folder on this device.": {},
-    "Follow the App Language": {},
+    "Follow the App Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Sprache der App folgen"
+          }
+        }
+      }
+    },
     "Forgets the address, the account and the password. Nothing on the server is touched.": {},
     "French": {
       "localizations": {
@@ -6443,6 +6585,226 @@
       }
     },
     "Lyrics Offset": {},
+    "(…)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(…)"
+          }
+        }
+      }
+    },
+    "RED Bit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RED Bit"
+          }
+        }
+      }
+    },
+    "Remove from Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Teilen entfernen"
+          }
+        }
+      }
+    },
+    "Add to Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Teilen hinzufügen"
+          }
+        }
+      }
+    },
+    "Double-tap to add to the share card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppeltippen, um der Teilen-Karte hinzuzufügen"
+          }
+        }
+      }
+    },
+    "Save Share Card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen-Karte sichern"
+          }
+        }
+      }
+    },
+    "%lld/%lld characters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld Zeichen"
+          }
+        }
+      }
+    },
+    "Standard card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardkarte"
+          }
+        }
+      }
+    },
+    "Story · 9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story · 9:16"
+          }
+        }
+      }
+    },
+    "Share card format": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format der Teilen-Karte"
+          }
+        }
+      }
+    },
+    "Save to Photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos sichern"
+          }
+        }
+      }
+    },
+    "%@ — lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — Songtext"
+          }
+        }
+      }
+    },
+    "Pick lines to share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen zum Teilen auswählen"
+          }
+        }
+      }
+    },
+    "9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "9:16"
+          }
+        }
+      }
+    },
+    "Card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        }
+      }
+    },
+    "Story format, 9:16": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story-Format, 9:16"
+          }
+        }
+      }
+    },
+    "Standard card format": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard-Kartenformat"
+          }
+        }
+      }
+    },
+    "Allow RED Bit to add photos in Settings to save this card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube RED Bit in den Einstellungen, Fotos hinzuzufügen, um diese Teilen-Karte zu sichern."
+          }
+        }
+      }
+    },
+    "Saved to Photos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos gesichert."
+          }
+        }
+      }
+    },
+    "The share card could not be saved to Photos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Teilen-Karte konnte nicht in Fotos gesichert werden."
+          }
+        }
+      }
+    },
+    "Share lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songtexte teilen"
+          }
+        }
+      }
+    },
+    "Stop picking lyrics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl der Songtexte beenden"
+          }
+        }
+      }
+    },
     "Lyrics Offset…": {},
     "Lyrics Sources": {
       "localizations": {
@@ -6450,6 +6812,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liedtextquellen"
+          }
+        }
+      }
+    },
+    "Translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzen"
+          }
+        }
+      }
+    },
+    "Romanise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautschrift"
+          }
+        }
+      }
+    },
+    "Show the words in another language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text in einer anderen Sprache zeigen"
+          }
+        }
+      }
+    },
+    "Show them in Latin script, as a pronunciation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In lateinischer Schrift als Aussprache zeigen"
+          }
+        }
+      }
+    },
+    "Follow App Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dem App-Standard folgen"
+          }
+        }
+      }
+    },
+    "%@ · already translated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · bereits übersetzt"
+          }
+        }
+      }
+    },
+    "Automatically for New Songs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch für neue Titel"
           }
         }
       }
@@ -6466,6 +6898,16 @@
       }
     },
     "Lyrics options": {},
+    "Jump to Chorus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Refrain"
+          }
+        }
+      }
+    },
     "Manage party": {},
     "Match Source Sample Rate asks the route to switch clock families between tracks. Bit-perfect output is available on macOS when the DAC grants exclusive access and the lossless source format is supported. The Audio Pipeline readout shows what is actually in effect.": {},
     "Match Unmatched": {},
@@ -7729,7 +8171,16 @@
       }
     },
     "Now singing: %@": {},
-    "OK": {},
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "de": {
@@ -8160,6 +8611,96 @@
     },
     "Open Album": {},
     "Open Artist": {},
+    "1 Star": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Stern"
+          }
+        }
+      }
+    },
+    "2 Stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Sterne"
+          }
+        }
+      }
+    },
+    "3 Stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Sterne"
+          }
+        }
+      }
+    },
+    "4 Stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 Sterne"
+          }
+        }
+      }
+    },
+    "5 Stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Sterne"
+          }
+        }
+      }
+    },
+    "Rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerten"
+          }
+        }
+      }
+    },
+    "Rating · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertung · %@"
+          }
+        }
+      }
+    },
+    "Rating: %lld of 5 stars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertung: %lld von 5 Sternen"
+          }
+        }
+      }
+    },
+    "Remove Rating": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertung entfernen"
+          }
+        }
+      }
+    },
     "Open RED Bit": {
       "localizations": {
         "de": {
@@ -9442,6 +9983,146 @@
       }
     },
     "Playlists couldn't load": {},
+    "New Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Ordner"
+          }
+        }
+      }
+    },
+    "Folder name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnername"
+          }
+        }
+      }
+    },
+    "Edit Playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists bearbeiten"
+          }
+        }
+      }
+    },
+    "Rename Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner umbenennen"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Delete Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner löschen"
+          }
+        }
+      }
+    },
+    "Delete Folder?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner löschen?"
+          }
+        }
+      }
+    },
+    "The playlists stay and return to the overview.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Playlists bleiben erhalten und erscheinen wieder in der Übersicht."
+          }
+        }
+      }
+    },
+    "Folders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner"
+          }
+        }
+      }
+    },
+    "1 playlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Playlist"
+          }
+        }
+      }
+    },
+    "%lld playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Playlists"
+          }
+        }
+      }
+    },
+    "This folder is empty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Ordner ist leer"
+          }
+        }
+      }
+    },
+    "Use Edit Playlists to add playlists.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Playlists bearbeiten“ fügst du Playlists hinzu."
+          }
+        }
+      }
+    },
+    "Create a folder on this device for your playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt auf diesem Gerät einen Ordner für deine Playlists an"
+          }
+        }
+      }
+    },
     "Playlists you save show up here.": {},
     "Playlists, albums and artists you save show up here.": {},
     "Plays on this account show up here, newest first.": {},
@@ -11330,12 +12011,40 @@
         }
       }
     },
-    "Share Diagnostic Report": {},
+    "Share Diagnostic Report": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnosebericht teilen"
+          }
+        }
+      }
+    },
+    "Diagnostic Report": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnosebericht"
+          }
+        }
+      }
+    },
     "Share invite": {},
     "Share poster": {},
     "Shared secret": {},
     "Show Lyrics": {},
-    "Show Original": {},
+    "Show Original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original anzeigen"
+          }
+        }
+      }
+    },
     "Show Player in Menu Bar": {
       "localizations": {
         "de": {
@@ -12008,10 +12717,46 @@
       }
     },
     "Skipped": {},
-    "Sleep 15 min": {},
-    "Sleep 30 min": {},
-    "Sleep 45 min": {},
-    "Sleep 60 min": {},
+    "Sleep 15 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 15 Min."
+          }
+        }
+      }
+    },
+    "Sleep 30 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 30 Min."
+          }
+        }
+      }
+    },
+    "Sleep 45 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 45 Min."
+          }
+        }
+      }
+    },
+    "Sleep 60 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer 60 Min."
+          }
+        }
+      }
+    },
     "Sleep timer": {
       "localizations": {
         "de": {
@@ -12118,7 +12863,66 @@
         }
       }
     },
-    "Sleep timer · %@": {},
+    "Fade Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        }
+      }
+    },
+    "10 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s"
+          }
+        }
+      }
+    },
+    "30 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 s"
+          }
+        }
+      }
+    },
+    "60 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 s"
+          }
+        }
+      }
+    },
+    "2 min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Min."
+          }
+        }
+      }
+    },
+    "Sleep timer · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf-Timer · %@"
+          }
+        }
+      }
+    },
     "Songs": {
       "localizations": {
         "es": {
@@ -12779,7 +13583,16 @@
       }
     },
     "Step %lld of 3": {},
-    "Stop after this track": {},
+    "Stop after this track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach diesem Titel stoppen"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "de": {
@@ -14035,7 +14848,16 @@
     "Track Log…": {},
     "Track artist": {},
     "Tracks you play will show up here.": {},
-    "Translate to %@": {},
+    "Translate to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %@ übersetzen"
+          }
+        }
+      }
+    },
     "Translation Language": {
       "localizations": {
         "de": {
@@ -14188,7 +15010,16 @@
     "Turn off to give RED Bit audio priority. Other apps may pause.": {},
     "Turn on to keep other apps audible.": {},
     "USB Audio": {},
-    "Unlike": {},
+    "Unlike": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefällt mir nicht mehr"
+          }
+        }
+      }
+    },
     "Unlisted": {},
     "Unpin": {
       "localizations": {
@@ -16688,6 +17519,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bild-Zwischenspeicher leeren"
+          }
+        }
+      }
+    },
+    "Storage Overview": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher-Übersicht"
+          }
+        }
+      }
+    },
+    "See what uses space on this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt, was auf diesem Gerät Platz belegt"
+          }
+        }
+      }
+    },
+    "Song Cache": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song-Zwischenspeicher"
+          }
+        }
+      }
+    },
+    "Image Cache": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild-Zwischenspeicher"
+          }
+        }
+      }
+    },
+    "AI Models": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Modelle"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesamt"
+          }
+        }
+      }
+    },
+    "Sizes are calculated when this page opens and can change during playback.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Größen werden beim Öffnen berechnet und können sich während der Wiedergabe ändern."
+          }
+        }
+      }
+    },
+    "Diagnostic history cleared.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseverlauf gelöscht."
           }
         }
       }

@@ -119,9 +119,21 @@ struct SavedPlaylistsView: View {
     @State private var importMessage = ""
     @State private var local = LocalLibrary.shared
     @State private var m3uPlaylists: [LocalM3uPlaylist] = []
+    @State private var folderStore = PlaylistFolderStore.shared
+    @State private var showNewFolder = false
+    @State private var newFolderName = ""
 
     private var items: [ShelfCard] {
         libraryShelf(titled: "playlists", in: shelves)?.items ?? []
+    }
+
+    /// The account playlists no folder holds: the ones the main grid shows.
+    /// A card without a browse id cannot be filed, so it always stays here.
+    private var unfiledItems: [ShelfCard] {
+        items.filter { card in
+            guard let browseId = card.browseId, !browseId.isEmpty else { return true }
+            return folderStore.folderId(containing: browseId) == nil
+        }
     }
 
     /// Playlists kept on this device — Spotify imports saved locally, file
@@ -146,11 +158,14 @@ struct SavedPlaylistsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         if auth.signedIn {
+                            if !folderStore.folders.isEmpty {
+                                folderSection
+                            }
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
                                 NewPlaylistTile {
                                     appModel.playlistPicker = PlaylistPickerRequest(videoId: "", title: "")
                                 }
-                                ForEach(items) { card in
+                                ForEach(unfiledItems) { card in
                                     ShelfCardView(card: card)
                                 }
                             }
@@ -178,7 +193,10 @@ struct SavedPlaylistsView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 // Actions first, the account last: the profile is the
                 // trailing item on every page, so it stays put here too.
-                if auth.signedIn { spotifyImportButton }
+                if auth.signedIn {
+                    newFolderButton
+                    spotifyImportButton
+                }
                 importFileButton
                 TopBarAccountButton()
             }
@@ -187,6 +205,7 @@ struct SavedPlaylistsView: View {
         .toolbar {
             if !appModel.nowPlayingPresented {
                 if auth.signedIn {
+                    ToolbarItem(placement: .primaryAction) { newFolderButton }
                     ToolbarItem(placement: .primaryAction) { spotifyImportButton }
                 }
                 ToolbarItem(placement: .primaryAction) { importFileButton }
@@ -226,6 +245,14 @@ struct SavedPlaylistsView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(importMessage)
+        }
+        .alert("New Folder", isPresented: $showNewFolder) {
+            TextField("Folder name", text: $newFolderName)
+            Button("Create") {
+                folderStore.create(name: newFolderName)
+                newFolderName = ""
+            }
+            Button("Cancel", role: .cancel) { newFolderName = "" }
         }
         .task(id: auth.sessionEpoch) { await load() }
         .onAppear {
@@ -334,6 +361,31 @@ struct SavedPlaylistsView: View {
                 }
             }
         }
+    }
+
+    /// The folders above the main grid, each opening its own playlists.
+    private var folderSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Folders")
+                .font(.title3.weight(.semibold))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
+                ForEach(folderStore.folders) { folder in
+                    PushLink {
+                        PlaylistFolderDetailView(folderId: folder.id, playlists: items)
+                    } label: {
+                        PlaylistFolderTile(folder: folder)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var newFolderButton: some View {
+        Button("New Folder", systemImage: "folder.badge.plus") {
+            showNewFolder = true
+        }
+        .help("Create a folder on this device for your playlists")
     }
 
     private var spotifyImportButton: some View {

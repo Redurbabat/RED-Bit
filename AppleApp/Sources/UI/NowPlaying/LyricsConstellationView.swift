@@ -16,8 +16,12 @@ struct LyricsConstellationView: View {
     /// Versatz der Lyrics in Millisekunden; positiv zeigt die Lyrics später.
     var offsetMs: Int32 = 0
     var onClose: () -> Void = {}
+    /// Sichert das Sternbild in der Sammlung. Ohne Wert erscheint kein Knopf.
+    var onSave: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var saved = false
+    @State private var saveTick = 0
 
     /// Der Modus braucht zeitlich synchronisierte Lyrics; sonst bleibt die Liste.
     static func isAvailable(lines: [LyricLineDto]) -> Bool {
@@ -42,18 +46,41 @@ struct LyricsConstellationView: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            Button(action: onClose) {
-                Image(systemName: "text.quote")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(10)
-                    .background(.thinMaterial, in: Circle())
+            HStack(spacing: 8) {
+                if let onSave {
+                    Button {
+                        onSave()
+                        saveTick += 1
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { saved = true }
+                    } label: {
+                        Image(systemName: saved ? "checkmark.circle.fill" : "star.circle")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(10)
+                            .background(.thinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(saved ? "Saved" : "Save to Collection")
+                }
+                Button(action: onClose) {
+                    Image(systemName: "text.quote")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .padding(10)
+                        .background(.thinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Lyrics")
             }
-            .buttonStyle(.plain)
             .padding(12)
-            .accessibilityLabel("Lyrics")
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .task(id: saveTick) {
+            guard saveTick > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { saved = false }
+        }
     }
 
     // MARK: Zeitmodell (wie LyricsPane)

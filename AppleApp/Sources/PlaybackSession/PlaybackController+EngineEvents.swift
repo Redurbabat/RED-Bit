@@ -39,7 +39,7 @@ extension PlaybackController {
             )
         }
         widgetPublisher.publish(entry: current, isPlaying: newState == .playing,
-                                canNext: canPlayNext, canPrevious: canPlayPrevious)
+                                canNext: canPlayNext, canPrevious: canPlayPrevious, isLiked: isLiked)
         if newState == .stopped {
             nowPlaying.stop()
         }

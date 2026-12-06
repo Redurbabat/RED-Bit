@@ -1,10 +1,23 @@
+import CoreTransferable
 import SwiftUI
+import UniformTypeIdentifiers
+
+/// Der Diagnosebericht als Teilen-Element. Erzeugt die Datei erst beim Teilen,
+/// damit ein einziger Knopf genügt.
+struct DiagnosticReportExport: Transferable, Sendable {
+    let snapshot: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .plainText) { item in
+            SentTransferredFile(try PlaybackDebugLog.shared.saveReport(snapshot: item.snapshot))
+        }
+    }
+}
 
 /// On-device playback triage. Observes the actual controller, not design
 /// previews, test songs, or assumed network errors.
 struct DiagnosticReportsView: View {
     @Environment(PlaybackController.self) private var controller
-    @State private var report: URL?
     @State private var message: String?
 
     var body: some View {
@@ -62,22 +75,11 @@ struct DiagnosticReportsView: View {
             }
 
             Section {
-                Text("Nach einem fehlgeschlagenen Abspielversuch zuerst „Diagnosebericht speichern“ antippen, danach den Bericht teilen. Technische Ereignisse bleiben bis zum Teilen lokal auf diesem Gerät.")
+                Text("Nach einem fehlgeschlagenen Abspielversuch „Diagnosebericht teilen“ antippen. Der Bericht entsteht erst beim Teilen. Technische Ereignisse bleiben bis dahin lokal auf diesem Gerät.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button("Diagnosebericht speichern") {
-                    do {
-                        report = try PlaybackDebugLog.shared.saveReport(snapshot: controller.diagnosticSnapshot)
-                        message = "Bericht gespeichert. Jetzt „Diagnosebericht teilen“ auswählen."
-                    } catch {
-                        message = "Bericht fehlgeschlagen: \(error.localizedDescription)"
-                    }
-                }
-                .accessibilityIdentifier("bbt.playbackDiagnosis.saveReport")
-                if let report {
-                    ShareLink("Diagnosebericht teilen", item: report)
-                        .accessibilityIdentifier("bbt.playbackDiagnosis.shareReport")
-                }
+                ShareLink("Share Diagnostic Report", item: DiagnosticReportExport(snapshot: controller.diagnosticSnapshot), preview: SharePreview("Diagnostic Report"))
+                    .accessibilityIdentifier("bbt.playbackDiagnosis.shareReport")
                 if let message {
                     Text(message)
                         .font(.footnote)
@@ -92,7 +94,6 @@ struct DiagnosticReportsView: View {
             Section {
                 Button("Clear Diagnostic History", role: .destructive) {
                     PlaybackDebugLog.shared.clearHistory()
-                    report = nil
                     message = "Diagnostic history cleared."
                 }
             }
@@ -144,8 +145,7 @@ struct DiagnosticReportsView: View {
               !controller.isPlaying,
               !controller.isBuffering,
               controller.queue.indices.contains(controller.playingIndex) else { return }
-        report = nil
-        message = "Der ausgewählte Song wird ab Anfang mit einer frisch aufgelösten Quelle geladen. Nach einem Fehler den Bericht speichern."
+        message = "Der ausgewählte Song wird ab Anfang mit einer frisch aufgelösten Quelle geladen. Nach einem Fehler den Diagnosebericht teilen."
         controller.loadCurrent(
             controller.playingIndex,
             startAt: 0,
