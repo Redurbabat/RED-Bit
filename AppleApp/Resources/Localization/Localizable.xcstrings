@@ -6484,6 +6484,16 @@
       }
     },
     "Lyrics options": {},
+    "Jump to Chorus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Refrain"
+          }
+        }
+      }
+    },
     "Manage party": {},
     "Match Source Sample Rate asks the route to switch clock families between tracks. Bit-perfect output is available on macOS when the DAC grants exclusive access and the lossless source format is supported. The Audio Pipeline readout shows what is actually in effect.": {},
     "Match Unmatched": {},
