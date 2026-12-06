@@ -244,6 +244,16 @@
         }
       }
     },
+    "1 Star" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Stern"
+          }
+        }
+      }
+    },
     "1 playlist" : {
       "localizations" : {
         "de" : {
@@ -294,12 +304,32 @@
         }
       }
     },
+    "2 Stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Sterne"
+          }
+        }
+      }
+    },
     "2 min" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 Min."
+          }
+        }
+      }
+    },
+    "3 Stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Sterne"
           }
         }
       }
@@ -320,6 +350,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "30 s"
+          }
+        }
+      }
+    },
+    "4 Stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 Sterne"
+          }
+        }
+      }
+    },
+    "5 Stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Sterne"
           }
         }
       }
@@ -2176,6 +2226,36 @@
         }
       }
     },
+    "Rate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewerten"
+          }
+        }
+      }
+    },
+    "Rating · %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung · %@"
+          }
+        }
+      }
+    },
+    "Rating: %lld of 5 stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung: %lld von 5 Sternen"
+          }
+        }
+      }
+    },
     "Reached" : {
       "localizations" : {
         "de" : {
@@ -2202,6 +2282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover der Downloads neu laden"
+          }
+        }
+      }
+    },
+    "Remove Rating" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung entfernen"
           }
         }
       }
