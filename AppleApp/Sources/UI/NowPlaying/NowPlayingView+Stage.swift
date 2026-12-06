@@ -20,7 +20,16 @@ extension NowPlayingView {
                     lines: controller.displayedLyrics,
                     position: controller.livePosition(at: timeline.date),
                     offsetMs: lyricsOffsetMs,
-                    onClose: { lyricsConstellation = false }
+                    onClose: { lyricsConstellation = false },
+                    onSave: {
+                        guard let current = controller.current else { return }
+                        ConstellationCollectionStore.shared.save(
+                            trackKey: current.videoId ?? current.id,
+                            title: current.title,
+                            artist: current.artist,
+                            lines: controller.displayedLyrics
+                        )
+                    }
                 )
             } else {
             LyricsPane(
@@ -235,7 +244,16 @@ extension NowPlayingView {
                     lines: controller.displayedLyrics,
                     position: controller.livePosition(at: timeline.date),
                     offsetMs: lyricsOffsetMs,
-                    onClose: { lyricsConstellation = false }
+                    onClose: { lyricsConstellation = false },
+                    onSave: {
+                        guard let current = controller.current else { return }
+                        ConstellationCollectionStore.shared.save(
+                            trackKey: current.videoId ?? current.id,
+                            title: current.title,
+                            artist: current.artist,
+                            lines: controller.displayedLyrics
+                        )
+                    }
                 )
             } else {
             LyricsPane(
