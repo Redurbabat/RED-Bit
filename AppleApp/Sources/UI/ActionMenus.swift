@@ -62,6 +62,8 @@ struct SongActionButtons: View {
                 }
             }
         }
+        Divider()
+        ratingMenu
         // Revert / upgrade are two halves of one decision, so they are offered on
         // opposite sides of it and never both. Upstream gates them on the
         // player's copy of the track specifically — a row opened from a list has
@@ -124,6 +126,53 @@ struct SongActionButtons: View {
                 toast.showTrackLog(entry)
             }
         }
+    }
+
+    /// Lokale Sternbewertung, unabhängig vom YouTube-Like. Der Schlüssel ist die
+    /// Video-ID, sonst die ID des Eintrags.
+    private var ratingMenu: some View {
+        let key = entry.videoId ?? entry.id
+        let rating = TrackRatingStore.shared.rating(for: key)
+        return Menu {
+            ForEach(TrackRatingStore.range, id: \.self) { stars in
+                Button {
+                    TrackRatingStore.shared.setRating(stars, for: key)
+                } label: {
+                    if rating == stars {
+                        Label(Self.starsTitle(stars), systemImage: "checkmark")
+                    } else {
+                        Text(Self.starsTitle(stars))
+                    }
+                }
+            }
+            if rating != nil {
+                Divider()
+                Button("Remove Rating") {
+                    TrackRatingStore.shared.setRating(nil, for: key)
+                }
+            }
+        } label: {
+            if let rating {
+                Label("Rating · \(Self.stars(rating))", systemImage: "star")
+                    .accessibilityLabel(Text("Rating: \(rating) of 5 stars"))
+            } else {
+                Label("Rate", systemImage: "star")
+            }
+        }
+    }
+
+    private static func starsTitle(_ stars: Int) -> LocalizedStringKey {
+        switch stars {
+        case 1: return "1 Star"
+        case 2: return "2 Stars"
+        case 3: return "3 Stars"
+        case 4: return "4 Stars"
+        default: return "5 Stars"
+        }
+    }
+
+    private static func stars(_ rating: Int) -> String {
+        String(repeating: "★", count: rating) + String(repeating: "☆", count: 5 - rating)
     }
 
     private var shareURL: URL {
