@@ -12,6 +12,7 @@ pub mod analyzer;
 pub mod decode;
 pub mod diagnostics;
 pub mod eq;
+pub mod karaoke;
 pub mod metadata;
 pub mod mixer;
 pub mod playback_regions;

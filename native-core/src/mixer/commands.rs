@@ -401,6 +401,7 @@ pub(super) fn handle_command(state: &mut MixerState, cmd: Command, ring: &mut Pr
                 1.0
             }
         }
+        Command::SetVocalReduction(amount) => state.vocal_reducer.set_amount(amount),
         Command::HoldTrackEnd(hold) => {
             state.hold_end = hold;
             if hold {
@@ -631,6 +632,7 @@ pub(super) fn handle_command(state: &mut MixerState, cmd: Command, ring: &mut Pr
                 state.device_rate = rate;
                 state.eq.retarget(rate, 2);
                 state.clarity.retarget(rate);
+                state.vocal_reducer.set_sample_rate(rate);
                 state.protector = Protector::new(rate);
                 let spatial = state.spatial_enabled;
                 let yaw = state.head_yaw;

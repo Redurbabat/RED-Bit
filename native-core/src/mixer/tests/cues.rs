@@ -356,6 +356,7 @@ fn the_recording_duration_takes_precedence_over_its_mix_out_anchor() {
         bit_perfect: false,
         volume: 1.0,
         sleep_gain: 1.0,
+        vocal_reducer: crate::karaoke::VocalReducer::new(48_000),
         hold_end: false,
         crossfade_window_s: 4.0,
         mix_headroom: 1.0,

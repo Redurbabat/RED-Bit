@@ -173,6 +173,7 @@ pub fn run_mixer(
         bit_perfect: false,
         volume: 1.0,
         sleep_gain: 1.0,
+        vocal_reducer: crate::karaoke::VocalReducer::new(device_rate),
         hold_end: false,
         crossfade_window_s: 0.0,
         mix_headroom: 1.0,

@@ -289,6 +289,8 @@ pub enum Command {
     },
     SetVolume(f32),
     SetSleepGain(f32),
+    /// Karaoke-Stärke 0…1.
+    SetVocalReduction(f32),
     HoldTrackEnd(bool),
     SetPlaybackRegions {
         source: String,

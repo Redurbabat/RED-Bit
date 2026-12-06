@@ -351,6 +351,9 @@ pub(super) fn render_available(state: &mut MixerState, ring: &mut Producer<f32>)
             apply_blend_headroom(
                 &mut scratch[..produced], &mut state.mix_headroom, target,
             );
+            // Karaoke vor EQ und Schutzstufe: Die Mitte wird abgesenkt, bevor
+            // Klang und Limiter das Signal formen.
+            state.vocal_reducer.process(&mut scratch[..produced]);
             if state.sound_mode == SoundMode::Enhanced {
                 state.eq.process(&mut scratch[..produced]);
             }

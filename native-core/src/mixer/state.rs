@@ -71,6 +71,8 @@ pub(super) struct MixerState {
     pub(super) bit_perfect: bool,
     pub(super) volume: f32,
     pub(super) sleep_gain: f32,
+    /// Karaoke: leisere Stereomitte (Gesang); 0 = aus.
+    pub(super) vocal_reducer: crate::karaoke::VocalReducer,
     pub(super) hold_end: bool,
     pub(super) crossfade_window_s: f64,
     /// Smooth bus trim from RedBit's paired-deck headroom rule. Retained

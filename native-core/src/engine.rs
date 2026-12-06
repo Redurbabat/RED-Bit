@@ -807,6 +807,10 @@ impl PlayerEngine {
     pub fn application_output_gain(&self) -> f32 {
         f32::from_bits(self.volume_bits.load(Ordering::Relaxed))
     }
+    /// Karaoke: 0 = aus, 1 = Gesang in der Stereomitte so leise wie möglich.
+    pub fn set_vocal_reduction(&self, amount: f32) -> Result<(), EngineError> {
+        self.send(Command::SetVocalReduction(amount))
+    }
     pub fn hold_track_end(&self, hold: bool) -> Result<(), EngineError> {
         self.send(Command::HoldTrackEnd(hold))
     }
