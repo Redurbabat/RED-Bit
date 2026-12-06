@@ -134,6 +134,18 @@ struct SongActionButtons: View {
                 Label("Volume Leveling", systemImage: "speaker.wave.2")
             }
             .pickerStyle(.menu)
+            // Karaoke: Gesang in der Stereomitte leiser.
+            Picker(selection: Binding(
+                get: { controller.karaokeLevel },
+                set: { controller.setKaraokeLevel($0) }
+            )) {
+                Text("Off").tag(0.0)
+                Text("Quieter Vocals").tag(0.6)
+                Text("Almost No Vocals").tag(1.0)
+            } label: {
+                Label("Karaoke", systemImage: "music.mic")
+            }
+            .pickerStyle(.menu)
             // A-B-Schleife: erst Start, dann Ende, dann aufheben.
             Button {
                 controller.advanceABLoop()

@@ -496,6 +496,16 @@
         }
       }
     },
+    "Almost No Vocals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast ohne Gesang"
+          }
+        }
+      }
+    },
     "And this is how you **listen**." : {
       "localizations" : {
         "de" : {
@@ -1190,6 +1200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indigo"
+          }
+        }
+      }
+    },
+    "Karaoke" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karaoke"
           }
         }
       }
@@ -2042,6 +2062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privat hören"
+          }
+        }
+      }
+    },
+    "Quieter Vocals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesang leiser"
           }
         }
       }

@@ -328,4 +328,13 @@ extension PlaybackController {
             balance: balance
         )
     }
+
+    /// Karaoke-Stufe setzen, merken und an die Engine geben. Wirkt auf die
+    /// eigene Engine; die Dolby-Wiedergabe (AVPlayer) bleibt unverändert.
+    func setKaraokeLevel(_ level: Double) {
+        let clamped = min(max(level, 0), 1)
+        karaokeLevel = clamped
+        PlatformSettings.shared.putFloat(key: "karaoke_level", value: Float(clamped))
+        try? engine.setVocalReduction(amount: Float(clamped))
+    }
 }

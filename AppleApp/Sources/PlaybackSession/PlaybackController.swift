@@ -318,6 +318,8 @@ final class PlaybackController {
         didSet { syncSkipMixEnabled() }
     }
     var shuffleEnabled = false
+    /// Karaoke: 0 = aus, 0,6 = leiser, 1 = fast aus (Gesang in der Stereomitte).
+    var karaokeLevel = Double(PlatformSettings.shared.getFloat(key: "karaoke_level", default: 0))
     /// AutoPlay tail removed while repeat-all is on, put back when it ends —
     /// upstream `repeatAllStash`. Taken once per stretch of ALL so OFF→ALL→ONE
     /// does not overwrite a full stash with the empty tail the first step left.
@@ -776,6 +778,7 @@ final class PlaybackController {
                 try eng.setCrossfadeWindow(seconds: crossfade)
                 try eng.setSpatialEnabled(enabled: spatial)
                 try eng.setSkipSilence(enabled: skip)
+                try eng.setVocalReduction(amount: Float(PlatformSettings.shared.getFloat(key: "karaoke_level", default: 0)))
                 try eng.setPlaybackSpeed(speed: speed)
                 try eng.setEqTuning(
                     enabled: eq.enabled,
