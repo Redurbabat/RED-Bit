@@ -155,6 +155,36 @@ withStore { store in
     check("and peak where it was played", week.hourOfDay.indices.max(by: { week.hourOfDay[$0] < week.hourOfDay[$1] }) == hour)
 }
 
+// Übernahme der alten Hördaten (listening_stats_v1) in Monatsdateien:
+// Minuten pro Tag landen im richtigen Monat, Songs bleiben erhalten, und ein
+// zweiter Start zählt nichts doppelt.
+do {
+    let v1Key = "listening_stats_v1"
+    let saved = UserDefaults.standard.data(forKey: v1Key)
+    defer {
+        if let saved { UserDefaults.standard.set(saved, forKey: v1Key) }
+        else { UserDefaults.standard.removeObject(forKey: v1Key) }
+    }
+    var legacy = ListeningStore.Bucket()
+    legacy.days = ["2025-11-03": 60_000, "2025-11-20": 30_000, "2025-12-24": 90_000]
+    legacy.tracks = ["yellow": ListeningStore.Track(
+        id: "yellow", title: "Yellow", artist: "Coldplay", album: "Parachutes",
+        albumId: nil, artistId: nil, art: nil, ms: 180_000, plays: 3, last: nil)]
+    UserDefaults.standard.set(try! JSONEncoder().encode(legacy), forKey: v1Key)
+    withStore { store in
+        let folder = ListeningStore.folderOverride!
+        let files = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+        check("v1: November wird eine eigene Monatsdatei", files.contains("2025-11.json"))
+        check("v1: Dezember wird eine eigene Monatsdatei", files.contains("2025-12.json"))
+        let all = store.summary(period: .allTime, now: thursday)
+        check("v1: alle Minuten bleiben erhalten", near(all.totalMs, 180_000))
+        check("v1: der Song bleibt erhalten", all.songs.contains { $0.title == "Yellow" })
+        // Zweiter Start mit denselben Dateien: keine doppelte Übernahme.
+        let again = ListeningStore().summary(period: .allTime, now: thursday)
+        check("v1: zweiter Start zählt nicht doppelt", near(again.totalMs, 180_000))
+    }
+}
+
 print("")
 if failures == 0 {
     print("all listening checks passed")

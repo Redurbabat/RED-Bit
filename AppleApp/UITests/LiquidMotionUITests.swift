@@ -160,6 +160,52 @@ final class LiquidMotionUITests: XCTestCase {
         add(tree)
     }
 
+    /// Echter Download-Weg: suchen, über das Kontextmenü herunterladen und den
+    /// Song unter Bibliothek › Downloads wiederfinden. Wie der Suchtest nur mit
+    /// REDBIT_LIVE_DEVICE_TESTS=1, weil er echtes Netz braucht.
+    func testRealMusicDownloadAppearsInDownloads() throws {
+        guard ProcessInfo.processInfo.environment["REDBIT_LIVE_DEVICE_TESTS"] == "1" else {
+            throw XCTSkip("Echter Downloadtest benötigt ausdrücklich REDBIT_LIVE_DEVICE_TESTS=1 und Netzwerk.")
+        }
+        let app = XCUIApplication()
+        app.launchArguments += ["-onboarding_done", "YES", "-automix_models_prompt_dismissed_v2", "YES"]
+        app.launch()
+        defer {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "RED-Bit-Download-Endzustand"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        let search = app.tabBars.buttons.containing(.image, identifier: "magnifyingglass").firstMatch
+        if !app.searchFields.firstMatch.exists {
+            XCTAssertTrue(search.waitForExistence(timeout: 30))
+            search.tap()
+        }
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 15))
+        field.tap()
+        field.typeText("Ed Sheeran Bloodstream\n")
+        let result = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Bloodstream")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 45), "Keine echte Suchantwort")
+        result.press(forDuration: 1.0)
+        let download = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Download", "Herunterladen"])
+        ).firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 10), "Kein Download im Kontextmenü")
+        download.tap()
+
+        let library = app.tabBars.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Library", "Bibliothek", "Mediathek"])
+        ).firstMatch
+        XCTAssertTrue(library.waitForExistence(timeout: 10))
+        library.tap()
+        let downloads = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Downloads")).firstMatch
+        XCTAssertTrue(downloads.waitForExistence(timeout: 15), "Kein Eintrag Downloads in der Bibliothek")
+        downloads.tap()
+        let row = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Bloodstream")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 120), "Heruntergeladener Song erscheint nicht unter Downloads")
+    }
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }

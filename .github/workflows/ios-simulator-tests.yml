@@ -345,6 +345,14 @@ jobs:
         if: ${{ !cancelled() && steps.kotlin_framework.outcome == 'success' && steps.rust_framework.outcome == 'success' }}
         run: bash scripts/check-downloads.sh
 
+      - name: Speicherlecks der Engine- und Cover-Pfade prüfen
+        if: ${{ !cancelled() && steps.kotlin_framework.outcome == 'success' && steps.rust_framework.outcome == 'success' }}
+        run: bash scripts/check-memory.sh
+
+      - name: Hörstatistik inklusive Übernahme alter v1-Daten prüfen
+        if: ${{ !cancelled() && steps.kotlin_framework.outcome == 'success' }}
+        run: bash scripts/check-listening.sh
+
       - name: Run shared Kotlin tests on Apple Silicon
         if: ${{ !cancelled() && steps.native_tools.outcome == 'success' }}
         run: bash scripts/retry-transient.sh ./gradlew :shared:macosArm64Test
