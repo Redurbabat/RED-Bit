@@ -121,6 +121,13 @@ impl Read for GrowingFile {
             if self.is_complete() || !self.block {
                 return Ok(0);
             }
+            // Alle Bytes laut `clen` liegen schon auf der Platte: das ist das
+            // Ende, auch wenn `.complete` noch fehlt oder nie geschrieben wird.
+            // Sonst hält der Decoder Millisekunden vor Songende an und der
+            // nächste Song startet nie (Diagnose vom 05.12.).
+            if self.declared_len.is_some_and(|len| pos >= len) {
+                return Ok(0);
+            }
             let len = std::fs::metadata(&self.path)?.len();
             if len > pos {
                 self.file.seek(SeekFrom::Start(pos))?;
@@ -265,6 +272,48 @@ mod tests {
         fixture.mark("complete");
         task.join().unwrap();
         assert_eq!(result.expect("Leere Leseanfrage wartet auf Download").unwrap(), 0);
+    }
+
+    /// Diagnose vom 05.12.: Song bleibt 12 ms vor Ende stehen. Alle Bytes laut
+    /// `clen` liegen auf der Platte, aber `.complete` fehlt noch oder kommt nie.
+    /// Der Leser darf dann nicht auf Bytes hinter dem Dateiende warten.
+    #[test]
+    fn all_declared_bytes_on_disk_end_without_complete_marker() {
+        let fixture = Fixture::new(&[1, 2, 3]);
+        std::fs::write(format!("{}.len", fixture.0.display()), "3").unwrap();
+        let mut reader = fixture.open();
+        let (sent, received) = std::sync::mpsc::channel();
+        let task = std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            sent.send(reader.read_to_end(&mut bytes).map(|_| bytes)).unwrap();
+        });
+        let result = received.recv_timeout(Duration::from_secs(1));
+        fixture.mark("complete");
+        task.join().unwrap();
+        assert_eq!(
+            result.expect("Leser wartet hinter dem gemeldeten Dateiende").unwrap(),
+            [1, 2, 3]
+        );
+    }
+
+    #[test]
+    fn declared_length_does_not_end_a_file_that_is_still_short() {
+        let fixture = Fixture::new(&[1, 2]);
+        std::fs::write(format!("{}.len", fixture.0.display()), "3").unwrap();
+        let mut reader = fixture.open();
+        let mut first = [0u8; 2];
+        assert_eq!(reader.read(&mut first).unwrap(), 2);
+        let path = fixture.0.clone();
+        let writer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(50));
+            let mut file = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
+            std::io::Write::write_all(&mut file, &[3]).unwrap();
+        });
+        let mut last = [0u8; 1];
+        assert_eq!(reader.read(&mut last).unwrap(), 1, "Fehlendes Byte muss abgewartet werden");
+        assert_eq!(last, [3]);
+        writer.join().unwrap();
+        assert_eq!(reader.read(&mut last).unwrap(), 0);
     }
 
     #[test]

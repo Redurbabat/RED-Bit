@@ -278,6 +278,11 @@ impl Read for HttpMediaSource {
             if buf.fetch_dead {
                 return Ok(0); // clean EOF
             }
+            // Am bekannten Dateiende nicht auf eine Verbindung warten, die nichts
+            // mehr liefern kann; sonst bleibt der Song kurz vor Schluss stehen.
+            if buf.total_len.is_some_and(|total| buf.read_pos >= total) {
+                return Ok(0);
+            }
             buf = self.state.cond.wait(buf).unwrap_or_else(|e| e.into_inner());
         }
     }

@@ -420,6 +420,16 @@
         }
       }
     },
+    "Add to Liked Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Lieblingssongs hinzufügen"
+          }
+        }
+      }
+    },
     "Add what is playing in RED Bit to one of your playlists." : {
       "localizations" : {
         "de" : {
@@ -1658,6 +1668,16 @@
         }
       }
     },
+    "Not for me" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mein Ding"
+          }
+        }
+      }
+    },
     "Nothing played on this day." : {
       "localizations" : {
         "de" : {
@@ -2056,6 +2076,16 @@
         }
       }
     },
+    "Remove from Liked Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Lieblingssongs entfernen"
+          }
+        }
+      }
+    },
     "Repeat a part of a song to practise, from the player's menu." : {
       "localizations" : {
         "de" : {
@@ -2098,6 +2128,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gleicher Titel und Künstler, Zusätze wie Official Video oder Remastered zählen nicht. Es wird nichts gelöscht."
+          }
+        }
+      }
+    },
+    "Save for offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline speichern"
+          }
+        }
+      }
+    },
+    "Saved for offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline gespeichert"
           }
         }
       }

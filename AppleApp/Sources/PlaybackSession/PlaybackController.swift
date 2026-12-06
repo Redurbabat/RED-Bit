@@ -566,6 +566,9 @@ final class PlaybackController {
     /// Erkennt Songs, die kurz vor dem Ende hängen, ohne dass die Engine das
     /// Ende meldet (`tickTrackEndStall`).
     @ObservationIgnored var trackEndStall = TrackEndStallDetector()
+    /// Letzter Abgleich des Sperrbildschirms (Herz, offline, Wiederholen, Zufall).
+    @ObservationIgnored var lockScreenFeedbackSyncedAt: TimeInterval = 0
+    @ObservationIgnored var lockScreenFeedbackEntryID: String?
     /// Serializes the last synchronous engine setup/load step and drops any
     /// request whose generation was superseded while it resolved or probed.
     @ObservationIgnored let loadSubmissionGate = PlaybackLoadSubmissionGate()
@@ -712,6 +715,7 @@ final class PlaybackController {
         nowPlaying.onNext = { [weak self] in self?.next() }
         nowPlaying.onPrevious = { [weak self] in self?.previous() }
         nowPlaying.onSeek = { [weak self] seconds in self?.seek(to: seconds) }
+        wireLockScreenFeedback()
         // The audio session is activated by `startEngineIfNeeded`, not here.
         // Activating from `init` raced the engine start — two detached tasks
         // with nothing ordering them — and a RemoteIO unit built before the
@@ -801,6 +805,7 @@ final class PlaybackController {
                 self.pollWidgetCommands()
                 self.pollStreamRecovery()
                 self.tickTrackEndStall()
+                self.syncLockScreenFeedback()
                 guard self.state == .playing else { return }
                 // Load/handoff snapshots precede the first rendered chunk. Refresh
                 // engine evidence as playback changes; do not display that stale snapshot.
