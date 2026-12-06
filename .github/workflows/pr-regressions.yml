@@ -191,6 +191,12 @@ jobs:
             AppleApp/Sources/UI/ShelfTitleTranslation.swift \
             scripts/test-shelf-title-translation.swift -o "$RUNNER_TEMP/red-bit-shelf-titles"
           "$RUNNER_TEMP/red-bit-shelf-titles"
+      - name: Hängendes Songende ohne Apple-Build prüfen
+        run: |
+          swiftc -parse-as-library -swift-version 5 \
+            AppleApp/Sources/PlaybackSession/TrackEndStallDetector.swift \
+            scripts/test-track-end-stall.swift -o "$RUNNER_TEMP/red-bit-track-end-stall"
+          "$RUNNER_TEMP/red-bit-track-end-stall"
       - name: Verify Google sign-in browser device identity
         run: bash scripts/check-signin-device.sh
       - name: Validate release shell scripts

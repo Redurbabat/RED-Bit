@@ -32,6 +32,26 @@ extension PlaybackController {
         }
     }
 
+    /// Startet den nächsten Song, wenn der laufende kurz vor dem Ende hängen
+    /// bleibt und die Engine kein Songende meldet. Ohne diesen Wächter steht
+    /// die Musik am Ende jedes betroffenen Songs still, obwohl „spielt“
+    /// angezeigt wird.
+    func tickTrackEndStall() {
+        var key = Hasher()
+        key.combine(playGeneration)
+        key.combine(current?.id)
+        key.combine(loadedSourcePath)
+        let eligible = state == .playing && dolbyRenderer == nil
+            && !smartMixInProgress && mixFadeUntil == nil
+        let now = ProcessInfo.processInfo.systemUptime
+        guard trackEndStall.observe(generation: UInt64(bitPattern: Int64(key.finalize())),
+                                    position: playbackPosition,
+                                    duration: duration, eligible: eligible, now: now) else { return }
+        let source = loadedSourcePath ?? ""
+        debugLog.record(String(format: "track end stalled at %.3f of %.3fs; advancing", playbackPosition, duration))
+        handleTrackEnded(.natural, source: source)
+    }
+
     func tickHistory() {
         guard let id = historyVideoID, !ListeningPrivacy.isActive else { return }
         PlaybackTrackerBridge.shared.onProgress(

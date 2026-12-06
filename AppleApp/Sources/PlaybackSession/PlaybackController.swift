@@ -563,6 +563,9 @@ final class PlaybackController {
     /// Incremented on every user-initiated load so in-flight resolves/downloads
     /// from a previous tap cannot `loadTrack`/`queueNext` into the new song.
     var playGeneration: UInt64 = 0
+    /// Erkennt Songs, die kurz vor dem Ende hängen, ohne dass die Engine das
+    /// Ende meldet (`tickTrackEndStall`).
+    @ObservationIgnored var trackEndStall = TrackEndStallDetector()
     /// Serializes the last synchronous engine setup/load step and drops any
     /// request whose generation was superseded while it resolved or probed.
     @ObservationIgnored let loadSubmissionGate = PlaybackLoadSubmissionGate()
@@ -797,6 +800,7 @@ final class PlaybackController {
                 for event in drainTechnicalEvents() { self.debugLog.record(event) }
                 self.pollWidgetCommands()
                 self.pollStreamRecovery()
+                self.tickTrackEndStall()
                 guard self.state == .playing else { return }
                 // Load/handoff snapshots precede the first rendered chunk. Refresh
                 // engine evidence as playback changes; do not display that stale snapshot.
