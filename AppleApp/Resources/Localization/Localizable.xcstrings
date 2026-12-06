@@ -906,8 +906,26 @@
     "Albums couldn't load": {},
     "Albums group themselves once a folder with tagged music is scanned.": {},
     "Albums you save on YouTube Music show up here — or scan a folder on this device.": {},
-    "Already in %@": {},
-    "Already in Latin script": {},
+    "Already in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits in %@"
+          }
+        }
+      }
+    },
+    "Already in Latin script": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits in lateinischer Schrift"
+          }
+        }
+      }
+    },
     "Always on": {
       "localizations": {
         "de": {
@@ -1860,7 +1878,16 @@
     "Choose Another Folder": {},
     "Choose File": {},
     "Choose Folder": {},
-    "Choose Language…": {},
+    "Choose Language…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache wählen…"
+          }
+        }
+      }
+    },
     "Choose Output": {},
     "Choose another profile": {},
     "Choose audio output": {},
@@ -2326,7 +2353,16 @@
       }
     },
     "Core ML · Neural Engine": {},
-    "Could not translate this lyric": {},
+    "Could not translate this lyric": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Liedtext konnte nicht übersetzt werden"
+          }
+        }
+      }
+    },
     "Couldn't load": {},
     "Couldn't play “%@” — %@": {
       "extractionState": "manual",
@@ -3739,7 +3775,16 @@
       }
     },
     "Follow artists on YouTube Music — or scan a folder on this device.": {},
-    "Follow the App Language": {},
+    "Follow the App Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Sprache der App folgen"
+          }
+        }
+      }
+    },
     "Forgets the address, the account and the password. Nothing on the server is touched.": {},
     "French": {
       "localizations": {
@@ -6477,6 +6522,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liedtextquellen"
+          }
+        }
+      }
+    },
+    "Translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzen"
+          }
+        }
+      }
+    },
+    "Romanise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautschrift"
+          }
+        }
+      }
+    },
+    "Show the words in another language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text in einer anderen Sprache zeigen"
+          }
+        }
+      }
+    },
+    "Show them in Latin script, as a pronunciation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In lateinischer Schrift als Aussprache zeigen"
+          }
+        }
+      }
+    },
+    "Follow App Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dem App-Standard folgen"
+          }
+        }
+      }
+    },
+    "%@ · already translated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · bereits übersetzt"
+          }
+        }
+      }
+    },
+    "Automatically for New Songs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch für neue Titel"
           }
         }
       }
@@ -11621,7 +11736,16 @@
     "Share poster": {},
     "Shared secret": {},
     "Show Lyrics": {},
-    "Show Original": {},
+    "Show Original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original anzeigen"
+          }
+        }
+      }
+    },
     "Show Player in Menu Bar": {
       "localizations": {
         "de": {
@@ -14425,7 +14549,16 @@
     "Track Log…": {},
     "Track artist": {},
     "Tracks you play will show up here.": {},
-    "Translate to %@": {},
+    "Translate to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %@ übersetzen"
+          }
+        }
+      }
+    },
     "Translation Language": {
       "localizations": {
         "de": {
