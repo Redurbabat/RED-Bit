@@ -193,6 +193,7 @@ extension NowPlayingView {
                 canvasActive: !VideoPlayback.shared.showsVideo
             )
             .id(controller.current?.id)
+            .modifier(coverCarousel(width: side))
             // Hero size is the actual viewport width, independent of the
             // remaining height above the controls.
             .frame(width: side, height: side)
@@ -232,10 +233,24 @@ extension NowPlayingView {
                 controller.toggleLike()
             }
             .id(controller.current?.id)
+            .modifier(coverCarousel(width: side))
             .padding(.top, 12)
             .padding(.bottom, 20)
             .accessibilityLabel(controller.current?.title ?? "Nothing playing")
         }
+    }
+
+    /// Seitliches Wischen über das Cover wechselt den Song als 3D-Karussell.
+    func coverCarousel(width: CGFloat) -> CoverCarouselSwipe {
+        let locked = party.state.controlsLocked
+        return CoverCarouselSwipe(
+            trackID: controller.current?.id,
+            width: width,
+            canNext: controller.canPlayNext && !locked,
+            canPrevious: controller.canPlayPrevious && !locked,
+            onNext: { controller.next() },
+            onPrevious: { controller.previous() }
+        )
     }
 
     /// The selected content pane, filling the portrait stage or the requested

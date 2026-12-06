@@ -82,6 +82,22 @@ struct PlaybackPill: View {
         return min(max(-pillDrag.translation.height * 0.5, 0), 72)
     }
 
+    /// Horizontales Mitziehen von Cover und Titel beim Skip-Wisch. Die Pille
+    /// selbst (RED-Morph-Quelle, Glas) bleibt stehen; nur ihr Inhalt gleitet.
+    private var pillSkipShift: CGFloat {
+        guard !reduceMotion, pillDrag.axis == .horizontal else { return 0 }
+        let dx = pillDrag.translation.width
+        // Weiche Grenze: bis zur Schwelle fast 1:1, danach gedämpft.
+        let damped = 64 * tanh(dx / 110)
+        return damped
+    }
+
+    /// Die Skip-Schwelle (72 pt) ist erreicht; loslassen wechselt den Song.
+    private var pillSkipArmed: Int {
+        guard pillDrag.axis == .horizontal, abs(pillDrag.translation.width) >= 72 else { return 0 }
+        return pillDrag.translation.width < 0 ? 1 : -1
+    }
+
     private var pillReleaseAnimation: Animation? {
         guard !reduceMotion, pillDrag == PillDragState() else { return nil }
         return .spring(response: 0.38, dampingFraction: 0.86)
@@ -101,6 +117,20 @@ struct PlaybackPill: View {
                     info
                     Spacer(minLength: 4)
                 }
+                .offset(x: pillSkipShift)
+                .opacity(1 - min(abs(pillSkipShift) / 64, 1) * 0.35)
+                .overlay(alignment: pillSkipArmed > 0 ? .trailing : .leading) {
+                    if pillSkipArmed != 0 {
+                        Image(systemName: pillSkipArmed > 0 ? "forward.fill" : "backward.fill")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(Color.appAccent)
+                            .padding(.horizontal, 6)
+                            .transition(reduceMotion ? .opacity : .scale(scale: 0.4).combined(with: .opacity))
+                            .accessibilityHidden(true)
+                    }
+                }
+                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: pillSkipArmed)
+                .sensoryFeedback(.selection, trigger: pillSkipArmed) { _, new in new != 0 && Haptics.isEnabled }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
