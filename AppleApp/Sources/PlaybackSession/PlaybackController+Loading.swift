@@ -102,9 +102,10 @@ extension PlaybackController {
             duration: 0, artworkData: entry.artworkData,
             thumbnailUrl: entry.thumbnailUrl, isPlaying: false, position: position
         )
+        nowPlaying.setLiked(isLiked)
         widgetPublisher.publish(entry: entry, isPlaying: false,
                                 canNext: index + 1 < queue.count,
-                                canPrevious: index > 0)
+                                canPrevious: index > 0, isLiked: isLiked)
         persistSession()
         // Start read-ahead after this selection has loaded (syncEngineQueueNext).
         // Rapid Next taps must not start four speculative resolver walks ahead

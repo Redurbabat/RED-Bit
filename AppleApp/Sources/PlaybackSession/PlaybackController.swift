@@ -690,6 +690,7 @@ final class PlaybackController {
             self.pausePlayback()
         }
         nowPlaying.onNext = { [weak self] in self?.next() }
+        nowPlaying.onLike = { [weak self] in self?.toggleLike() }
         nowPlaying.onPrevious = { [weak self] in self?.previous() }
         nowPlaying.onSeek = { [weak self] seconds in self?.seek(to: seconds) }
         // The audio session is activated by `startEngineIfNeeded`, not here.

@@ -14319,7 +14319,16 @@
     "Turn off to give RED Bit audio priority. Other apps may pause.": {},
     "Turn on to keep other apps audible.": {},
     "USB Audio": {},
-    "Unlike": {},
+    "Unlike": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefällt mir nicht mehr"
+          }
+        }
+      }
+    },
     "Unlisted": {},
     "Unpin": {
       "localizations": {

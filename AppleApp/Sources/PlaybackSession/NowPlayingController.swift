@@ -86,6 +86,12 @@ final class NowPlayingController {
             Task { @MainActor [weak self] in self?.onSeek?(position) }
             return .success
         })
+        center.likeCommand.isEnabled = true
+        center.likeCommand.localizedTitle = String(localized: "Like")
+        handlers.append(center.likeCommand.addTarget { [weak self] _ in
+            Task { @MainActor [weak self] in self?.onLike?() }
+            return .success
+        })
     }
 
     var onPlay: (() -> Void)?
@@ -97,6 +103,14 @@ final class NowPlayingController {
     var onNext: (() -> Void)?
     var onPrevious: (() -> Void)?
     var onSeek: ((Double) -> Void)?
+    var onLike: (() -> Void)?
+
+    /// Setzt den Like-Zustand im Kontrollzentrum. Nur der MP-Pfad hat Handler
+    /// registriert; auf iOS 27 bleibt MPRemoteCommandCenter unberührt.
+    func setLiked(_ liked: Bool) {
+        guard !handlers.isEmpty else { return }
+        MPRemoteCommandCenter.shared().likeCommand.isActive = liked
+    }
 
 #if os(iOS)
 #if canImport(NowPlaying)
@@ -643,7 +657,7 @@ private final class ModernNowPlayingSession: NowPlayingSessionDriver {
 /// container resolution and must never block the UI.
 @MainActor
 final class WidgetStatePublisher {
-    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool) {
+    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool, isLiked: Bool) {
         guard let entry else { return }
         let group = "group.com.babat.bbtbit"
         // Unprovisioned App Groups hang cfprefsd on write — skip when the
@@ -662,6 +676,7 @@ final class WidgetStatePublisher {
             defaults.set(isPlaying, forKey: "widget.playing")
             defaults.set(canNext, forKey: "widget.canNext")
             defaults.set(canPrevious, forKey: "widget.canPrevious")
+            defaults.set(isLiked, forKey: "widget.liked")
             if let artwork {
                 if let url = artworkURL {
                     try? artwork.write(to: url, options: .atomic)
