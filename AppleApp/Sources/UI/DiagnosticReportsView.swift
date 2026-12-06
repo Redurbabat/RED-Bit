@@ -80,7 +80,7 @@ struct DiagnosticReportsView: View {
                 Text("Nach einem fehlgeschlagenen Abspielversuch „Diagnosebericht teilen“ antippen. Der Bericht entsteht erst beim Teilen. Technische Ereignisse bleiben bis dahin lokal auf diesem Gerät.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                ShareLink("Share Diagnostic Report", item: DiagnosticReportExport(snapshot: controller.diagnosticSnapshot))
+                ShareLink("Share Diagnostic Report", item: DiagnosticReportExport(snapshot: controller.diagnosticSnapshot), preview: SharePreview("Diagnostic Report"))
                     .accessibilityIdentifier("bbt.playbackDiagnosis.shareReport")
                 if let message {
                     Text(message)

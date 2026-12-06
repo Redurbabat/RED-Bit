@@ -940,6 +940,16 @@
         }
       }
     },
+    "Diagnostic Report" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnosebericht"
+          }
+        }
+      }
+    },
     "Diagnostic history cleared." : {
       "localizations" : {
         "de" : {
