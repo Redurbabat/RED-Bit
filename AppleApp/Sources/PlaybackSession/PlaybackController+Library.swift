@@ -45,6 +45,15 @@ extension PlaybackController {
         return failure
     }
 
+    /// Gibt den Like-Zustand des laufenden Titels an Kontrollzentrum und Widget
+    /// weiter. Läuft nach jedem abgeschlossenen Like-Wechsel, auch nach einem
+    /// Zurücksetzen bei Fehlern.
+    func publishLikeState() {
+        syncLockScreenFeedback(force: true)
+        widgetPublisher.publish(entry: current, isPlaying: isPlaying,
+                                canNext: canPlayNext, canPrevious: canPlayPrevious, isLiked: isLiked)
+    }
+
     func rateTrack(videoId: String, status: String) async -> String? {
         let generation = PageSession.generation()
         let previous = LibraryActions.cachedLike(videoId)
@@ -66,6 +75,7 @@ extension PlaybackController {
     }
 
     func refreshAfterRating(failure: String?, sessionGeneration: Int64) {
+        publishLikeState()
         guard failure == nil, sessionGeneration == PageSession.generation() else { return }
         maybeAutoplay(force: true)
     }

@@ -95,9 +95,10 @@ extension PlaybackController {
             thumbnailUrl: entry.thumbnailUrl, isPlaying: isPlaying, position: position
         )
         nowPlaying.playbackDidStart()
+        syncLockScreenFeedback(force: true)
         widgetPublisher.publish(entry: entry, isPlaying: true,
                                 canNext: playingIndex + 1 < queue.count,
-                                canPrevious: index > 0)
+                                canPrevious: index > 0, isLiked: isLiked)
         if dolbyRenderer == nil { lookForBetterCopy(entry, codec: info.codec, kbps: info.kbps) }
         let output = engine.outputDevice()
         let sourceKind: String

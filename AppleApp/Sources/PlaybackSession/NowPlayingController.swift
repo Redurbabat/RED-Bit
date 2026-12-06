@@ -723,7 +723,7 @@ private final class ModernNowPlayingSession: NowPlayingSessionDriver {
 /// container resolution and must never block the UI.
 @MainActor
 final class WidgetStatePublisher {
-    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool) {
+    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool, isLiked: Bool) {
         guard let entry else { return }
         let group = "group.com.babat.bbtbit"
         // Unprovisioned App Groups hang cfprefsd on write — skip when the
@@ -742,6 +742,7 @@ final class WidgetStatePublisher {
             defaults.set(isPlaying, forKey: "widget.playing")
             defaults.set(canNext, forKey: "widget.canNext")
             defaults.set(canPrevious, forKey: "widget.canPrevious")
+            defaults.set(isLiked, forKey: "widget.liked")
             if let artwork {
                 if let url = artworkURL {
                     try? artwork.write(to: url, options: .atomic)

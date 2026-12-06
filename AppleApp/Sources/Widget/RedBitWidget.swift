@@ -29,13 +29,14 @@ struct MediaWidgetEntry: TimelineEntry {
     let canPrevious: Bool
     let artwork: Data?
     let hasSession: Bool
+    let liked: Bool
 
     /// Upstream's last-played fallback: the widget is never blank after a
     /// first play, so an empty snapshot renders the placeholder, not nothing.
     static let empty = MediaWidgetEntry(
         date: .now, title: "RED Bit", artist: "Nothing queued",
         playing: false, canNext: false, canPrevious: false,
-        artwork: nil, hasSession: false
+        artwork: nil, hasSession: false, liked: false
     )
 }
 
@@ -64,7 +65,8 @@ struct MediaWidgetProvider: TimelineProvider {
             canNext: defaults.bool(forKey: "widget.canNext"),
             canPrevious: defaults.bool(forKey: "widget.canPrevious"),
             artwork: defaults.string(forKey: "widget.artworkPath").flatMap { try? Data(contentsOf: URL(fileURLWithPath: $0)) },
-            hasSession: true
+            hasSession: true,
+            liked: defaults.bool(forKey: "widget.liked")
         )
     }
 }
@@ -119,6 +121,14 @@ struct MediaWidgetView: View {
                         }
                         .disabled(!entry.canNext)
                         Spacer(minLength: 0)
+                        likeButton
+                    }
+                    .font(.title3)
+                    .tint(.primary)
+                } else {
+                    HStack {
+                        likeButton
+                        Spacer(minLength: 0)
                     }
                     .font(.title3)
                     .tint(.primary)
@@ -133,6 +143,13 @@ struct MediaWidgetView: View {
                     .font(.callout.weight(.semibold))
             }
         }
+    }
+
+    private var likeButton: some View {
+        Button(intent: WidgetTransportIntent(command: "like")) {
+            Image(systemName: entry.liked ? "heart.fill" : "heart")
+        }
+        .accessibilityLabel(entry.liked ? Text("Unlike") : Text("Like"))
     }
 
     @ViewBuilder

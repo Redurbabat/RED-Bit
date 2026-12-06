@@ -95,6 +95,7 @@ extension PlaybackController {
         case "toggle": togglePlayPause()
         case "next": next()
         case "previous": previous()
+        case "like": toggleLike()
         default: break
         }
     }
