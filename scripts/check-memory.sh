@@ -14,6 +14,14 @@ assert 'private final class Engine {' in source
 (work / 'ModuleJsEngine.swift').write_text(source.replace('private final class Engine {', 'final class Engine {', 1))
 cache = (repo / 'AppleApp/Sources/PlaybackSession/StreamFileCache.swift').read_text()
 (work / 'DiskCache.swift').write_text('import Foundation\nimport CryptoKit\n' + cache[cache.index('enum DiskCache {'):])
+# Nur die Lebensdauer-Regel der Automix-Modelle prüfen; Lader, Core ML und
+# Modellspeicher gehören nicht in diesen Speichertest.
+loader = (repo / 'AppleApp/Sources/PlaybackSession/AutomixModelLoader.swift').read_text()
+start = loader.index('enum AutomixModelPolicy {')
+end = loader.index('\n}\n', start) + 3
+(work / 'AutomixModelPolicy.swift').write_text(
+    'import Foundation\nstruct AutomixAccelerator: Sendable {\n    let modelURL: URL\n    let identity: String\n}\n'
+    + loader[start:end])
 PY
 native="$repo/AppleApp/Frameworks/NativeCoreFFI.xcframework/macos-arm64"
 shared="$repo/AppleApp/Frameworks/RedBitShared.xcframework/macos-arm64"
@@ -29,6 +37,6 @@ xcrun swiftc -O -disable-sandbox -parse-as-library -module-cache-path "$work/mod
  "$repo/AppleApp/Sources/App/GuardedHTTP.swift" "$work/DiskCache.swift" \
  "$repo/AppleApp/Sources/PlaybackSession/LocalLibrary.swift" \
  "$repo/AppleApp/Sources/PlaybackSession/LocalTrackOrder.swift" \
- "$repo/AppleApp/Sources/PlaybackSession/AutomixModelLoader.swift" \
+ "$work/AutomixModelPolicy.swift" \
  "$repo/scripts/memory-verify/main.swift"
 MEMORY_FIXTURE="$repo/native-core/tests/fixtures/seek-tone.m4a" "$work/verify"
