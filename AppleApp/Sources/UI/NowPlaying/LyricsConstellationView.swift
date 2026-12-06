@@ -50,7 +50,8 @@ struct LyricsConstellationView: View {
             onClose: onClose,
             onShowList: onShowList,
             duration: duration, audioPosition: position, beatTimes: beats, lineTexts: lineCaptions,
-            voices: voices
+            voices: voices,
+            trackArtist: controller.current?.artist ?? ""
         )
         .onChange(of: lines, initial: true) { _, _ in
             timelineWords = lines.indices.flatMap { starWords(for: $0) }.sorted { $0.start < $1.start }
@@ -110,6 +111,8 @@ struct ConstellationStage: View {
     var lineTexts: [String] = []
     /// Gemessene Stimme je Wort; leer, solange keine lokale Messung vorliegt.
     var voices: [ConstellationVoice] = []
+    /// Für das teilbare Video; leer im UI-Fixture.
+    var trackArtist = ""
     @State private var historyIndex: Int?
     @State private var manualMap = false
     @State private var finaleDismissed = false
@@ -276,6 +279,10 @@ struct ConstellationStage: View {
                     .lineLimit(1)
                     .padding(.horizontal, 72)
                 HStack {
+                    ConstellationVideoShareButton(
+                        words: words, layout: layout, beats: beatTimes, lineTexts: lineTexts,
+                        title: trackTitle, artist: trackArtist
+                    )
                     Spacer(minLength: 0)
                     Button(action: onShowList ?? onClose) {
                         Label("List", systemImage: "text.alignleft")

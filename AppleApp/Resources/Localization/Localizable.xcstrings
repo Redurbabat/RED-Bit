@@ -2192,6 +2192,26 @@
         }
       }
     },
+    "Share as video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Video teilen"
+          }
+        }
+      }
+    },
+    "Share constellation video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternbild-Video teilen"
+          }
+        }
+      }
+    },
     "Share video" : {
       "localizations" : {
         "de" : {
