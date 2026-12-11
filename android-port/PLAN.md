@@ -22,4 +22,9 @@ Native Android-App auf Basis des originalen BitChord mit eigenem Branding und RE
 4. Zwei signierte Versionen installieren und Update mit erhaltenen Nutzerdaten testen; manipulierte APK und Downgrade ablehnen.
 5. Apple-Regression und Konfliktprüfung vor Integration.
 
-Status: Planung; kein Android-Code importiert, kein Build und keine Geräteprüfung durchgeführt.
+## Stand 11.12.2026
+- Upstream-Quellcode unter `android-port/upstream` importiert; eigene Paket-ID `com.babat.redbit`, Dev-ID `com.babat.redbit.dev` und Test-APK-Workflow vorhanden.
+- Update-Checker prüft HTTPS, SHA-256, Größe, Paket-ID, steigenden Versionscode und identische aktuelle Signaturzertifikate. Schlüsselrotation ist damit bewusst noch nicht unterstützt.
+- Öffentlicher Release-Endpunkt bleibt deaktiviert, bis ein eigener GPL-konformer Kanal eingerichtet ist.
+- Kompilierung, CI-Ergebnis, Geräteprüfung und vollständige Importabdeckung noch nicht verifiziert.
+
