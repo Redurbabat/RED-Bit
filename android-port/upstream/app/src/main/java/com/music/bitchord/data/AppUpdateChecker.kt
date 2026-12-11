@@ -88,6 +88,7 @@ object AppUpdateChecker {
             val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
             val asset = selectUpdateApk(release, Build.SUPPORTED_ABIS.toList(), BuildConfig.UPDATE_APK_PREFIX)
             if (asset?.sha256 == null || asset.size == null || asset.size <= 0) return@runCatching
+            if (Uri.parse(asset.url).scheme != "https") return@runCatching
             val notes = release["body"]?.jsonPrimitive?.contentOrNull
             val latest = tag.removePrefix("v")
             if (isNewer(latest, BuildConfig.VERSION_NAME)) {
@@ -149,7 +150,7 @@ object AppUpdateChecker {
                 if (!ours) return@mapNotNull null
                 val digest = asset["digest"]?.jsonPrimitive?.contentOrNull
                     ?.removePrefix("sha256:")
-                    ?.takeIf { it.length == 64 }
+                    ?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }
                 val size = asset["size"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
                 UpdateAsset(name, url, digest, size)
             }
@@ -180,7 +181,7 @@ object AppUpdateChecker {
             val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
             // Drop anything left over from an earlier attempt.
             dir.listFiles()?.forEach { it.delete() }
-            val target = File(dir, "bitchord-${info.version}.apk")
+            val target = File(dir, "red-bit-update.apk")
 
             val request = Request.Builder().url(url).build()
             val digest = MessageDigest.getInstance("SHA-256")
@@ -204,6 +205,7 @@ object AppUpdateChecker {
                             output.write(buffer, 0, read)
                             digest.update(buffer, 0, read)
                             readTotal += read
+                            check(info.apkSize == null || readTotal <= info.apkSize) { "APK exceeds published size" }
                             total?.let {
                                 _download.value =
                                     DownloadState.Downloading((readTotal.toFloat() / it).coerceIn(0f, 1f))
@@ -280,6 +282,14 @@ object AppUpdateChecker {
         if (!isExpectedPackage(archive?.packageName, context.packageName)) {
             file.delete()
             _download.value = DownloadState.Failed("Downloaded APK is not ${context.packageName}")
+            return
+        }
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+        val archiveCode = archive?.let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }
+        val installedCode = installed?.let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }
+        if (archiveCode == null || installedCode == null || archiveCode <= installedCode) {
+            file.delete()
+            _download.value = DownloadState.Failed("Die APK ist keine neuere Version.")
             return
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
