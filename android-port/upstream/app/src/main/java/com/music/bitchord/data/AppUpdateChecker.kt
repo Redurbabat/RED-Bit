@@ -202,10 +202,10 @@ object AppUpdateChecker {
                             }
                             val read = input.read(buffer)
                             if (read == -1) break
+                            check(info.apkSize == null || readTotal + read <= info.apkSize) { "APK exceeds published size" }
                             output.write(buffer, 0, read)
                             digest.update(buffer, 0, read)
                             readTotal += read
-                            check(info.apkSize == null || readTotal <= info.apkSize) { "APK exceeds published size" }
                             total?.let {
                                 _download.value =
                                     DownloadState.Downloading((readTotal.toFloat() / it).coerceIn(0f, 1f))
@@ -230,6 +230,7 @@ object AppUpdateChecker {
             }
             _download.value = DownloadState.Ready(target)
         }.onFailure { error ->
+            File(context.cacheDir, "$CACHE_SUBDIR/red-bit-update.apk").delete()
             _download.value = if (downloadCancelled) {
                 DownloadState.Idle
             } else {
