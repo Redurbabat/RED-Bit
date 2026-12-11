@@ -292,6 +292,25 @@ object AppUpdateChecker {
             _download.value = DownloadState.Failed("Die APK ist keine neuere Version.")
             return
         }
+        // Vergleiche die aktuellen Signaturzertifikate vor dem Systeminstaller.
+        @Suppress("DEPRECATION")
+        val signaturesMatch = runCatching {
+            val flags = if (Build.VERSION.SDK_INT >= 28)
+                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            else android.content.pm.PackageManager.GET_SIGNATURES
+            val candidate = context.packageManager.getPackageArchiveInfo(file.absolutePath, flags)
+            val current = context.packageManager.getPackageInfo(context.packageName, flags)
+            fun certificates(info: android.content.pm.PackageInfo?): Set<String> =
+                (if (Build.VERSION.SDK_INT >= 28) info?.signingInfo?.apkContentsSigners
+                 else info?.signatures)?.map { it.toCharsString() }?.toSet().orEmpty()
+            val expected = certificates(current)
+            expected.isNotEmpty() && expected == certificates(candidate)
+        }.getOrDefault(false)
+        if (!signaturesMatch) {
+            file.delete()
+            _download.value = DownloadState.Failed("Die APK-Signatur stimmt nicht überein.")
+            return
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
             Intent(Intent.ACTION_INSTALL_PACKAGE)
