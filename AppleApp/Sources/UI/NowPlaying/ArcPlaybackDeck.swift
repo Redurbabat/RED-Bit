@@ -143,16 +143,18 @@ struct ArcPlaybackDeck<More: View>: View {
     /// aus: ein heller, gefüllter Kreis statt eines Symbols unter vielen.
     private var playPauseButton: some View {
         let enabled = controller.current != nil || controller.isBuffering
+        // Beim Puffern gilt die Wiedergabe als laufend: der Knopf zeigt Pause (aus PR #63).
+        let showsPause = controller.isPlaying || controller.isBuffering
         return Button {
             guard !party.state.controlsLocked else { return }
             Haptics.play(.tap)
             controller.togglePlayPause()
         } label: {
-            Image(systemName: controller.isPlaying ? "pause.fill" : "play.fill")
+            Image(systemName: showsPause ? "pause.fill" : "play.fill")
                 .font(.system(size: 18, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.black)
-                .offset(x: controller.isPlaying ? 0 : 1)
+                .offset(x: showsPause ? 0 : 1)
                 // 42 pt: passt in das 44 pt breite Band, statt über dessen Kante zu ragen.
                 .frame(width: 42, height: 42)
                 .background(Circle().fill(.white.opacity(enabled ? 1 : 0.5)))
@@ -161,7 +163,7 @@ struct ArcPlaybackDeck<More: View>: View {
         }
         .buttonStyle(CardPressStyle())
         .disabled(!enabled || party.state.controlsLocked)
-        .accessibilityLabel(Text(LocalizedStringKey(controller.isPlaying ? "Pause" : "Play")))
+        .accessibilityLabel(Text(LocalizedStringKey(showsPause ? "Pause" : "Play")))
     }
 
     private func controlPoint(_ index: Int, _ geometry: ArcPlaybackGeometry) -> CGPoint {

@@ -46,9 +46,30 @@ struct AccountIntegrationsView: View {
         Form {
             Section("RED ID") {
                 PushLink {
-                    RedHomeIdentityView()
+                    RedHomeIdentityView(
+                        readStatus: { try AppIntentActions.playbackStatus() },
+                        canReadStatus: { RedBitLocalAutomationConsent.allows(.status) },
+                        canTransport: { RedBitLocalAutomationConsent.allows(.transport) },
+                        executeTransport: { command in
+                            let receipt: String
+                            switch command {
+                            case .play: receipt = try AppIntentActions.transport(.play)
+                            case .pause: receipt = try AppIntentActions.transport(.pause)
+                            case .next: receipt = try AppIntentActions.transport(.next)
+                            case .previous: receipt = try AppIntentActions.transport(.previous)
+                            }
+                            guard let fields = try JSONSerialization.jsonObject(with: Data(receipt.utf8)) as? [String: Any],
+                                  let decision = fields["decision"] as? String else { return .failed }
+                            return ["requested", "unchanged"].contains(decision) ? .executed : .failed
+                        }
+                    )
                 } label: {
                     Label("RED Home Server", systemImage: "person.crop.circle.badge.checkmark")
+                }
+                PushLink {
+                    RedBitAutomationPermissionsView()
+                } label: {
+                    Label("RED Automation", systemImage: "lock.shield")
                 }
             }
             // A session that is saved but could not be put back, said out loud.
