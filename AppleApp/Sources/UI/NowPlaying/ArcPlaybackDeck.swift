@@ -163,7 +163,7 @@ struct ArcPlaybackDeck<More: View>: View {
         }
         .buttonStyle(CardPressStyle())
         .disabled(!enabled || party.state.controlsLocked)
-        .accessibilityLabel(Text(LocalizedStringKey(showsPause ? "Pause" : "Play")))
+        .accessibilityLabel(Text(LocalizedStringKey(controller.isPlaying || controller.isBuffering ? "Pause" : "Play")))
     }
 
     private func controlPoint(_ index: Int, _ geometry: ArcPlaybackGeometry) -> CGPoint {

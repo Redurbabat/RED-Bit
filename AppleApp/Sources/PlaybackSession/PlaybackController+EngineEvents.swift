@@ -225,7 +225,8 @@ extension PlaybackController {
         nowPlaying.updateRate(0.0, position: 0)
         nowPlaying.stop()
         widgetPublisher.publish(entry: current, isPlaying: false,
-                                canNext: canPlayNext, canPrevious: canPlayPrevious)
+                                canNext: canPlayNext, canPrevious: canPlayPrevious,
+                                isLiked: isLiked)
         persistSession()
         deactivateAudioSessionIfIdle()
     }
