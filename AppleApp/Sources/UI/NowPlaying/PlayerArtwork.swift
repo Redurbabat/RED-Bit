@@ -41,7 +41,7 @@ struct SleeveArt: View {
 
     var body: some View {
         ZStack {
-            GlassArtworkTransition(entry: entry, side: side)
+            GlassArtworkTransition(entry: entry, side: side, fullFrame: true)
             if let canvasURL {
                 CanvasVeil(url: canvasURL, fallbackURL: fallbackURL,
                            isPlaying: isPlaying && canvasActive, side: side)

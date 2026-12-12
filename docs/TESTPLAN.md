@@ -81,6 +81,12 @@ Bis zur Durchführung sind alle neuen Tests und Geräteprüfungen **NICHT GETEST
 
 **Status 07.11.2026:** Neue Tests als Quelltext hinzugefügt; **Kompilierung, Unit-Tests, iPhone-Simulator, Echtgerät und hörbares Audio NICHT GETESTET**. CI-Fehlschläge dürfen nicht als Bestehen gewertet werden.
 
+## Empfehlungen und Cover im Originalformat (12.12.2026)
+
+- **Empfehlungen:** `bash scripts/check-queue.sh` enthält `RecommendationTaste`: zweimal übersprungene Songs fallen weg, fast immer übersprungene Künstler kommen ans Ende, ohne Verlauf bleibt die Radio-Reihenfolge, 15 Titel Vorrat.
+- **Cover:** `bash scripts/check-full-frame-artwork.sh`: Balken-Zuschnitt oben/unten und links/rechts, dunkle Cover bleiben ganz, `hq720`-Adresse nur für `ytimg.com`, Platzhalter 120×90 erkannt.
+- **Gerät:** Warteschlange mit „Alle wiederholen“ zeigt „Pausiert, solange Wiederholen an ist“; „Wiederholen aus“ füllt AutoPlay wieder. Musikvideo im Player zeigt das ganze 16:9-Bild über weichgezeichnetem Hintergrund; Mini-Player-Zoom und ruhige Überblendung beim Titelwechsel (BBT-030) unverändert. VoiceOver liest den neuen Knopf. **NICHT GETESTET.**
+
 ## BitChord-v1.9.1-Portierung: Automix/Crossfade (B)
 
 - **Rust/Mathematik:** `cargo test --locked --manifest-path native-core/Cargo.toml`. In `mixer/tests/blends.rs` die neuen Tests für originalen Headroom `1/sqrt(gainIn+gainOut)`, Block-Gain-Rampe, Swap/Notch sowie die vorhandenen Equal-Power-/Handoff-/Pegel-Tests ausführen.

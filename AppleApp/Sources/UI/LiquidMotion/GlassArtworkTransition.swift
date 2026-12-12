@@ -22,6 +22,8 @@ extension EnvironmentValues {
 struct GlassArtworkTransition: View {
     let entry: QueueEntry?
     let side: CGFloat
+    /// Ganzes Bild statt Quadrat-Ausschnitt; nur das große Player-Cover.
+    var fullFrame = false
     @State private var displayed: QueueEntry?
     @State private var previous: QueueEntry?
     @State private var incomingOpacity: Double = 1
@@ -32,9 +34,9 @@ struct GlassArtworkTransition: View {
     var body: some View {
         ZStack {
             if let previous, !reduceMotion, !reduceTransparency {
-                ArtworkView(entry: previous, side: side)
+                ArtworkView(entry: previous, side: side, fullFrame: fullFrame)
             }
-            ArtworkView(entry: entry, side: side)
+            ArtworkView(entry: entry, side: side, fullFrame: fullFrame)
                 .opacity(incomingOpacity)
         }
         .frame(width: side, height: side)

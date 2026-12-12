@@ -28,18 +28,30 @@ struct ArtworkView: View {
     /// library page, the queue, the mini player and the player itself, which is
     /// upstream's list of `rememberRemoteArtworkUrl` callers as well.
     var remoteId: String?
+    /// Ganzes Bild statt Quadrat-Ausschnitt (Player-Cover): ein 16:9-Videobild steht
+    /// vollständig als Band in der Mitte, darüber und darunter eine weichgezeichnete
+    /// Fassung desselben Bildes. Nutzerwunsch 12.12.2026.
+    var fullFrame = false
+    /// Bisherige Adresse, falls die volle 16:9-Fassung fehlt.
+    private var fallbackURL: String?
     /// Die Pixelgröße, in der dieses Cover gezeichnet wird; eigene Bilddaten werden
     /// auf diese Größe herunterdekodiert statt in voller Auflösung.
     private var pixels = 900
     @State private var embedded: Data?
 
-    init(entry: QueueEntry?, side: CGFloat? = nil) {
+    init(entry: QueueEntry?, side: CGFloat? = nil, fullFrame: Bool = false) {
         self.init(
             url: entry?.thumbnailUrl,
             data: entry?.artworkData,
             side: side,
             remoteId: entry.flatMap { EmbeddedArtwork.trackId(of: $0) }
         )
+        guard fullFrame else { return }
+        self.fullFrame = true
+        if let video = entry?.thumbnailUrl.flatMap(FullFrameArtwork.videoURL), video != url {
+            fallbackURL = url
+            url = video
+        }
     }
 
     init(url: String?, data: Data?, side: CGFloat? = nil, remoteId: String? = nil, fill: Bool = false, fallbackInitials: String? = nil) {
@@ -92,7 +104,7 @@ struct ArtworkView: View {
         // beiden die Ansicht nicht neu aufbaut. Bytes in der Hand haben Vorrang: das
         // eigene Cover eines Downloads und ein aus der Datei gelesenes Cover.
         if let request = artworkRequest {
-            AsyncArtwork(request: request, fallbackInitials: fallbackInitials)
+            AsyncArtwork(request: request, fallbackInitials: fallbackInitials, fullFrame: fullFrame)
         } else {
             placeholder
         }
@@ -105,7 +117,9 @@ struct ArtworkView: View {
                          initial: ArtworkCache.shared.cachedImage(forKey: key))
         }
         if let url {
-            return .init(source: .url(url), key: url, initial: ArtworkCache.shared.get(url))
+            return .init(source: .url(url), key: url,
+                         initial: ArtworkCache.shared.get(url),
+                         fallbackURL: fallbackURL)
         }
         return nil
     }
@@ -163,10 +177,13 @@ private struct AsyncArtwork: View {
         let key: String
         /// Ein Treffer aus dem Speicher, der ohne Warten gezeigt werden kann.
         let initial: PlatformImage?
+        /// Zweite Adresse, wenn die erste nichts Brauchbares liefert.
+        var fallbackURL: String? = nil
     }
 
     let request: Request
     var fallbackInitials: String?
+    var fullFrame = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: PlatformImage?
     @State private var shownKey: String?
@@ -202,7 +219,14 @@ private struct AsyncArtwork: View {
             let result: PlatformImage?
             switch request.source {
             case .url(let url):
-                result = await ArtworkCache.shared.load(url)
+                var loaded = await ArtworkCache.shared.load(url)
+                // YouTube antwortet für fehlende Fassungen teils mit einem
+                // 120×90-Platzhalter; der zählt wie kein Bild.
+                if let image = loaded, FullFrameArtwork.isPlaceholder(image) { loaded = nil }
+                if loaded == nil, let fallback = request.fallbackURL, !Task.isCancelled {
+                    loaded = await ArtworkCache.shared.load(fallback)
+                }
+                result = loaded
             case .bytes(let data, let maxPixels):
                 result = await ArtworkCache.shared.image(for: data, key: request.key, maxPixels: maxPixels)
             }
@@ -226,11 +250,15 @@ private struct AsyncArtwork: View {
     }
 
     @ViewBuilder private func drawn(_ image: PlatformImage) -> some View {
-        #if os(iOS)
-        Image(uiImage: image).resizable().scaledToFill()
-        #else
-        Image(nsImage: image).resizable().scaledToFill()
-        #endif
+        if fullFrame {
+            FullFrameArtwork(image: FullFrameArtwork.trimmingLetterbox(image))
+        } else {
+            #if os(iOS)
+            Image(uiImage: image).resizable().scaledToFill()
+            #else
+            Image(nsImage: image).resizable().scaledToFill()
+            #endif
+        }
     }
 
     /// Eine ruhige, gedämpfte Farbe pro Cover, stabil über Starts hinweg (FNV-1a),
