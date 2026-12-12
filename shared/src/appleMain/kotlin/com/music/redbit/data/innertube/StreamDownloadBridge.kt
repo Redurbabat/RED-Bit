@@ -330,7 +330,10 @@ object StreamDownloadBridge {
                         if (!networkAvailable.value || e is NetworkChanged) continue
                         if (code != null && code in REFUSAL_CODES) {
                             DebugLog.w("stream refused with $code at offset $offset")
-                            StreamResolver.onPlaybackRefused(currentUrl, code)
+                            StreamResolver.onPlaybackRefused(
+                                currentUrl, code,
+                                excludeClient = StreamResolver.midTrackRefusalExcludesClient(remints),
+                            )
                             // Before the first byte the host re-resolves on its own.
                             // Mid-track it cannot without restarting the song, so
                             // the bridge asks for the same rendition and resumes.

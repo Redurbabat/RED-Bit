@@ -193,6 +193,24 @@ class StreamResolverRecoveryTest {
             assertEquals(3, reads)
         }
     }
+    @Test fun midTrackRefusalSparesClientOnceThenExcludesIt() {
+        // Erste Ablehnung: meist abgelaufene URL, derselbe Client darf neu ausgeben.
+        assertFalse(StreamResolver.midTrackRefusalExcludesClient(remintsSoFar = 0))
+        // Auch die neu ausgegebene URL abgelehnt: Client sperren, sonst scheitert
+        // der nächste Versuch an derselben Stelle (Gerätelog 12.12.2026).
+        assertTrue(StreamResolver.midTrackRefusalExcludesClient(remintsSoFar = 1))
+        assertTrue(StreamResolver.midTrackRefusalExcludesClient(remintsSoFar = 2))
+    }
+    @Test fun refusalWithClientExclusionStillInvalidatesIssuedUrl() = runTest {
+        fixture {
+            var reads = 0
+            StreamResolver.extraction = { id, _ -> stream("$id-${++reads}") }
+            val original = StreamResolver.resolve("track")!!
+            StreamResolver.onPlaybackRefused(original.url, 403, excludeClient = true)
+            assertNotEquals(original.url, StreamResolver.resolve("track")!!.url)
+            assertEquals(2, reads)
+        }
+    }
     @Test fun bitrateRequestsAreNotCoalescedAcrossDifferentCeilings() = runTest {
         fixture {
             val ceilings = mutableListOf<Int>()

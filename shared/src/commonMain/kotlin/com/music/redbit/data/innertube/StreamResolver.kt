@@ -118,12 +118,23 @@ object StreamResolver {
         recent.update { map -> map.entries.removeAll { it.key.split("|").getOrNull(1) == videoId } }
     }
 
-    fun onPlaybackRefused(url: String, responseCode: Int) {
+    fun onPlaybackRefused(url: String, responseCode: Int, excludeClient: Boolean = false) {
         if (responseCode !in setOf(403, 404, 410)) return
         recent.update { map -> map.entries.removeAll { it.value.stream.url == url } }
-        UpstreamPlaybackExtractor.onRefused(url)
+        UpstreamPlaybackExtractor.onRefused(url, excludeClient = excludeClient)
         DebugLog.w("served media URL refused; next resolution will use fresh upstream extraction")
     }
+    /**
+     * Ob eine Ablehnung mitten im Titel den Client sperren soll, der die URL ausgab.
+     *
+     * Die erste Ablehnung ist oft nur eine abgelaufene URL; derselbe Client liefert
+     * dann eine funktionierende neue. Wird aber schon die neu ausgegebene URL wieder
+     * abgelehnt, scheitert dieser Client an dem Titel (Gerätelog 12.12.2026:
+     * `VISIONOS…nopo` dreimal an Byte 1179648 abgelehnt). Dann muss der nächste
+     * Versuch über einen anderen Client laufen.
+     */
+    fun midTrackRefusalExcludesClient(remintsSoFar: Int): Boolean = remintsSoFar > 0
+
     /** See [UpstreamPlaybackExtractor.rebuildSession]; also drops this track's remembered URLs. */
     suspend fun rebuildSession(videoId: String) {
         recent.update { map -> map.entries.removeAll { it.key.split("|").getOrNull(1) == videoId } }
