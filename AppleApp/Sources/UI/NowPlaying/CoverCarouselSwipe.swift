@@ -17,6 +17,11 @@ struct CoverCarouselSwipe: ViewModifier {
     let canPrevious: Bool
     let onNext: () -> Void
     let onPrevious: () -> Void
+    /// Liefert die Richtung eines gerade per Knopf ausgelösten Sprungs
+    /// (true = weiter), sonst nil. Dann gleitet das neue Cover ein Stück aus
+    /// dieser Richtung herein, ruhig und ohne Zoom (BBT-030). Läuft ein Titel
+    /// von selbst aus, bleibt es bei der reinen Überblendung.
+    var buttonSkipDirection: () -> Bool? = { nil }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drag: CGFloat = 0
@@ -67,12 +72,27 @@ struct CoverCarouselSwipe: ViewModifier {
                     }
             )
             .onChange(of: trackID) {
-                guard swapping else { return }
+                guard swapping else {
+                    slideInAfterButtonSkip()
+                    return
+                }
+                // Der Wisch hat den Sprung selbst ausgelöst; die Knopf-Richtung verfällt.
+                _ = buttonSkipDirection()
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
                     swapping = false
                     drag = 0
                 }
             }
+    }
+
+    private func slideInAfterButtonSkip() {
+        guard !reduceMotion, horizontal == nil, let forward = buttonSkipDirection() else { return }
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        // Weiter: von rechts herein; zurück: von links. Nur ein Achtel der
+        // Breite, damit es ein Hinweis bleibt und kein Karussell.
+        withTransaction(instant) { drag = (forward ? 1 : -1) * width * 0.12 }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) { drag = 0 }
     }
 
     private func swap(next: Bool) {

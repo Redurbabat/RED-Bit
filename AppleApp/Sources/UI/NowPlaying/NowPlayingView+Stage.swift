@@ -258,7 +258,13 @@ extension NowPlayingView {
             canNext: controller.canPlayNext && !locked,
             canPrevious: controller.canPlayPrevious && !locked,
             onNext: { controller.next() },
-            onPrevious: { controller.previous() }
+            onPrevious: { controller.previous() },
+            buttonSkipDirection: {
+                guard let skip = controller.lastManualSkip,
+                      Date().timeIntervalSince(skip.at) < 2 else { return nil }
+                controller.lastManualSkip = nil
+                return skip.forward
+            }
         )
     }
 

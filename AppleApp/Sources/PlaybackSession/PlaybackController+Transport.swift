@@ -283,6 +283,7 @@ extension PlaybackController {
     }
 
     func next() {
+        lastManualSkip = (true, Date())
         advanceToNext(userInitiated: true)
     }
 
@@ -367,6 +368,7 @@ extension PlaybackController {
 
     func previous() {
         noteLocalIntent()
+        lastManualSkip = (false, Date())
         if position > Self.backRestartsAfter {
             seek(to: 0)
             return

@@ -18,6 +18,10 @@ import AppKit
 struct MeshBackdrop: View {
     var seed: Int
     var artwork: Data? = nil
+    /// Nur der Vollbild-Player: Solange Musik läuft, wandern die Farbflächen
+    /// langsam weiter, statt nach dem Titelwechsel stillzustehen
+    /// (Nutzerwunsch 12.12.2026). Bei Pause ruht die Fläche wieder.
+    var breathing = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Grundfarbe für die ruhige Variante (`legacy_mesh_gradient`).
@@ -29,6 +33,18 @@ struct MeshBackdrop: View {
     @State private var phaseFrom: Double = 0
     @State private var moving = false
     @State private var motionToken = 0
+    /// Bisher gewanderte Phase des Atmens und Start des laufenden Abschnitts.
+    @State private var breathPhase: Double = 0
+    @State private var breathStart: Date?
+
+    /// Bogenmaß pro Sekunde: eine volle Runde dauert rund drei Minuten.
+    private static let breathRate = 0.035
+
+    /// Atmen nur, wenn nichts dagegen spricht: Bewegung reduzieren (System und
+    /// App), Stromsparmodus und die ruhige Variante schalten es ab.
+    private var breathes: Bool {
+        breathing && !reduceMotion && !reduceAnimation && !PowerState.shared.lowPower
+    }
 
     private var reduceBlur: Bool {
         PlatformSettings.shared.getBoolean(key: "reduce_dynamic_blur", default: false)
@@ -75,16 +91,20 @@ struct MeshBackdrop: View {
     /// gerechnet, solange Farben überblenden oder die Drift nach einem
     /// Liedwechsel läuft (höchstens 30 pro Sekunde); danach ruht die Fläche.
     private var animatedMesh: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !moving)) { timeline in
+        // Beim Atmen reichen 15 Bilder pro Sekunde: die Flächen bewegen sich
+        // so langsam, dass mehr nur Akku kostet.
+        TimelineView(.animation(minimumInterval: moving ? 1.0 / 30.0 : 1.0 / 15.0,
+                                paused: !moving && breathStart == nil)) { timeline in
             let now = timeline.date
             let fade = Self.progress(now, since: fadeStart, duration: 1.4)
             let drift = Self.eased(Self.progress(now, since: driftStart, duration: 8))
+            let breath = breathPhase + (breathStart.map { now.timeIntervalSince($0) } ?? 0) * Self.breathRate
             GeometryReader { proxy in
                 Rectangle()
                     .fill(Color.black)
                     .colorEffect(ShaderLibrary.coverWash(
                         .float2(proxy.size),
-                        .float(Float(phaseFrom + drift * .pi * 0.45)),
+                        .float(Float(phaseFrom + drift * .pi * 0.45 + breath)),
                         .float(Float(Self.smooth(fade))),
                         .float(reduceBlur ? 1 : 0),
                         .color(from.base), .color(from.blobs[0]), .color(from.blobs[1]),
@@ -96,7 +116,12 @@ struct MeshBackdrop: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .onAppear { settle(seed: seed, artwork: artwork, first: true) }
+        .onAppear {
+            settle(seed: seed, artwork: artwork, first: true)
+            updateBreathing(breathes)
+        }
+        .onDisappear { updateBreathing(false) }
+        .onChange(of: breathes) { _, on in updateBreathing(on) }
         .onChange(of: seed) { _, new in settle(seed: new, artwork: artwork, first: false) }
         .onChange(of: artwork) { _, data in settle(seed: seed, artwork: data, first: false, drift: false) }
     }
@@ -132,6 +157,17 @@ struct MeshBackdrop: View {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(duration))
             if token == motionToken { moving = false }
+        }
+    }
+
+    /// Hält die Phase beim An- und Abschalten fest, damit nichts springt.
+    private func updateBreathing(_ on: Bool) {
+        let now = Date()
+        if on {
+            if breathStart == nil { breathStart = now }
+        } else if let start = breathStart {
+            breathPhase += now.timeIntervalSince(start) * Self.breathRate
+            breathStart = nil
         }
     }
 

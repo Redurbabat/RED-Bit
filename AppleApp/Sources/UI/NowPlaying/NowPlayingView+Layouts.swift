@@ -73,7 +73,7 @@ extension NowPlayingView {
                     // The mini-player samples the visible cover. Keep the
                     // full-screen mesh in sync even when artworkData wasn't
                     // embedded in the YouTube metadata when navigation began.
-                    CoverMorphFullBackdrop(entry: controller.current)
+                    CoverMorphFullBackdrop(entry: controller.current, isPlaying: controller.isPlaying)
                         .ignoresSafeArea()
                     if !isIPad && pane == .main && !PlayerLayout.takesLandscapeShape(width: geo.size.width, height: geo.size.height) && fullBleedOn && !videoShowing {
                         ArtworkContinuation(entry: controller.current, seam: geo.size.width)

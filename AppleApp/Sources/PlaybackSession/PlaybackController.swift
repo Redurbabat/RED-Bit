@@ -129,6 +129,10 @@ final class PlaybackController {
     var playbackContextContinuation: String?
     var playbackContextRevision: UInt64 = 0
     @ObservationIgnored var contextWindowEntries: [QueueEntry] = []
+    /// Richtung und Zeitpunkt des letzten Sprungs per Knopf. Nur der Player
+    /// liest das beim Titelwechsel, um das Cover aus dieser Richtung kommen zu
+    /// lassen; deshalb nicht beobachtet.
+    @ObservationIgnored var lastManualSkip: (forward: Bool, at: Date)?
     @ObservationIgnored var contextWindowCursor = 0
     @ObservationIgnored var contextWindowBaseIndex = 0
     @ObservationIgnored var contextWindowInstalling = false

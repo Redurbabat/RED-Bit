@@ -30,12 +30,14 @@ private enum CoverMorphArtwork {
 /// the native zoom to morph between two visually related surfaces.
 struct CoverMorphFullBackdrop: View {
     let entry: QueueEntry?
+    var isPlaying = false
     @State private var artwork: Data?
 
     var body: some View {
         MeshBackdrop(
             seed: entry?.id.hashValue ?? 0,
-            artwork: artwork ?? entry?.artworkData
+            artwork: artwork ?? entry?.artworkData,
+            breathing: isPlaying
         )
         .task(id: entry?.id) {
             artwork = nil
