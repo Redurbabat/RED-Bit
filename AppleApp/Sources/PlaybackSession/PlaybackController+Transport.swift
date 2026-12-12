@@ -406,6 +406,18 @@ extension PlaybackController {
         maybeAutoplay(force: true)
     }
 
+    /// Aus der Warteschlange: „Wiederholen aus“, damit AutoPlay wieder neue
+    /// Titel holt. Dieselben Schritte wie beim Verlassen von „Alle“ im Zyklus.
+    func turnOffRepeatForAutoplay() {
+        guard repeatMode != .off else { return }
+        if repeatMode == .all { restoreAutoplayTracks() }
+        repeatMode = .off
+        autoplayRefresh.invalidate()
+        persistSession()
+        syncEngineQueueNext()
+        maybeAutoplay(force: true)
+    }
+
     func toggleShuffle() {
         shuffleEnabled.toggle()
         applyListOrder()

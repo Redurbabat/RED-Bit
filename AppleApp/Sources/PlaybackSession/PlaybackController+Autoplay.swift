@@ -148,8 +148,13 @@ extension PlaybackController {
                 // Original-RedBit respektiert die Reihenfolge der Radio-Antwort.
                 // Nur ein ausdrücklich eingeschaltetes AutoMix kann später den
                 // noch nicht abgespielten Bereich neu ordnen.
-                let ordered = extras
-                PlaybackDebugLog.shared.record("autoplay: \(songs.count) candidates, \(ordered.count) appended (room=\(room))", about: videoId)
+                // Ausnahme: Songs, die hier meistens übersprungen werden, fallen weg,
+                // und fast immer übersprungene Künstler kommen ans Ende.
+                let taste = RecommendationTasteCache.shared.current()
+                let ordered = RecommendationTaste.refine(
+                    extras, profile: taste, id: \.id, artist: \.artist
+                )
+                PlaybackDebugLog.shared.record("autoplay: \(songs.count) candidates, \(ordered.count) appended (room=\(room) tasteDropped=\(extras.count - ordered.count))", about: videoId)
                 guard !ordered.isEmpty else {
                     self.scheduleEmptyAutoplayRetry(request: request)
                     return
@@ -580,4 +585,46 @@ extension PlaybackController {
     }
 
     // ---- Quality upgrade / Automix UI state ---------------------------------
+}
+
+/// Hält das Skip-Profil aus dem Hörverlauf bereit. Der Verlauf liegt in
+/// Monatsdateien; das Lesen läuft im Hintergrund und höchstens alle zehn
+/// Minuten, damit eine Empfehlung nie auf die Platte warten muss. Bis zur
+/// ersten Berechnung gilt ein leeres Profil: die Radio-Reihenfolge bleibt.
+final class RecommendationTasteCache: @unchecked Sendable {
+    static let shared = RecommendationTasteCache()
+    private static let refreshInterval: TimeInterval = 10 * 60
+    /// Nur die letzten 90 Tage zählen; ein alter Geschmack soll nicht ewig sperren.
+    private static let window: TimeInterval = 90 * 24 * 60 * 60
+
+    private let lock = NSLock()
+    private var profile = RecommendationTaste.Profile()
+    private var computedAt: Date?
+    private var refreshing = false
+
+    func current(now: Date = Date()) -> RecommendationTaste.Profile {
+        lock.lock()
+        let value = profile
+        let stale = computedAt.map { now.timeIntervalSince($0) > Self.refreshInterval } ?? true
+        let start = stale && !refreshing
+        if start { refreshing = true }
+        lock.unlock()
+        if start {
+            DispatchQueue.global(qos: .utility).async { [weak self] in self?.refresh() }
+        }
+        return value
+    }
+
+    private func refresh() {
+        let now = Date()
+        let outcomes = PlayHistoryLog.shared
+            .events(from: now.addingTimeInterval(-Self.window), to: now.addingTimeInterval(60))
+            .map { RecommendationTaste.Outcome(trackId: $0.trackId, artist: $0.artist, skipped: $0.skipped) }
+        let next = RecommendationTaste.profile(outcomes)
+        lock.lock()
+        profile = next
+        computedAt = now
+        refreshing = false
+        lock.unlock()
+    }
 }

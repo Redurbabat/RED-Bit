@@ -126,11 +126,31 @@ struct UpNextPane: View {
                                     Text("AutoPlay")
                                         .font(.headline.weight(.medium))
                                         .foregroundStyle(.white)
-                                    Text(autoplayUpcoming.isEmpty
+                                    Text(autoplayPausedByRepeat
+                                         ? "Paused while Repeat is on"
+                                         : autoplayUpcoming.isEmpty
                                          ? "Similar music will keep playing"
                                          : "Similar music, selected to play next")
                                         .font(.callout)
                                         .foregroundStyle(.white.opacity(0.55))
+                                }
+                                if autoplayPausedByRepeat {
+                                    Spacer(minLength: 8)
+                                    // Bei „Alle wiederholen“ holt AutoPlay absichtlich nichts
+                                    // Neues. Ohne diesen Knopf wirkte das wie zu wenige Empfehlungen.
+                                    Button {
+                                        Haptics.play(.tap)
+                                        controller.turnOffRepeatForAutoplay()
+                                    } label: {
+                                        Text("Turn Off Repeat")
+                                            .font(.callout.weight(.semibold))
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 7)
+                                            .background(Capsule().fill(.white.opacity(0.16)))
+                                            .foregroundStyle(.white)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("bbt.queue.autoplay.repeatOff")
                                 }
                             }
                             .padding(.vertical, 14)
@@ -367,6 +387,11 @@ struct UpNextPane: View {
     }
 
     private var autoplayStart: Int { controller.autoplaySectionStart }
+
+    /// AutoPlay ist eingeschaltet, holt aber nichts, weil „Alle wiederholen“ läuft.
+    private var autoplayPausedByRepeat: Bool {
+        controller.effectiveAutoplayEnabled && controller.repeatMode == .all
+    }
 
     /// Upcoming manual rows — never includes AutoPlay, never the playing track.
     private var manualUpcoming: [QueueRow] {

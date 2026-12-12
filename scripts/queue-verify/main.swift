@@ -141,3 +141,30 @@ old["tracks"] = (old["tracks"] as! [[String: Any]]).map { track in
 defaults.set(try JSONSerialization.data(withJSONObject: old), forKey: "redbit_last_played")
 check(LastPlayed.load()?.contextID == nil && LastPlayed.load()?.tracks.count == queue.count, "Older snapshots remain readable")
 print("PASS \(checks) queue, recommendation, sequencing, hero and restore checks")
+
+// Empfehlungen und Hörverlauf (Nutzerwunsch 12.12.2026: „wenige und schlechte Songs“).
+func outcome(_ id: String, _ artist: String, skipped: Bool) -> RecommendationTaste.Outcome {
+    .init(trackId: id, artist: artist, skipped: skipped)
+}
+let tasteHistory: [RecommendationTaste.Outcome] = [
+    outcome("nope", "Band A", skipped: true), outcome("nope", "Band A", skipped: true),
+    outcome("once", "Band A", skipped: true), outcome("once", "Band A", skipped: false),
+    outcome("loved", "Band B", skipped: false), outcome("loved", "Band B", skipped: true),
+    outcome("x1", "Skipper feat. Someone", skipped: true), outcome("x2", "Skipper", skipped: true),
+    outcome("x3", "Skipper & Friend", skipped: true), outcome("x4", "Skipper - Topic", skipped: false),
+]
+let tasteProfile = RecommendationTaste.profile(tasteHistory)
+check(tasteProfile.skippedTracks == ["nope"], "Nur ein Song, der zweimal von zweimal übersprungen wurde, fällt weg; ein einzelner Sprung sperrt nichts")
+check(tasteProfile.avoidedArtists == ["band a", "skipper"], "Künstler mit 3 von 4 Sprüngen kommen ans Ende, über Schreibweisen wie „feat.“, „&“ und „- Topic“ hinweg")
+check(!tasteProfile.avoidedArtists.contains("band b"), "Ein Künstler mit nur zwei Starts bleibt unberührt")
+let tasteCandidates = [
+    track("fresh-1"), track("nope"),
+    QueueEntry.youtube(videoId: "skip-artist", title: "t", artist: "Skipper, Other", fromAutoplay: true),
+    track("fresh-2"),
+]
+let refined = RecommendationTaste.refine(tasteCandidates, profile: tasteProfile, id: \.id, artist: \.artist)
+check(refined.map(\.id) == ["fresh-1", "fresh-2", "skip-artist"], "Unerwünschte Songs fallen weg, gemiedene Künstler kommen ans Ende, sonst bleibt die Radio-Reihenfolge")
+check(RecommendationTaste.refine(tasteCandidates, profile: .init(), id: \.id, artist: \.artist).map(\.id)
+      == tasteCandidates.map(\.id), "Ohne Hörverlauf bleibt die Radio-Antwort unverändert")
+check(PlaybackQueuePolicy.autoplayTarget == 15, "AutoPlay hält 15 Empfehlungen im Voraus bereit")
+print("RecommendationTaste: OK")

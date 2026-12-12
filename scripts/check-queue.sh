@@ -7,6 +7,7 @@ xcrun swiftc -module-cache-path /tmp/redbit-swift-module-cache -o "$bin" \
   "$repo/AppleApp/Sources/PlaybackSession/PlaybackQueuePolicy.swift" \
   "$repo/AppleApp/Sources/PlaybackSession/PlaybackQueueWindow.swift" \
   "$repo/AppleApp/Sources/PlaybackSession/LastPlayed.swift" \
+  "$repo/AppleApp/Sources/PlaybackSession/RecommendationTaste.swift" \
   "$repo/scripts/queue-verify/main.swift"
 "$bin"
 python3 - "$repo" <<'PY'

@@ -2094,6 +2094,16 @@
         }
       }
     },
+    "Paused while Repeat is on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert, solange Wiederholen an ist"
+          }
+        }
+      }
+    },
     "Pauses statistics, history and scrobbling for six hours" : {
       "localizations" : {
         "de" : {
@@ -3024,6 +3034,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ausschalten"
+          }
+        }
+      }
+    },
+    "Turn Off Repeat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen aus"
           }
         }
       }
@@ -22573,10 +22593,24 @@
 
     },
     "Similar music will keep playing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Musik läuft weiter"
+          }
+        }
+      }
     },
     "Similar music, selected to play next" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Musik, als Nächstes ausgewählt"
+          }
+        }
+      }
     },
     "Skip" : {
       "localizations" : {

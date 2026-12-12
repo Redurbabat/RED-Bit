@@ -6,8 +6,9 @@ enum PlaybackQueuePolicy {
     enum HeroState { case inactive, playing, paused }
 
     static let autoplayRefillThreshold = 3
-    /// How many recommendations the tail is topped up to.
-    static let autoplayTarget = 10
+    /// Wie viele Empfehlungen im Voraus bereitliegen. 15 statt 10: der Vorrat
+    /// reicht auch bei schnellem Weiterschalten, ohne auf die nächste Antwort zu warten.
+    static let autoplayTarget = 15
     /// Upcoming rows nothing automatic may move: the listener can see them.
     static let committedRows = 2
     /// Rows after the committed queue that can be reconsidered by AutoMix.
