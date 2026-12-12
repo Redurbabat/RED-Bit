@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 
 struct SearchHitDTO: Codable, Identifiable, Hashable {
     let kind: String
@@ -86,7 +86,10 @@ struct SearchHitDTO: Codable, Identifiable, Hashable {
             albumName: albumName,
             artistId: artistId,
             albumId: albumId,
-            setVideoId: setVideoId
+            setVideoId: setVideoId,
+            // Video-Treffer bleiben als Video erkennbar; der Player zeigt dann das
+            // Bild, auch wenn Musikvideos sonst aus sind.
+            isVideo: isVideo ?? false
         )
     }
 }

@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
@@ -30,7 +30,7 @@ struct QualityPickerPage: View {
                         if selection == option.id {
                             Image(systemName: "checkmark")
                                 .fontWeight(.semibold)
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(Color.appAccent)
                         }
                     }
                 }
@@ -67,7 +67,7 @@ struct AutomixPerformancePage: View {
                         if selection == mode.0 {
                             Image(systemName: "checkmark")
                                 .fontWeight(.semibold)
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(Color.appAccent)
                         }
                     }
                 }

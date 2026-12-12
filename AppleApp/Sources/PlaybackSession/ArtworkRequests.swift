@@ -10,6 +10,12 @@ actor ArtworkRequests {
         guard let endpoint = URL(string: url) else { return nil }
         var request = URLRequest(url: endpoint); request.timeoutInterval = 15
         headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+        if let data = try? await GuardedHTTP.shared.data(for: request) { return data }
+        // Ein kurzer Netzaussetzer soll kein Cover dauerhaft fehlen lassen:
+        // ein zweiter Versuch nach einer knappen Sekunde, danach aufgeben.
+        guard !Task.isCancelled else { return nil }
+        try? await Task.sleep(for: .milliseconds(800))
+        guard !Task.isCancelled else { return nil }
         return try? await GuardedHTTP.shared.data(for: request)
     }) { self.store = store; self.fetch = fetch }
     func data(url: String, headers: [String: String]) async -> Data? {

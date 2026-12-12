@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// The Songs row: liked tracks from the signed-in library on top, this
@@ -23,6 +23,8 @@ struct UnifiedSongsView: View {
     @State private var dataGeneration: Int64?
     @State private var songsLoading = true
     @State private var songsError: String?
+    /// Mehrfach vorhandene Songs aus beiden Hälften, nur zum Anzeigen.
+    @State private var duplicates: [[QueueEntry]] = []
 
     private var cloudEntries: [QueueEntry] { songs.map(songEntry) }
 
@@ -117,6 +119,27 @@ struct UnifiedSongsView: View {
                             }
                         }
                     }
+                    if !duplicates.isEmpty {
+                        Section {
+                            DisclosureGroup {
+                                ForEach(Array(duplicates.enumerated()), id: \.offset) { _, group in
+                                    ForEach(Array(group.enumerated()), id: \.offset) { index, entry in
+                                        SongRow(
+                                            entry: entry,
+                                            play: { controller.play(group, at: index, context: title, contextID: "library:duplicates") },
+                                            playNext: { controller.playNext(entry) },
+                                            addToQueue: { controller.addToQueue(entry) }
+                                        )
+                                    }
+                                }
+                            } label: {
+                                Text("Possible Duplicates (\(duplicates.count))")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                        } footer: {
+                            Text("Same title and artist, ignoring notes like Official Video or Remastered. Nothing is deleted.")
+                        }
+                    }
                 }
                 .listStyle(.plain)
                 // ↑/↓ walk the page's songs, cloud section first, exactly as it
@@ -173,6 +196,13 @@ struct UnifiedSongsView: View {
             }
         }
         .task(id: auth.sessionEpoch) { await loadSongs() }
+        .task(id: "\(songs.count)-\(local.tracks.count)") {
+            let entries = cloudEntries + local.tracks.map(QueueEntry.from)
+            // Bei großen Bibliotheken nicht auf dem Hauptthread vergleichen.
+            duplicates = await Task.detached(priority: .utility) {
+                DuplicateSongs.groups(entries, title: { $0.title }, artist: { $0.artist })
+            }.value
+        }
     }
 
     private func loadSongs(force: Bool = false) async {

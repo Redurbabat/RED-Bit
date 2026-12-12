@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 
 /// How far back a Replay reaches — same three chips as upstream `ReplayPeriod`.
 /// Named separately from the UI's `ReplayPeriod` so both can compile until Replay
@@ -7,7 +7,9 @@ import BitChordShared
 enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
     case thisWeek
     case thisMonth
+    case lastMonth
     case thisYear
+    case lastYear
     case allTime
 
     var id: String { rawValue }
@@ -16,7 +18,9 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .thisWeek: "This Week"
         case .thisMonth: "This Month"
+        case .lastMonth: "Last Month"
         case .thisYear: "This Year"
+        case .lastYear: "Last Year"
         case .allTime: "All Time"
         }
     }
@@ -32,8 +36,13 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             return month == ListeningStore.monthKey(start) || month == ListeningStore.monthKey(now)
         case .thisYear:
             return month.hasPrefix(String(format: "%04d", cal.component(.year, from: now)))
+        case .lastYear:
+            return month.hasPrefix(String(format: "%04d", cal.component(.year, from: now) - 1))
         case .thisMonth:
             return month == ListeningStore.monthKey(now)
+        case .lastMonth:
+            guard let previous = cal.date(byAdding: .month, value: -1, to: now) else { return false }
+            return month == ListeningStore.monthKey(previous)
         }
     }
 
@@ -54,8 +63,14 @@ enum ListeningPeriod: String, CaseIterable, Sendable, Identifiable {
             let fmt = DateFormatter()
             fmt.dateFormat = "MMMM yyyy"
             return fmt.string(from: now)
+        case .lastMonth:
+            let fmt = DateFormatter()
+            fmt.dateFormat = "MMMM yyyy"
+            return fmt.string(from: cal.date(byAdding: .month, value: -1, to: now) ?? now)
         case .thisYear:
             return String(cal.component(.year, from: now))
+        case .lastYear:
+            return String(cal.component(.year, from: now) - 1)
         case .allTime:
             return "All Time"
         }
@@ -272,6 +287,10 @@ final class ListeningStore {
         let counts = !playCounted && playedThisTrack >= threshold
         if counts { playCounted = true }
         let playedMs = step * 1000
+        PlayHistoryLog.shared.sample(
+            id: id, title: title, artist: artist, album: album, art: art,
+            duration: length, playedMs: playedMs, at: now
+        )
         record(
             id: id, title: title, artist: artist, album: album,
             albumId: albumId, artistId: artistId, art: art,
@@ -284,6 +303,7 @@ final class ListeningStore {
         currentId = nil
         lastSampleAt = nil
         persist()
+        PlayHistoryLog.shared.stop()
     }
 
     func persist() {
@@ -607,6 +627,11 @@ final class ListeningStore {
         return result
     }
 
+    /// Alle Monate (gespeicherte und der offene), für die Hörstatistik.
+    func allMonths() -> [StoredBucket] {
+        collected(period: .allTime)
+    }
+
     func exportJSON() -> Data? {
         persist()
         let months = collected(period: .allTime)
@@ -876,8 +901,11 @@ final class ListeningStore {
         #endif
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return root.appendingPathComponent("BitChord/listening", isDirectory: true)
+        return root.appendingPathComponent("RedBit/listening", isDirectory: true)
     }
+
+    /// Ordner des Abspielprotokolls (`PlayHistoryLog`), neben den Monatsdateien.
+    static var playsFolder: URL { folder.appendingPathComponent("plays", isDirectory: true) }
 
     nonisolated static func monthKey(_ date: Date = Date()) -> String {
         let cal = Calendar.current

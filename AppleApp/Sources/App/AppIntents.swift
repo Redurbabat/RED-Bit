@@ -39,13 +39,13 @@ final class AppServices {
 
 // MARK: - What an intent may say
 
-/// The ways a BitChord intent can fail, in words Siri can say.
+/// The ways a RedBit intent can fail, in words Siri can say.
 ///
 /// `LocalizedError` rather than a bare error carrying a message: Shortcuts speaks
 /// the error's `localizedDescription`, and an ordinary struct reads "The operation
-/// couldn't be completed. (BitChordIntentError error 1.)" — the same trap the
+/// couldn't be completed. (RedBitIntentError error 1.)" — the same trap the
 /// session-expiry matcher hit in I10a-1.
-enum BitChordIntentError: LocalizedError {
+enum RedBitIntentError: LocalizedError {
     case emptyQuery
     case nothingPlaying
     case signedOut
@@ -183,7 +183,7 @@ enum AppIntentActions {
     /// Play or pause, and say which happened.
     static func togglePlayback() async throws -> String {
         let controller = AppServices.shared.controller
-        guard let current = controller.current else { throw BitChordIntentError.nothingPlaying }
+        guard let current = controller.current else { throw RedBitIntentError.nothingPlaying }
         // The state is read *before* the toggle: `togglePlayPause` starts (or
         // keeps) an asynchronous load, so what it leaves behind is not always the
         // outcome this call asked for, and reading it after named the wrong one.
@@ -231,12 +231,12 @@ enum AppIntentActions {
     /// Like or unlike what is playing.
     static func likeCurrent() async throws -> String {
         let services = AppServices.shared
-        guard services.auth.signedIn else { throw BitChordIntentError.signedOut }
+        guard services.auth.signedIn else { throw RedBitIntentError.signedOut }
         guard let current = services.controller.current, let videoId = current.videoId else {
-            throw BitChordIntentError.nothingPlaying
+            throw RedBitIntentError.nothingPlaying
         }
         if let failure = await services.controller.toggleLikeAndWait(videoId: videoId) {
-            throw BitChordIntentError.refused(failure)
+            throw RedBitIntentError.refused(failure)
         }
         return services.controller.isLiked
             ? "Liked \(current.title)"
@@ -273,7 +273,7 @@ enum AppIntentActions {
 
     private static func cleaned(_ query: String) throws -> String {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { throw BitChordIntentError.emptyQuery }
+        guard !term.isEmpty else { throw RedBitIntentError.emptyQuery }
         return term
     }
 }
@@ -377,6 +377,105 @@ struct AddToQueueIntent: AppIntent {
     }
 }
 
+/// Eine eigene Playlist, wie Kurzbefehle sie zur Auswahl anbieten.
+struct PlaylistEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Playlist"
+    static var defaultQuery = PlaylistQuery()
+
+    var id: String
+    var title: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(title)")
+    }
+}
+
+/// Die eigenen, bearbeitbaren Playlists des angemeldeten Kontos.
+struct PlaylistQuery: EntityStringQuery {
+    func entities(for identifiers: [PlaylistEntity.ID]) async throws -> [PlaylistEntity] {
+        let wanted = Set(identifiers)
+        return try await suggestedEntities().filter { wanted.contains($0.id) }
+    }
+
+    func entities(matching string: String) async throws -> [PlaylistEntity] {
+        let term = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = try await suggestedEntities()
+        guard !term.isEmpty else { return all }
+        return all.filter { $0.title.localizedCaseInsensitiveContains(term) }
+    }
+
+    func suggestedEntities() async throws -> [PlaylistEntity] {
+        await LibraryActions.userPlaylists().map { PlaylistEntity(id: $0.playlistId, title: $0.title) }
+    }
+}
+
+/// Fügt den laufenden Song einer eigenen Playlist hinzu.
+struct AddCurrentSongToPlaylistIntent: AppIntent {
+    static var title: LocalizedStringResource = "Add the Current Song to a Playlist"
+    static var description = IntentDescription("Add what is playing in RED Bit to one of your playlists.")
+    static var openAppWhenRun = false
+
+    @Parameter(title: "Playlist", requestValueDialog: "Which playlist?")
+    var playlist: PlaylistEntity
+
+    init() {}
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Add the current song to \(\.$playlist)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AppServices.shared.waitUntilReady()
+        let services = AppServices.shared
+        guard services.auth.signedIn else { throw RedBitIntentError.signedOut }
+        guard let current = services.controller.current, let videoId = current.videoId else {
+            throw RedBitIntentError.nothingPlaying
+        }
+        if let failure = await LibraryActions.addToPlaylist(playlistId: playlist.id, videoId: videoId) {
+            throw RedBitIntentError.refused(failure)
+        }
+        return .result(dialog: "Added \(current.title) to \(playlist.title)")
+    }
+}
+
+/// Spielt die eigenen meistgehörten Songs gemischt, aus den Hördaten auf dem
+/// Gerät. Kein Netz für die Auswahl; nur die Wiedergabe selbst lädt.
+struct PlayTopSongsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Play My Top Songs"
+    static var description = IntentDescription("Shuffle the songs you listen to most in RED Bit.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AppServices.shared.waitUntilReady()
+        let songs = ListeningInsights.load().songs.prefix(30)
+        guard !songs.isEmpty else { throw RedBitIntentError.refused(String(localized: "Play a few songs first, then RED Bit knows your favourites.")) }
+        let entries = songs.shuffled().map { song in
+            QueueEntry.youtube(
+                videoId: song.id, title: song.title, artist: song.artist,
+                thumbnailUrl: song.art, albumName: song.album,
+                artistId: song.artistId, albumId: song.albumId
+            )
+        }
+        AppServices.shared.controller.play(entries, at: 0, context: "Siri")
+        return .result(dialog: "Playing your top songs in RED Bit")
+    }
+}
+
+/// Öffnet die Hörstatistik (den Rückblick) – derselbe Weg wie das Widget.
+struct OpenListeningStatsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Show My Listening Stats"
+    static var description = IntentDescription("Open your Replay and listening stats in RED Bit.")
+    static var openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        AppServices.shared.appModel.replayPresented = true
+        return .result()
+    }
+}
+
 // MARK: - Siri and Spotlight phrases
 
 /// The phrases Siri answers to, and the entry points Spotlight lists.
@@ -384,7 +483,7 @@ struct AddToQueueIntent: AppIntent {
 /// Shortcuts does not need this: every intent above is already a Shortcuts action
 /// by existing. These phrases are what make them reachable by voice and from a
 /// Spotlight search for the app.
-struct BitChordShortcuts: AppShortcutsProvider {
+struct RedBitShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: PlaySongIntent(),
@@ -422,6 +521,24 @@ struct BitChordShortcuts: AppShortcutsProvider {
             shortTitle: "Add to Queue",
             systemImageName: "text.badge.plus"
         )
+        AppShortcut(
+            intent: AddCurrentSongToPlaylistIntent(),
+            phrases: ["Add this song to a playlist in \(.applicationName)"],
+            shortTitle: "Add to Playlist",
+            systemImageName: "music.note.list"
+        )
+        AppShortcut(
+            intent: PlayTopSongsIntent(),
+            phrases: ["Play my top songs in \(.applicationName)"],
+            shortTitle: "My Top Songs",
+            systemImageName: "star.fill"
+        )
+        AppShortcut(
+            intent: OpenListeningStatsIntent(),
+            phrases: ["Show my listening stats in \(.applicationName)"],
+            shortTitle: "Listening Stats",
+            systemImageName: "chart.bar.fill"
+        )
     }
 }
 
@@ -440,6 +557,29 @@ enum AppShortcutRefresh {
         let now = Date()
         guard now.timeIntervalSince(lastUpdate) >= interval else { return }
         lastUpdate = now
-        BitChordShortcuts.updateAppShortcutParameters()
+        RedBitShortcuts.updateAppShortcutParameters()
+    }
+}
+
+/// Fokus-Filter: In einem Fokus (etwa „Arbeit“) wird die Startseite ruhig.
+/// Erinnerungen, neue Veröffentlichungen und Videos verschwinden, die Mixe
+/// bleiben bei Vertrautem. Endet der Fokus, ruft das System den Filter ohne
+/// Wert auf, und die Startseite ist wieder wie eingestellt.
+struct RedBitFocusFilter: SetFocusFilterIntent {
+    static var title: LocalizedStringResource = "Calm Home"
+    static var description: IntentDescription? = IntentDescription(
+        "Keeps Home quiet during this Focus: familiar mixes only, no memories, new releases or videos."
+    )
+
+    @Parameter(title: "Calm Home")
+    var calmHome: Bool?
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: (calmHome ?? false) ? "Calm Home" : "Normal Home")
+    }
+
+    func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(calmHome ?? false, forKey: HomeMemories.focusCalmKey)
+        return .result()
     }
 }

@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
@@ -76,6 +76,9 @@ extension SettingsView {
         rows.row("Play Music Videos over Cellular", "video", "cellular", "mobile data") {
             SettingsSubToggle(title: "Play Music Videos over Cellular", isOn: $videoOverCellular).disabled(!showMusicVideos)
             if !showMusicVideos { Text("Inactive · Show Music Videos is off.").font(.footnote).foregroundStyle(.secondary) }
+        }
+        rows.row("Music Video as Background", "video", "background", "backdrop", "hintergrund", "blur") {
+            VideoBackdropToggle(enabled: showMusicVideos)
         }
         rows.row("Trim Leading and Trailing Silence", "silence", "trim", "edges", "gap") {
             Toggle("Trim Leading and Trailing Silence", isOn: $trimEdges)
@@ -200,19 +203,22 @@ extension SettingsView {
         }
     }
 
-    private func appendTestCenterRow(_ rows: inout SettingsRows) {
-        rows.row("RED Bit Testzentrale", "Automix", "KI", "Test", "Analyse", "Core ML", "Modell", "Übergang", "Musik", "Audio", "Wiedergabe", "Netzwerk", "Queue") {
+    func appendTestCenterRow(_ rows: inout SettingsRows) {
+        rows.row("RED Bit Testzentrale", "Automix", "KI", "Test", "testen", "speichern", "Bericht", "Analyse", "Core ML", "Modell", "Übergang", "Musik", "Audio", "Wiedergabe", "Netzwerk", "Queue") {
             PushLink {
                 AutomixLiveTestView()
             } label: {
                 SettingsLine(
                     glyph: .automix,
                     title: "RED Bit Testzentrale",
-                    subtitle: "Musik, Audio, KI, Netzwerk, Queue und App-Funktionen prüfen"
+                    subtitle: AutomixLiveTestMonitor.shared.running
+                        ? "Aufzeichnung läuft – App weiter nutzen oder Test abschließen"
+                        : "Musik, Audio, KI, Netzwerk, Queue und App-Funktionen prüfen"
                 ) {
                     EmptyView()
                 }
             }
+            .accessibilityIdentifier("red.tests.openLive")
         }
     }
 
@@ -269,4 +275,15 @@ extension SettingsView {
     }
 
     // MARK: - Appearance
+}
+
+/// Musikvideo zusätzlich stumm und weichgezeichnet hinter dem ganzen Player.
+private struct VideoBackdropToggle: View {
+    let enabled: Bool
+    @AppStorage("video_backdrop") private var on = true
+
+    var body: some View {
+        SettingsSubToggle(title: "Music Video as Background", isOn: $on).disabled(!enabled)
+        if !enabled { Text("Inactive · Show Music Videos is off.").font(.footnote).foregroundStyle(.secondary) }
+    }
 }

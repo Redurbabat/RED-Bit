@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 struct LibraryGridView: View {
@@ -18,21 +18,49 @@ struct LibraryGridView: View {
     #endif
     @State private var searchQuery = ""
     @State private var sortOrder: SortOrder = .defaultOrder
+    /// Hörzeit und letzte Wiedergabe je Name, einmal pro Sortierwechsel gelesen
+    /// statt bei jedem Zeichnen über alle gespeicherten Monate.
+    @State private var heard: [String: Double] = [:]
+    @State private var lastHeard: [String: Double] = [:]
 
     enum SortOrder: String, CaseIterable, Identifiable {
         case defaultOrder = "Default"
         case titleAsc = "Title (A–Z)"
         case titleDesc = "Title (Z–A)"
+        case mostPlayed = "Most Played"
+        case recentlyPlayed = "Recently Played"
         var id: String { rawValue }
+    }
+
+    /// Hörzeit je Album- und Künstlername über alle gespeicherten Monate.
+    private static func listeningByName() -> [String: Double] {
+        var totals: [String: Double] = [:]
+        for bucket in ListeningStore.shared.allMonths() {
+            for entry in bucket.albums + bucket.artists {
+                totals[entry.name.lowercased(), default: 0] += entry.ms
+            }
+        }
+        return totals
+    }
+
+    /// Letzte Wiedergabe (Millisekunden seit 1970) je Album- und Künstlername.
+    private static func lastHeardByName() -> [String: Double] {
+        var latest: [String: Double] = [:]
+        for bucket in ListeningStore.shared.allMonths() {
+            for track in bucket.tracks {
+                guard let last = track.last else { continue }
+                for name in [track.album, track.artist].compactMap({ $0?.lowercased() }) {
+                    latest[name] = max(latest[name] ?? 0, last)
+                }
+            }
+        }
+        return latest
     }
 
     private var sortedAndFilteredItems: [ShelfCard] {
         var result = items
         if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let q = searchQuery.lowercased()
-            result = result.filter {
-                $0.title.lowercased().contains(q) || ($0.subtitle?.lowercased().contains(q) == true)
-            }
+            result = result.filter { FuzzyMatch.matches(searchQuery, in: [$0.title, $0.subtitle]) }
         }
         switch sortOrder {
         case .defaultOrder:
@@ -49,6 +77,23 @@ struct LibraryGridView: View {
             result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         case .titleDesc:
             result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedDescending }
+        case .mostPlayed:
+            // Nach eigener Hörzeit aus den Replay-Daten (Alben und Künstler
+            // nach Namen); Ungehörtes behält seine Reihenfolge am Ende.
+            let ranked = result.enumerated().sorted { a, b in
+                let am = heard[a.element.title.lowercased()] ?? 0
+                let bm = heard[b.element.title.lowercased()] ?? 0
+                return am == bm ? a.offset < b.offset : am > bm
+            }
+            result = ranked.map(\.element)
+        case .recentlyPlayed:
+            // Zuletzt gehört zuerst; Ungehörtes behält seine Reihenfolge am Ende.
+            let ranked = result.enumerated().sorted { a, b in
+                let at = lastHeard[a.element.title.lowercased()] ?? 0
+                let bt = lastHeard[b.element.title.lowercased()] ?? 0
+                return at == bt ? a.offset < b.offset : at > bt
+            }
+            result = ranked.map(\.element)
         }
         return result
     }
@@ -61,7 +106,7 @@ struct LibraryGridView: View {
                         appModel.playlistPicker = PlaylistPickerRequest(videoId: "", title: "")
                     }
                 }
-                ForEach(sortedAndFilteredItems) { card in
+                ForEach(sortedAndFilteredItems.uniquedByID()) { card in
                     ShelfCardView(card: card)
                 }
             }
@@ -69,6 +114,13 @@ struct LibraryGridView: View {
             .padding(.vertical, 16)
         }
         .navigationTitle(title)
+        .task(id: sortOrder) {
+            switch sortOrder {
+            case .mostPlayed where heard.isEmpty: heard = Self.listeningByName()
+            case .recentlyPlayed where lastHeard.isEmpty: lastHeard = Self.lastHeardByName()
+            default: break
+            }
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
         .searchable(text: $searchQuery, prompt: "Filter \(title)")
@@ -77,7 +129,7 @@ struct LibraryGridView: View {
                 Menu {
                     Picker("Sort by", selection: $sortOrder) {
                         ForEach(SortOrder.allCases) { order in
-                            Text(order.rawValue).tag(order)
+                            Text(LocalizedStringKey(order.rawValue)).tag(order)
                         }
                     }
                 } label: {
@@ -100,7 +152,7 @@ struct LibraryGridView: View {
                 Menu {
                     Picker("Sort by", selection: $sortOrder) {
                         ForEach(SortOrder.allCases) { order in
-                            Text(order.rawValue).tag(order)
+                            Text(LocalizedStringKey(order.rawValue)).tag(order)
                         }
                     }
                 } label: {
@@ -156,7 +208,7 @@ struct LocalTrackCard: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .modifier(MacCardHoverLift())
         .help("\(track.title) — \(track.artist)")
         .accessibilityElement(children: .ignore)

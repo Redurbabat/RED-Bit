@@ -1,8 +1,8 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
 enum ReplayStoryPage: Int, CaseIterable, Identifiable {
-    case intro, minutes, artists, songs, albums, genres, habits, summary
+    case intro, minutes, artists, songs, albums, genres, habits, persona, summary
     var id: Int { rawValue }
 }
 
@@ -63,9 +63,11 @@ struct ReplayModel {
         return list
     }
 
-    static func load(period: ListeningPeriod, holder: String) -> ReplayModel {
+    /// `now` verschiebt den Bezugspunkt: „Dieser Monat“ mit einem Datum im
+    /// März ergibt den März. So wählt Replay einen beliebigen Monat.
+    static func load(period: ListeningPeriod, holder: String, now: Date = Date()) -> ReplayModel {
         let includeGenres = PlatformSettings.shared.getBoolean(key: "replay_genres", default: true)
-        let summary = ListeningStore.shared.summary(period: period, includeGenres: includeGenres)
+        let summary = ListeningStore.shared.summary(period: period, includeGenres: includeGenres, now: now)
         return ReplayModel(
             period: period,
             summary: summary,
@@ -143,6 +145,8 @@ struct ReplayView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(AuthController.self) private var auth
     @State private var period: ListeningPeriod = .thisYear
+    /// Ein frei gewählter Monat (Mitte des Monats); nil für die festen Chips.
+    @State private var pickedMonth: Date?
     @State private var model = ReplayModel.load(period: .thisYear, holder: "")
     @State private var storyPage: ReplayStoryPage?
     @State private var shareItem: ReplayShareItem?
@@ -155,7 +159,13 @@ struct ReplayView: View {
                         icon: Image(.bchClock),
                         title: "Your Replay is growing",
                         subtitle: emptyCopy,
-                        buttonTitle: nil, action: nil
+                        // Ohne Daten fehlt die Zeitraumleiste; der Knopf führt
+                        // aus einem leeren Zeitraum zurück zu allem.
+                        buttonTitle: period == .allTime && pickedMonth == nil ? nil : LocalizedStringKey("Show All Time"),
+                        action: {
+                            pickedMonth = nil
+                            if period == .allTime { reload() } else { period = .allTime }
+                        }
                     )
                 } else {
                     replayPage
@@ -201,6 +211,8 @@ struct ReplayView: View {
         case .thisWeek: "Nothing from this week yet. Play a few songs and it will fill in."
         case .thisMonth: "There isn't much from this month yet. Play a few songs and it will fill in."
         case .thisYear: "Play a few songs this year and this page will fill in with minutes, top tracks and artists."
+        case .lastMonth: "Nothing was recorded last month."
+        case .lastYear: "Nothing was recorded last year."
         case .allTime: "Play a few songs and this page will fill in with minutes, top tracks and artists."
         }
     }
@@ -229,7 +241,7 @@ struct ReplayView: View {
                     .padding(.horizontal, 24)
 
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
+                        LazyHStack(spacing: 12) {
                             ForEach(model.cards) { card in
                                 ReplayCreditCardView(
                                     card: card,
@@ -248,6 +260,16 @@ struct ReplayView: View {
                         storyPage = .intro
                     } label: {
                         actionRow(system: "play.fill", title: "Play your Replay")
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 24)
+
+                    // Alles im Detail: Kalender, jeder Abspielvorgang mit Uhrzeit,
+                    // Serien, Wochentage, Monate und Songseiten.
+                    NavigationLink {
+                        ListeningInsightsView()
+                    } label: {
+                        actionRow(system: "calendar", title: "Listening Stats")
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 24)
@@ -311,24 +333,33 @@ struct ReplayView: View {
     }
 
     private var periodPicker: some View {
+        // Fünf Chips passen nicht auf jedes iPhone: waagerecht scrollbar.
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 2) {
-            ForEach([ListeningPeriod.thisWeek, .thisMonth, .thisYear, .allTime]) { item in
+            ForEach([ListeningPeriod.thisWeek, .thisMonth, .lastMonth, .thisYear, .lastYear, .allTime]) { item in
                 Button {
                     Haptics.play(.select)
-                    period = item
+                    let wasPicked = pickedMonth != nil
+                    pickedMonth = nil
+                    if period == item && wasPicked { reload() } else { period = item }
                 } label: {
-                    Text(item.chip)
+                    let active = period == item && pickedMonth == nil
+                    Text(LocalizedStringKey(item.chip))
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(period == item ? .black : .white.opacity(0.75))
+                        .lineLimit(1)
+                        .foregroundStyle(active ? .black : .white.opacity(0.75))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(period == item ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(active ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
+            monthMenu
         }
         .padding(3)
         .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
     /// Upstream `Habits`: the three distinct counts as tiles, then the two
@@ -388,7 +419,7 @@ struct ReplayView: View {
     private func actionRow(system: String, title: String) -> some View {
         HStack {
             Image(systemName: system)
-            Text(title).font(.body.weight(.semibold))
+            Text(LocalizedStringKey(title)).font(.body.weight(.semibold))
             Spacer()
         }
         .foregroundStyle(.white)
@@ -439,9 +470,45 @@ struct ReplayView: View {
         }
     }
 
+    /// Freie Monatswahl: alle Monate mit Aufzeichnungen, neueste zuerst.
+    private var monthMenu: some View {
+        Menu {
+            ForEach(Self.recordedMonths(), id: \.self) { month in
+                Button(month.formatted(.dateTime.month(.wide).year())) {
+                    Haptics.play(.select)
+                    pickedMonth = month
+                    if period == .thisMonth { reload() } else { period = .thisMonth }
+                }
+            }
+        } label: {
+            let active = pickedMonth != nil
+            Text(pickedMonth.map { $0.formatted(.dateTime.month(.abbreviated).year()) } ?? String(localized: "Month…"))
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(active ? .black : .white.opacity(0.75))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(active ? Color.white.opacity(0.92) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Choose Month")
+    }
+
+    /// Monatsschlüssel „yyyy-MM“ als Datum in der Monatsmitte.
+    private static func recordedMonths() -> [Date] {
+        let calendar = Calendar.current
+        return ListeningStore.shared.allMonths().map(\.month).sorted(by: >).compactMap { key in
+            let parts = key.split(separator: "-")
+            guard parts.count == 2, let year = Int(parts[0]), let month = Int(parts[1]) else { return nil }
+            return calendar.date(from: DateComponents(year: year, month: month, day: 15, hour: 12))
+        }
+    }
+
     private func reload() {
         let name = auth.accountName ?? ""
-        model = ReplayModel.load(period: period, holder: name.isEmpty ? "You" : name)
+        let reference = pickedMonth ?? Date()
+        model = ReplayModel.load(period: period, holder: name.isEmpty ? "You" : name, now: reference)
         let artists = model.summary.artists.map(\.name)
         Task {
             await ArtistFacts.shared.warmup(artists: artists)
@@ -451,7 +518,7 @@ struct ReplayView: View {
             }
             await MainActor.run {
                 ListeningStore.shared.knownGenres = map
-                model = ReplayModel.load(period: period, holder: model.holder)
+                model = ReplayModel.load(period: period, holder: model.holder, now: reference)
             }
         }
     }
@@ -528,7 +595,7 @@ struct ReplayCreditCardView: View {
                 )
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("BITCHORD")
+                        Text("RED BIT")
                             .font(.caption2.weight(.bold))
                             .tracking(1.4)
                         Spacer()
@@ -570,7 +637,7 @@ struct ReplayCreditCardView: View {
             .clipShape(.rect(cornerRadius: 16, style: .continuous))
             .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
     }
 }
 
@@ -647,7 +714,7 @@ struct ReplayBanner: View {
             }
             .clipShape(.rect(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardPressStyle())
         .onAppear { model = ReplayModel.load(period: .thisYear, holder: "You") }
     }
 
@@ -669,6 +736,8 @@ private struct ReplayStoriesView: View {
     /// When the current page's countdown began. The progress bars derive their
     /// width from this against the display clock, so nothing has to poll.
     @State private var pageStartedAt: Date?
+    /// Hörtyp aus allen Hördaten, für die eigene Story-Seite.
+    @State private var persona: ListeningPersona = .allRounder
 
     private var pages: [ReplayStoryPage] {
         ReplayStoryPage.allCases.filter { page in
@@ -757,6 +826,7 @@ private struct ReplayStoriesView: View {
             if !isHeld { pageStartedAt = Date() }
         }
         .onChange(of: index) { _, _ in pageStartedAt = Date() }
+        .task { persona = ListeningPersona.from(ListeningInsights.load()) }
         .environment(\.colorScheme, .dark)
     }
 
@@ -785,6 +855,9 @@ private struct ReplayStoriesView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 middle
+                    // Jede Seite spielt ihre Bewegung neu ab.
+                    .id(index)
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 Spacer()
                 Button {
                     onShare(current)
@@ -826,6 +899,8 @@ private struct ReplayStoriesView: View {
             Text("There was one **genre** you came back to again and again.")
         case .habits:
             Text("You got through **\(s.distinctSongs) songs** by **\(s.distinctArtists) artists**.")
+        case .persona:
+            Text("And this is how you **listen**.")
         case .summary:
             Text("That was **\(s.label)**.")
         }
@@ -843,40 +918,49 @@ private struct ReplayStoriesView: View {
     private var middle: some View {
         let s = model.summary
         switch current {
-        case .intro, .summary:
+        case .intro:
+            // Die meistgehörten Cover regnen ins Bild.
+            StoryCoverRain(arts: s.songs.map(\.art))
+                .frame(height: 320)
+        case .persona:
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: persona.symbol)
+                    .font(.system(size: 56, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 104, height: 104)
+                    .background(Color(red: 0.86, green: 0.14, blue: 0.24).gradient,
+                                in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                Text(persona.title)
+                    .font(.system(size: 44, weight: .heavy))
+                    .foregroundStyle(.white)
+                Text(persona.detail)
+                    .font(.title3)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .summary:
             if let song = s.songs.first {
                 ArtworkView(url: song.art, data: nil, side: 180)
                     .clipShape(.rect(cornerRadius: 12, style: .continuous))
             }
         case .minutes:
-            Text("\(ReplayModel.grouped(s.minutes))")
-                // Same reasoning as the stat card, and the failure was more
-                // obvious here: the sibling cases of this switch use `.title2`
-                // and `.largeTitle`, so at an accessibility text size they grew
-                // past a fixed 56pt and the number became the smallest thing on
-                // screen — the one element whose whole job is to be read first.
-                .font(.system(size: min(150, max(56, heroNumberSize)), weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+            // Zählt von null hoch; Größe wie zuvor an Dynamic Type gebunden.
+            StoryCountUp(target: s.minutes, size: min(150, max(56, heroNumberSize)))
         case .songs:
-            if let song = s.songs.first {
-                VStack(spacing: 8) {
-                    ArtworkView(url: song.art, data: nil, side: 160)
-                        .clipShape(.rect(cornerRadius: 12, style: .continuous))
-                    Text(song.title).font(.title2.weight(.bold)).foregroundStyle(.white)
-                    Text(song.artist).foregroundStyle(.white.opacity(0.75))
-                }
-            }
+            // Platz 5 bis 1 klappen nacheinander aus der Tiefe nach vorn.
+            StoryTopFive(songs: s.songs)
         case .artists:
             if let artist = s.artists.first {
-                Text(artist.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: artist.name)
             }
         case .albums:
             if let album = s.albums.first {
-                Text(album.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: album.name)
             }
         case .genres:
             if let genre = s.genres.first {
-                Text(genre.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+                StoryHeroName(name: genre.name)
             }
         case .habits:
             VStack(alignment: .leading, spacing: 8) {
@@ -941,6 +1025,8 @@ private struct ReplayShareSheet: View {
                 } else {
                     ProgressView()
                 }
+                // Der ganze Rückblick als kurzes Video zum Teilen.
+                ReplayVideoShareButton(model: item.model)
                 Spacer()
             }
             .navigationTitle("Share")
@@ -965,7 +1051,7 @@ private struct ReplayShareSheet: View {
             .frame(width: 1080, height: 1920)
         let renderer = ImageRenderer(content: poster)
         renderer.scale = 1
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("bitchord-replay.png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("redbit-replay.png")
         #if os(iOS)
         guard let img = renderer.uiImage, let data = img.pngData() else { return nil }
         try? data.write(to: url)
@@ -1014,7 +1100,7 @@ private struct ReplayPosterView: View {
                 // 300pt one because someone set their text large. It is a rendered
                 // artefact, like a chart's axis labels, not interface text.
                 VStack(alignment: .leading, spacing: 16 * k) {
-                    Text("BITCHORD REPLAY")
+                    Text("RED BIT REPLAY")
                         .scaledFont(size: 30 * k, weight: .bold)
                         .tracking(2 * k)
                         .foregroundStyle(.white.opacity(0.7))

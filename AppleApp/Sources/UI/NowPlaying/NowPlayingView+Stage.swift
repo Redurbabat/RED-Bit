@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 import AVKit
 import CoreImage
@@ -13,15 +13,30 @@ import AppKit
 
 // The stage: artwork or lyrics, the side panel, and the playback deck.
 extension NowPlayingView {
+    /// Takt der Lyrics-Bühne; siehe die Begründung am iPhone-Pfad unten.
+    /// 60 Bilder pro Sekunde, im Energiesparmodus 30 (siehe `PowerState`).
+    static var lyricsFrameInterval: Double { PowerState.shared.lyricsFrameInterval }
+
     var desktopLyricsPane: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: !controller.isPlaying)) { timeline in
+        TimelineView(.animation(minimumInterval: NowPlayingView.lyricsFrameInterval, paused: !controller.isPlaying)) { timeline in
             if lyricsConstellation, LyricsConstellationView.isAvailable(lines: controller.displayedLyrics) {
                 LyricsConstellationView(
                     lines: controller.displayedLyrics,
                     position: controller.livePosition(at: timeline.date),
                     offsetMs: lyricsOffsetMs,
-                    onClose: { lyricsConstellation = false }
+                    onClose: { lyricsConstellation = false },
+                    duration: controller.duration,
+                    onSave: {
+                        guard let current = controller.current else { return }
+                        ConstellationCollectionStore.shared.save(
+                            trackKey: current.videoId ?? current.id,
+                            title: current.title,
+                            artist: current.artist,
+                            lines: controller.displayedLyrics
+                        )
+                    }
                 )
+                .id(controller.current?.id)
             } else {
             LyricsPane(
                 lines: controller.displayedLyrics,
@@ -108,7 +123,10 @@ extension NowPlayingView {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if pane == .main {
+                // Über dem Vollbild-Cover/Video entfällt der schwebende Knopf:
+                // Die Bogensteuerung darunter hat denselben Warteschlangen-Knopf,
+                // und oben lag er über dem Kopf „Wiedergabe von …“.
+                if pane == .main && !(hero && !dynamicTypeSize.isAccessibilitySize) {
                     GlassQueuePortal {
                         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { pane = .queue }
                     }
@@ -166,6 +184,7 @@ extension NowPlayingView {
                     canvasURL: controller.canvasURL,
                     fallbackURL: controller.canvasFallbackURL,
                     isPlaying: controller.isPlaying,
+                    isBuffering: controller.isBuffering,
                     side: side
                 )
                 .id(controller.current?.id)
@@ -183,16 +202,23 @@ extension NowPlayingView {
                 canvasActive: !VideoPlayback.shared.showsVideo
             )
             .id(controller.current?.id)
+            .modifier(coverCarousel(width: side))
             // Hero size is the actual viewport width, independent of the
             // remaining height above the controls.
             .frame(width: side, height: side)
             .overlay(alignment: .top) {
                 if let caption = playbackOriginCaption {
+                    // Ohne den schwebenden Warteschlangen-Knopf (siehe Stage-
+                    // Overlay) steht der Kopf wieder mittig; lange Namen kürzen,
+                    // statt aus dem Bild zu laufen.
                     Text(caption)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.92))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                         .shadow(color: .black.opacity(0.55), radius: 5, y: 1)
-                        .padding(.top, 22)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 20)
                 }
             }
             .accessibilityLabel(controller.current?.title ?? "Nothing playing")
@@ -203,15 +229,37 @@ extension NowPlayingView {
                     canvasURL: controller.canvasURL,
                     fallbackURL: controller.canvasFallbackURL,
                     isPlaying: controller.isPlaying,
+                    isBuffering: controller.isBuffering,
                     canvasActive: !VideoPlayback.shared.showsVideo,
-                    side: side
+                    side: side,
+                    interactiveTilt: true
                 )
             }
+            .doubleTapLike(
+                enabled: auth.signedIn && controller.current?.videoId != nil,
+                isLiked: controller.isLiked
+            ) {
+                controller.toggleLike()
+            }
             .id(controller.current?.id)
+            .modifier(coverCarousel(width: side))
             .padding(.top, 12)
             .padding(.bottom, 20)
             .accessibilityLabel(controller.current?.title ?? "Nothing playing")
         }
+    }
+
+    /// Seitliches Wischen über das Cover wechselt den Song als 3D-Karussell.
+    func coverCarousel(width: CGFloat) -> CoverCarouselSwipe {
+        let locked = party.state.controlsLocked
+        return CoverCarouselSwipe(
+            trackID: controller.current?.id,
+            width: width,
+            canNext: controller.canPlayNext && !locked,
+            canPrevious: controller.canPlayPrevious && !locked,
+            onNext: { controller.next() },
+            onPrevious: { controller.previous() }
+        )
     }
 
     /// The selected content pane, filling the portrait stage or the requested
@@ -229,14 +277,29 @@ extension NowPlayingView {
             // from a frame clock for exactly this reason. The interpolated
             // position is still the engine's measurement; the TimelineView only
             // decides how often we ask where it has got to.
-            TimelineView(.animation(minimumInterval: nil, paused: !controller.isPlaying)) { timeline in
+            //
+            // Höchstens 60-mal pro Sekunde: Ohne Grenze baute ProMotion die ganze
+            // Lyrics-Ansicht bis zu 120-mal pro Sekunde neu. Eine Wortfüllung bleibt
+            // bei 60 Hz flüssig, und das Sternbild zeichnet ohnehin mit eigenen 60 Hz.
+            TimelineView(.animation(minimumInterval: NowPlayingView.lyricsFrameInterval, paused: !controller.isPlaying)) { timeline in
             if lyricsConstellation, LyricsConstellationView.isAvailable(lines: controller.displayedLyrics) {
                 LyricsConstellationView(
                     lines: controller.displayedLyrics,
                     position: controller.livePosition(at: timeline.date),
                     offsetMs: lyricsOffsetMs,
-                    onClose: { lyricsConstellation = false }
+                    onClose: { lyricsConstellation = false },
+                    duration: controller.duration,
+                    onSave: {
+                        guard let current = controller.current else { return }
+                        ConstellationCollectionStore.shared.save(
+                            trackKey: current.videoId ?? current.id,
+                            title: current.title,
+                            artist: current.artist,
+                            lines: controller.displayedLyrics
+                        )
+                    }
                 )
+                .id(controller.current?.id)
             } else {
             LyricsPane(
                 lines: controller.displayedLyrics,
@@ -297,7 +360,61 @@ extension NowPlayingView {
         #endif
     }
 
+    @ViewBuilder
     var deck: some View {
+        #if os(iOS)
+        if !isIPad && pane == .main && !dynamicTypeSize.isAccessibilitySize {
+            radialPortraitDeck
+        } else {
+            standardDeck
+        }
+        #else
+        standardDeck
+        #endif
+    }
+
+    #if os(iOS)
+    private var radialPortraitDeck: some View {
+        VStack(spacing: 4) {
+            Text(controller.current?.title ?? AppLanguage.localized("Not Playing"))
+                .font(.headline)
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+            ArtistCreditText(credit: controller.current?.artist ?? "", font: .subheadline,
+                             color: .white.opacity(0.7), suffix: albumSuffix)
+            if showsPlaybackStatusLine, let status = songStatusLine {
+                Button { showPipeline = true } label: { Text(status) }
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.5))
+                    .buttonStyle(.plain)
+            }
+            ArcPlaybackDeck(onLyrics: { pane = .lyrics }, onQueue: { pane = .queue }, more: moreMenu)
+            if !controller.hideVolumeBar {
+                deckVolumeRow.padding(.horizontal, 32)
+            }
+            if controller.lyricsLoading || !controller.displayedLyrics.isEmpty { currentLyricStrip }
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        // Weicher Übergang statt harter Kante: Der Verlauf beginnt über dem
+        // Deck, sodass das ausblendende Video ohne farbigen Streifen ins
+        // Dunkle läuft.
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 64)
+                Color.black.opacity(0.8)
+            }
+            .padding(.top, -64)
+            // Bis unter den Home-Balken, sonst blieb unten ein farbiger Streifen.
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
+    }
+    #endif
+
+    private var standardDeck: some View {
         VStack(spacing: 14) {
             // Credits, status and strip live on the main player only. Upstream's
             // queue screen goes Lyrics link straight to the scrubber — the song

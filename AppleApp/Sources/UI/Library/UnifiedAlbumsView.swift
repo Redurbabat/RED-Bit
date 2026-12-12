@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// The Albums row: saved albums from the signed-in library, then this
@@ -132,7 +132,7 @@ struct UnifiedAlbumsView: View {
                 .font(.title3.weight(.bold))
                 .padding(.horizontal, 24)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
-                ForEach(items) { card in
+                ForEach(items.uniquedByID()) { card in
                     ShelfCardView(card: card)
                 }
             }
@@ -167,7 +167,7 @@ struct UnifiedAlbumsView: View {
             .padding(.vertical, 8)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
     }
 
     @ViewBuilder

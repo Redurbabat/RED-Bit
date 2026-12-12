@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 import os
 #if os(iOS)
 import UIKit
@@ -110,7 +110,7 @@ extension PlaybackController {
                 // The native command discards this result if the source changed.
                 try engine.setLoudnessMeasurement(source: path, measurement: measurement)
             } catch is CancellationError { }
-            catch { NSLog("[BitChord] loudness measurement unavailable: \(error)") }
+            catch { NSLog("[RED Bit] loudness measurement unavailable: \(error)") }
         }
     }
 
@@ -327,5 +327,14 @@ extension PlaybackController {
             qs: curve.qs.map { Float($0) },
             balance: balance
         )
+    }
+
+    /// Karaoke-Stufe setzen, merken und an die Engine geben. Wirkt auf die
+    /// eigene Engine; die Dolby-Wiedergabe (AVPlayer) bleibt unverändert.
+    func setKaraokeLevel(_ level: Double) {
+        let clamped = min(max(level, 0), 1)
+        karaokeLevel = clamped
+        PlatformSettings.shared.putFloat(key: "karaoke_level", value: Float(clamped))
+        try? engine.setVocalReduction(amount: Float(clamped))
     }
 }

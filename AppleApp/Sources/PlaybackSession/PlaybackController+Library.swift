@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 import os
 #if os(iOS)
 import UIKit
@@ -15,6 +15,8 @@ extension PlaybackController {
     /// The heart in the player, for whatever is playing.
     func toggleLike() {
         guard let vid = current?.videoId else { return }
+        // Spürbare Bestätigung: kräftiger beim Liken, leiser beim Entfernen.
+        Haptics.play(isLiked ? .toggleOff : .toggleOn)
         toggleLike(videoId: vid)
     }
 
@@ -43,6 +45,15 @@ extension PlaybackController {
         return failure
     }
 
+    /// Gibt den Like-Zustand des laufenden Titels an Kontrollzentrum und Widget
+    /// weiter. Läuft nach jedem abgeschlossenen Like-Wechsel, auch nach einem
+    /// Zurücksetzen bei Fehlern.
+    func publishLikeState() {
+        syncLockScreenFeedback(force: true)
+        widgetPublisher.publish(entry: current, isPlaying: isPlaying,
+                                canNext: canPlayNext, canPrevious: canPlayPrevious, isLiked: isLiked)
+    }
+
     func rateTrack(videoId: String, status: String) async -> String? {
         let generation = PageSession.generation()
         let previous = LibraryActions.cachedLike(videoId)
@@ -64,6 +75,7 @@ extension PlaybackController {
     }
 
     func refreshAfterRating(failure: String?, sessionGeneration: Int64) {
+        publishLikeState()
         guard failure == nil, sessionGeneration == PageSession.generation() else { return }
         maybeAutoplay(force: true)
     }
@@ -118,7 +130,9 @@ extension PlaybackController {
 
     var recommendationContext: AutoplayRefreshState.Context? {
         guard effectiveAutoplayEnabled, repeatMode != .all, let current,
-              let id = youtubeVideoID(for: current), state != .stopped else { return nil }
+              let id = youtubeVideoID(for: current)
+                ?? autoplaySeeds.seed(for: current.id, sessionGeneration: PageSession.generation()),
+              state != .stopped else { return nil }
         return .init(
             source: "yt:\(id)", index: playingIndex, playbackGeneration: playGeneration,
             queueEditRevision: queueEditRevision, sessionGeneration: PageSession.generation()

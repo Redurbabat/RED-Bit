@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
@@ -24,6 +24,14 @@ extension SettingsView {
             }
             .padding(.vertical, 4)
         }
+        rows.row("Akzentfarbe", "accent", "akzent", "farbe", "colour", "color", "tint", "bordeaux") {
+            VStack(alignment: .leading, spacing: 10) {
+                SettingsLine(glyph: .theme, title: "Akzentfarbe") { EmptyView() }
+                AppAccentPicker()
+                    .padding(.leading, 41)
+            }
+            .padding(.vertical, 4)
+        }
         rows.row("Reduce Animation", "reduce motion", "animation", "gradient", "drift") {
             SettingsToggleLine(
                 glyph: .reduceMotion,
@@ -41,6 +49,11 @@ extension SettingsView {
                 isOn: $reduceBlur
             )
         }
+        #if os(iOS)
+        rows.row("Haptics", "haptics", "vibration", "feedback", "taptic") {
+            HapticsToggleLine()
+        }
+        #endif
         rows.row("Hide Home Videos", "home", "music video", "video", "feed", "listen now") {
             SettingsToggleLine(
                 glyph: .video,
@@ -48,6 +61,15 @@ extension SettingsView {
                 subtitle: "Hide music videos on Listen Now without removing them from Search",
                 isOn: $hideHomeVideos
             )
+        }
+        rows.row("Hide Listening Memories", "home", "memories", "year ago", "streak", "listen now") {
+            HideMemoriesLine()
+        }
+        rows.row("Hide New From Your Artists", "home", "new releases", "artists", "listen now") {
+            HideNewReleasesLine()
+        }
+        rows.row("Your Rows First", "home", "order", "reorder", "memories", "listen now") {
+            PersonalRowsFirstLine()
         }
         rows.row("Hide Recently Played", "home", "recents", "history", "listen now") {
             SettingsToggleLine(
@@ -208,7 +230,75 @@ extension SettingsView {
                 .padding(.vertical, 4)
             }
         }
+        #if os(iOS)
+        rows.row("Frame Rate Overlay", "fps", "frame rate", "hitch", "smooth", "performance", "measure") {
+            SettingsToggleLine(
+                glyph: .performance,
+                title: "Frame Rate Overlay",
+                subtitle: "Shows frames per second and hitches in the corner, to check how smooth RED Bit runs.",
+                isOn: $frameRateOverlay
+            )
+        }
+        #endif
     }
 
     // MARK: - Local music
+}
+
+#if os(iOS)
+/// Schalter für alle Haptik der App. Liest und schreibt denselben Wert wie
+/// `Haptics.isEnabled`, damit kein zweiter Zustand entsteht.
+private struct HapticsToggleLine: View {
+    @AppStorage(Haptics.enabledKey) private var enabled = true
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .reduceMotion,
+            title: "Haptics",
+            subtitle: "Light vibrations for likes, track changes and controls",
+            isOn: $enabled
+        )
+    }
+}
+#endif
+
+/// Blendet die Reihen aus den eigenen Hördaten auf der Startseite aus
+/// (Serie, vor einem Jahr, Mehr davon, lange nicht gehört).
+private struct HideMemoriesLine: View {
+    @AppStorage(HomeMemories.hiddenKey) private var hidden = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Hide Listening Memories",
+            subtitle: "Hides your streak, a year ago, more like this and long unplayed on Home",
+            isOn: $hidden
+        )
+    }
+}
+
+private struct HideNewReleasesLine: View {
+    @AppStorage(HomeMemories.hideNewReleasesKey) private var hidden = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Hide New From Your Artists",
+            subtitle: "Hides this year's new releases from your top artists on Home",
+            isOn: $hidden
+        )
+    }
+}
+
+private struct PersonalRowsFirstLine: View {
+    @AppStorage(HomeMemories.personalFirstKey) private var first = false
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .replay,
+            title: "Your Rows First",
+            subtitle: "Shows memories and new releases above your daily mix on Home",
+            isOn: $first
+        )
+    }
 }

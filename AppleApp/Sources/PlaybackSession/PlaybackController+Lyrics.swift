@@ -1,5 +1,5 @@
 import Foundation
-import BitChordShared
+import RedBitShared
 import os
 #if os(iOS)
 import UIKit
@@ -12,6 +12,31 @@ import AppKit
 
 // Lyrics: fetching, providers, per-track choice and alignment.
 extension PlaybackController {
+    /// Nur vorhandene Marker lesen; keine Inferenz oder Netzwerkarbeit für die
+    /// Darstellung starten. Ein Titelwechsel verwirft den alten Snapshot.
+    func cachedLyricsBeats() async -> [Double] {
+        guard let path = loadedSourcePath else { return [] }
+        let found = await Task.detached(priority: .utility) { cachedBeatTimes(path: path) }.value
+        guard !Task.isCancelled, loadedSourcePath == path else { return [] }
+        return found
+    }
+
+    /// Misst Stimmhöhe, Klangfarbe und Pegel je Liedtextwort aus der bereits
+    /// geladenen Datei (Audiozeit in Millisekunden). Streams ohne lokale Datei
+    /// werden nicht erneut geladen; dann bleibt die Liste leer.
+    func lyricVoiceShape(starts: [Swift.Int64], ends: [Swift.Int64]) async -> [ConstellationVoice] {
+        guard let path = loadedSourcePath, !path.hasPrefix("http"),
+              !starts.isEmpty, starts.count == ends.count else { return [] }
+        let found = await Task.detached(priority: .utility) {
+            lyricVoiceContour(path: path, startsMs: starts, endsMs: ends)
+        }.value
+        guard !Task.isCancelled, loadedSourcePath == path, found.count == starts.count else { return [] }
+        return found.map {
+            ConstellationVoice(energyDb: Double($0.energyDb), brightnessHz: Double($0.brightnessHz),
+                               pitchHz: Double($0.pitchHz), pitchConfidence: Double($0.pitchConfidence))
+        }
+    }
+
     func fetchLyrics(for entry: QueueEntry) {
         lyricsAlignmentTask?.cancel()
         lyricsAlignmentTask = nil
@@ -51,6 +76,12 @@ extension PlaybackController {
             return
         }
         lyricsLoading = true
+        // Offline-Vorrat: Schon einmal gefundene Zeilen erscheinen sofort, auch
+        // ohne Netz. Die Suche läuft trotzdem; ein frischer Fund ersetzt sie.
+        let cached = OfflineLyricsStore.shared.load(id: entry.id)
+        if let cached {
+            applyLyrics(cached.lines, label: cached.label, entry: entry, generation: requestGeneration)
+        }
         // Compare provider timelines with the decoded audio that is playing.
         // Queue metadata can describe a longer video upload or another edition.
         let knownDuration = duration > 0 ? duration : entry.durationSeconds
@@ -72,6 +103,18 @@ extension PlaybackController {
                     // The listener's choice outranks the race: when both the
                     // winner and the chosen source have lines, the chosen one
                     // is what this track sings.
+                    if lines.isEmpty, cached != nil {
+                        // Offline oder nichts gefunden: der Vorrat bleibt stehen.
+                        return
+                    }
+                    if !lines.isEmpty {
+                        OfflineLyricsStore.shared.save(id: entry.id, label: label, lines: lines)
+                    }
+                    if let cached, cached.lines == lines, self.lyricsProviderChoice == nil {
+                        // Gleicher Text wie im Vorrat: nicht noch einmal ausrichten.
+                        self.lyricsSourceLabel = label.isEmpty ? nil : label
+                        return
+                    }
                     let chosen = self.lyricsProviderChoice
                     if let chosen, chosen != label,
                        let chosenLines = self.lyricsProviderResults[chosen], !chosenLines.isEmpty {
@@ -110,6 +153,13 @@ extension PlaybackController {
         // The search finished either way, which is what the deck's
         // strip reads to tell "none" apart from "looking".
         attemptedLyrics = true
+        if current?.id == entry.id {
+            lyricsTranslator.runAutomaticallyIfEnabled(
+                trackId: entry.id,
+                lines: lines,
+                appLanguage: AppLanguage.locale(for: AppLanguage.identifier()).identifier
+            )
+        }
         alignFetchedLyricsIfNeeded(
             lines,
             for: entry,
@@ -125,6 +175,7 @@ extension PlaybackController {
               let entry = current else { return }
         lyricsProviderChoice = source
         Self.storeProviderChoice(source, for: entry.id)
+        OfflineLyricsStore.shared.save(id: entry.id, label: source, lines: lines)
         lyricsRequestGeneration &+= 1
         applyLyrics(lines, label: source, entry: entry, generation: lyricsRequestGeneration)
     }
@@ -199,7 +250,7 @@ extension PlaybackController {
             // badly-synced line knows whom to tell.
             self.lyricsAlignedLocally = aligned
             self.lyricsAlignmentTask = nil
-            NSLog("[BitChord] local lyric alignment %@ for %@",
+            NSLog("[RED Bit] local lyric alignment %@ for %@",
                   aligned ? "added word timings" : "found no confident word matches",
                   entry.title)
         }

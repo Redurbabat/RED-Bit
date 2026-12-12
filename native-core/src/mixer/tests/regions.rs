@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn a_voice_skips_regions_once_and_releases_its_file_reader() {
     let path =
-        std::env::temp_dir().join(format!("bitchord-voice-regions-{}.wav", std::process::id()));
+        std::env::temp_dir().join(format!("redbit-voice-regions-{}.wav", std::process::id()));
     test_wav(&path, 3.0, 440.0);
     let source = path.to_string_lossy().to_string();
     crate::playback_regions::put(
@@ -62,7 +62,7 @@ fn aac_region_cuts_advance_without_reseeking_preroll() {
         ));
         for late in [false, true] {
             let path = std::env::temp_dir().join(format!(
-                "bitchord-aac-regions-{}-{late}.m4a",
+                "redbit-aac-regions-{}-{late}.m4a",
                 std::process::id()
             ));
             std::fs::write(&path, fixture).unwrap();
@@ -159,6 +159,13 @@ fn after_song_hold_rejects_late_successors() {
     // The 8 s fixture plus the limiter's look-ahead, which drains after it.
     let lookahead = crate::sound::Protector::new(44100).delay_frames();
     drain_frames(&mut harness.consumer, &harness.buffered, 44100 * 8 + lookahead);
+    // Das Ende-Ereignis kommt aus dem Mixer-Thread; auf einem ausgelasteten
+    // CI-Rechner reichten feste 20 ms nicht. Mit Frist warten, dann gleich
+    // streng prüfen.
+    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    while harness.events.ended.lock().unwrap().is_empty() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     std::thread::sleep(Duration::from_millis(20));
     assert!(harness.events.handoffs.lock().unwrap().is_empty());
     assert_eq!(harness.events.ended.lock().unwrap().len(), 1);

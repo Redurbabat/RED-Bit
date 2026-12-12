@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 
 /// Pick a language to translate or romanise into.
 ///
@@ -69,7 +69,7 @@ struct LyricsLanguageSheet: View {
             List {
                 if showsAppDefault {
                     Button {
-                        UserDefaults.standard.set("", forKey: "translation_language")
+                        translator.remember(mode: .translate, languageCode: "")
                         if let target = appDefaultTarget {
                             translator.run(
                                 mode: .translate,
@@ -102,7 +102,7 @@ struct LyricsLanguageSheet: View {
                         Section(section.key) {
                             ForEach(section.values) { language in
                                 Button {
-                                    if mode == .translate { UserDefaults.standard.set(language.code, forKey: "translation_language") }
+                                    translator.remember(mode: mode, languageCode: language.code)
                                     translator.run(
                                         mode: mode,
                                         target: language,
@@ -135,7 +135,7 @@ struct LyricsLanguageSheet: View {
             // other searchable sheet in this app has it and where a Mac user looks
             // for it.
             .searchable(text: $search)
-            .navigationTitle(mode.title)
+            .navigationTitle(LocalizedStringKey(mode.title))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -152,97 +152,20 @@ struct LyricsLanguageSheet: View {
     }
 }
 
-/// The button that opens it, and the line that reports what came back.
-///
-/// Placed on the lyrics pane rather than in settings because it is a per-track
-/// action: the languages are the same every time, but whether a given lyric is
-/// worth romanising is not.
-struct LyricsTranslateControl: View {
-    @Bindable var translator: LyricsTranslator
-    let trackId: String
-    let lines: [LyricLineDto]
-    var onShowOriginal: () -> Void
-    var onShowTranslated: ([LyricLineDto]) -> Void
-
-    @State private var mode: LyricsTranslator.Mode?
-    @AppStorage("translation_language") private var preferredLanguage = ""
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if translator.translatedLines != nil {
-                Button("Show Original", action: onShowOriginal)
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-            }
-
-            if translator.canRomanize(lines: lines) {
-                menu(for: .romanize, symbol: LyricsTranslator.Mode.romanize.symbol)
-            }
-            menu(for: .translate, symbol: LyricsTranslator.Mode.translate.symbol)
-
-            if case .working = translator.outcome {
-                ProgressView().controlSize(.small)
-            }
-        }
-        .onAppear { translator.loadLanguages() }
-        .sheet(item: $mode) { chosen in
-            LyricsLanguageSheet(
-                translator: translator,
-                mode: chosen,
-                trackId: trackId,
-                lines: lines
-            ) { result in
-                if let result { onShowTranslated(result) }
-            }
-        }
-    }
-
-    private var preferredTarget: LyricsTranslator.Language? {
-        let code = preferredLanguage.isEmpty ? AppLanguage.locale(for: AppLanguage.identifier()).identifier : preferredLanguage
-        let languages = translator.languages(for: .translate)
-        return languages.first { $0.code.caseInsensitiveCompare(code) == .orderedSame }
-            ?? languages.first { $0.code.split(separator: "-").first == code.split(whereSeparator: { $0 == "-" || $0 == "_" }).first }
-    }
-
-    private func menu(for mode: LyricsTranslator.Mode, symbol: String) -> some View {
-        Menu {
-            if mode == .translate, let target = preferredTarget {
-                Button("Translate to \(target.name)") {
-                    translator.run(mode: .translate, target: target, trackId: trackId, lines: lines) { result in
-                        if let result { onShowTranslated(result) }
-                    }
-                }
-                Button("Choose Language…") { self.mode = mode }
-            } else {
-                Button { self.mode = mode } label: { Label(mode.title, systemImage: symbol) }
-            }
-        } label: {
-            Image(systemName: symbol)
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(mode.subtitle)
-        .accessibilityLabel(mode.title)
-    }
-}
-
 /// What the last translation did, said in one line.
 struct LyricsTranslationNote: View {
     let outcome: LyricsTranslator.Outcome
 
     var body: some View {
         if case .done(let language, let fromCache) = outcome {
-            Text(name(of: language) + (fromCache ? " · already translated" : ""))
+            doneText(language: language, fromCache: fromCache)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.10), in: Capsule())
         } else if case .alreadyInLanguage(let language) = outcome {
-            Text(language.isEmpty
-                 ? "Already in Latin script"
-                 : "Already in \(name(of: language))")
+            alreadyText(language: language)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .padding(.horizontal, 14)
@@ -261,6 +184,20 @@ struct LyricsTranslationNote: View {
     /// The endpoint's own name for a language, where we have one.
     private func name(of code: String) -> String {
         Locale.current.localizedString(forIdentifier: code) ?? code
+    }
+
+    // Literal strings, so the catalog translates them; a concatenated String would
+    // be shown as written.
+    private func doneText(language: String, fromCache: Bool) -> Text {
+        fromCache
+            ? Text("\(name(of: language)) · already translated")
+            : Text(verbatim: name(of: language))
+    }
+
+    private func alreadyText(language: String) -> Text {
+        language.isEmpty
+            ? Text("Already in Latin script")
+            : Text("Already in \(name(of: language))")
     }
 }
 

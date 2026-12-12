@@ -6,7 +6,7 @@ import AppKit
 import UIKit
 #endif
 import MediaPlayer
-import BitChordShared
+import RedBitShared
 #if os(iOS)
 // NowPlaying is an iOS 27 SDK framework; Xcode 26 must compile the MediaPlayer fallback.
 #if canImport(NowPlaying)
@@ -86,6 +86,81 @@ final class NowPlayingController {
             Task { @MainActor [weak self] in self?.onSeek?(position) }
             return .success
         })
+        installFeedbackCommands(center)
+    }
+
+    /// Sperrbildschirm, Kontrollzentrum, CarPlay und Uhr: Lieblingssong,
+    /// „Nicht mein Ding“, offline speichern, Wiederholen und Zufall.
+    /// Wo das System sie zeigt, entscheidet iOS; die Befehle selbst gelten
+    /// überall, auch für Kopfhörer- und Siri-Befehle.
+    private func installFeedbackCommands(_ center: MPRemoteCommandCenter) {
+        center.likeCommand.isEnabled = true
+        center.likeCommand.localizedTitle = String(localized: "Add to Liked Songs")
+        center.likeCommand.localizedShortTitle = String(localized: "Like")
+        handlers.append(center.likeCommand.addTarget { [weak self] _ in
+            Task { @MainActor [weak self] in self?.onLike?() }
+            return .success
+        })
+        center.dislikeCommand.isEnabled = true
+        center.dislikeCommand.localizedTitle = String(localized: "Not for me")
+        center.dislikeCommand.localizedShortTitle = String(localized: "Not for me")
+        handlers.append(center.dislikeCommand.addTarget { [weak self] _ in
+            Task { @MainActor [weak self] in self?.onDislike?() }
+            return .success
+        })
+        center.bookmarkCommand.isEnabled = true
+        center.bookmarkCommand.localizedTitle = String(localized: "Save for offline")
+        center.bookmarkCommand.localizedShortTitle = String(localized: "Save for offline")
+        handlers.append(center.bookmarkCommand.addTarget { [weak self] _ in
+            Task { @MainActor [weak self] in self?.onBookmark?() }
+            return .success
+        })
+        center.changeRepeatModeCommand.isEnabled = true
+        handlers.append(center.changeRepeatModeCommand.addTarget { [weak self] event in
+            guard let type = (event as? MPChangeRepeatModeCommandEvent)?.repeatType else {
+                return .commandFailed
+            }
+            Task { @MainActor [weak self] in self?.onRepeatMode?(type) }
+            return .success
+        })
+        center.changeShuffleModeCommand.isEnabled = true
+        handlers.append(center.changeShuffleModeCommand.addTarget { [weak self] event in
+            guard let type = (event as? MPChangeShuffleModeCommandEvent)?.shuffleType else {
+                return .commandFailed
+            }
+            Task { @MainActor [weak self] in self?.onShuffleMode?(type != .off) }
+            return .success
+        })
+    }
+
+    /// Hält Herz, Offline-Zustand, Wiederholen und Zufall auf dem
+    /// Sperrbildschirm im Gleichstand mit der App.
+    func updateFeedback(liked: Bool, disliked: Bool, saved: Bool,
+                        repeatType: MPRepeatType, shuffle: Bool) {
+#if os(iOS) && canImport(NowPlaying)
+        if #available(iOS 27, *), modern != nil { return }
+#endif
+        let center = MPRemoteCommandCenter.shared()
+        if center.likeCommand.isActive != liked {
+            center.likeCommand.isActive = liked
+            center.likeCommand.localizedTitle = liked
+                ? String(localized: "Remove from Liked Songs")
+                : String(localized: "Add to Liked Songs")
+        }
+        if center.dislikeCommand.isActive != disliked { center.dislikeCommand.isActive = disliked }
+        if center.bookmarkCommand.isActive != saved {
+            center.bookmarkCommand.isActive = saved
+            center.bookmarkCommand.localizedTitle = saved
+                ? String(localized: "Saved for offline")
+                : String(localized: "Save for offline")
+        }
+        if center.changeRepeatModeCommand.currentRepeatType != repeatType {
+            center.changeRepeatModeCommand.currentRepeatType = repeatType
+        }
+        let shuffleType: MPShuffleType = shuffle ? .items : .off
+        if center.changeShuffleModeCommand.currentShuffleType != shuffleType {
+            center.changeShuffleModeCommand.currentShuffleType = shuffleType
+        }
     }
 
     var onPlay: (() -> Void)?
@@ -97,6 +172,11 @@ final class NowPlayingController {
     var onNext: (() -> Void)?
     var onPrevious: (() -> Void)?
     var onSeek: ((Double) -> Void)?
+    var onLike: (() -> Void)?
+    var onDislike: (() -> Void)?
+    var onBookmark: (() -> Void)?
+    var onRepeatMode: ((MPRepeatType) -> Void)?
+    var onShuffleMode: ((Bool) -> Void)?
 
 #if os(iOS)
 #if canImport(NowPlaying)
@@ -334,7 +414,7 @@ final class NowPlayingController {
 @Observable
 @MainActor
 private final class ModernNowPlaying: MediaSessionRepresentable {
-    let id = "bitchord-player-\(UUID().uuidString)"
+    let id = "redbit-player-\(UUID().uuidString)"
     weak var delegate: NowPlayingController?
     var title = ""
     var artist = ""
@@ -365,7 +445,7 @@ private final class ModernNowPlaying: MediaSessionRepresentable {
         foreground: { UIApplication.shared.applicationState != .background },
         log: { message in
             PlaybackDebugLog.shared.record(message)
-            NSLog("[BitChord] %@", message)
+            NSLog("[RED Bit] %@", message)
         }
     )
 
@@ -457,7 +537,7 @@ private final class ModernNowPlaying: MediaSessionRepresentable {
         let message = "Now Playing \(event) session=\(id) content=\(contentID ?? "none") "
             + "rate=\(rate) preparing=\(preparing) appState=\(UIApplication.shared.applicationState.rawValue)"
         PlaybackDebugLog.shared.record(message)
-        NSLog("[BitChord] %@", message)
+        NSLog("[RED Bit] %@", message)
     }
 
     func prepare(id: String, title: String, artist: String, albumName: String?, duration: Double,
@@ -619,7 +699,7 @@ private final class ModernNowPlayingSession: NowPlayingSessionDriver {
                 let message = "Now Playing status session=\(self.session.id) eligible=\(eligible) "
                     + "applicationPrimary=\(applicationPrimary) systemPrimary=\(self.isSystemPrimary)"
                 PlaybackDebugLog.shared.record(message)
-                NSLog("[BitChord] %@", message)
+                NSLog("[RED Bit] %@", message)
                 // A superseded uncancellable request can steal application
                 // primary from the new session. Recover on that status edge;
                 // system prominence changes alone never trigger takeover.
@@ -643,7 +723,7 @@ private final class ModernNowPlayingSession: NowPlayingSessionDriver {
 /// container resolution and must never block the UI.
 @MainActor
 final class WidgetStatePublisher {
-    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool) {
+    func publish(entry: QueueEntry?, isPlaying: Bool, canNext: Bool, canPrevious: Bool, isLiked: Bool) {
         guard let entry else { return }
         let group = "group.com.babat.bbtbit"
         // Unprovisioned App Groups hang cfprefsd on write — skip when the
@@ -662,6 +742,7 @@ final class WidgetStatePublisher {
             defaults.set(isPlaying, forKey: "widget.playing")
             defaults.set(canNext, forKey: "widget.canNext")
             defaults.set(canPrevious, forKey: "widget.canPrevious")
+            defaults.set(isLiked, forKey: "widget.liked")
             if let artwork {
                 if let url = artworkURL {
                     try? artwork.write(to: url, options: .atomic)

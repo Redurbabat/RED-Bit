@@ -1,5 +1,5 @@
 import SwiftUI
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
@@ -85,6 +85,22 @@ extension SettingsView {
     // MARK: - Storage
 
     func buildStorageRows(_ rows: inout SettingsRows) {
+        rows.row("Private Listening", "private", "privacy", "incognito", "history", "statistics", "scrobble") {
+            PrivateListeningLine()
+        }
+        rows.row("Storage Overview", "storage", "space", "disk", "overview", "usage", "size") {
+            PushLink {
+                StorageOverviewView()
+            } label: {
+                SettingsLine(
+                    glyph: .storage,
+                    title: "Storage Overview",
+                    subtitle: "See what uses space on this device"
+                ) {
+                    EmptyView()
+                }
+            }
+        }
         rows.row("Song Cache Limit", "cache", "storage", "disk", "limit", "space", "songs", "size",
                  "clear cache", "show cache folder") {
             SettingsSliderRow(
@@ -145,6 +161,31 @@ extension SettingsView {
             }
             .buttonStyle(.plain)
         }
+        rows.row("Reload Download Artwork", "artwork", "cover", "download", "wrong", "reload", "repair") {
+            Button {
+                guard !reloadingArtwork else { return }
+                reloadingArtwork = true
+                artworkReloadNote = "Loading artwork…"
+                Task {
+                    let renewed = await DownloadStore.shared.reloadArtwork()
+                    ArtworkCache.shared.clear()
+                    await MainActor.run {
+                        reloadingArtwork = false
+                        artworkReloadNote = String(localized: "\(renewed) covers renewed")
+                    }
+                }
+            } label: {
+                SettingsLine(
+                    glyph: .clearImages,
+                    title: "Reload Download Artwork",
+                    subtitle: artworkReloadNote ?? "Fetches every download's cover fresh when a song shows the wrong one"
+                ) {
+                    if reloadingArtwork { ProgressView().controlSize(.small) }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(reloadingArtwork)
+        }
         rows.row("Clear Image Cache", "clear", "image", "artwork", "cache", "space") {
             Button {
                 ArtworkCache.shared.clear()
@@ -182,5 +223,27 @@ extension SettingsView {
             return String(format: gb == floor(gb) ? "%.0f GB" : "%.1f GB", gb)
         }
         return "\(mb) MB"
+    }
+}
+
+/// Schalter für den Privatmodus. Zeigt, bis wann er läuft; nach sechs Stunden
+/// endet er von selbst (`ListeningPrivacy`).
+private struct PrivateListeningLine: View {
+    @State private var until = ListeningPrivacy.isActive ? ListeningPrivacy.activeUntil : nil
+
+    var body: some View {
+        SettingsToggleLine(
+            glyph: .storage,
+            title: "Private Listening",
+            subtitle: until.map { String(localized: "On until \($0.formatted(date: .omitted, time: .shortened)) · nothing is counted") }
+                ?? String(localized: "Pauses statistics, history and scrobbling for six hours"),
+            isOn: Binding(
+                get: { until.map { $0 > Date() } ?? false },
+                set: { active in
+                    ListeningPrivacy.set(active)
+                    until = active ? ListeningPrivacy.activeUntil : nil
+                }
+            )
+        )
     }
 }

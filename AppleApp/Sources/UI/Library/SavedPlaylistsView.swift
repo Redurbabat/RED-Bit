@@ -4,7 +4,7 @@ import AppKit
 #else
 import UIKit
 #endif
-import BitChordShared
+import RedBitShared
 import UniformTypeIdentifiers
 
 /// A saved-collections grid straight from one signed-in library shelf
@@ -52,7 +52,7 @@ struct SavedShelfView: View {
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
-                        ForEach(items) { card in
+                        ForEach(items.uniquedByID()) { card in
                             ShelfCardView(card: card)
                         }
                     }
@@ -118,6 +118,7 @@ struct SavedPlaylistsView: View {
     @State private var showImportMessage = false
     @State private var importMessage = ""
     @State private var local = LocalLibrary.shared
+    @State private var folders = PlaylistFolderStore.shared
     @State private var m3uPlaylists: [LocalM3uPlaylist] = []
 
     private var items: [ShelfCard] {
@@ -146,11 +147,14 @@ struct SavedPlaylistsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         if auth.signedIn {
+                            // Ordner nur auf diesem Gerät; Playlists darin
+                            // erscheinen nicht noch einmal im Raster darunter.
+                            PlaylistFoldersSection(cards: items.uniquedByID())
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 16)], spacing: 20) {
                                 NewPlaylistTile {
                                     appModel.playlistPicker = PlaylistPickerRequest(videoId: "", title: "")
                                 }
-                                ForEach(items) { card in
+                                ForEach(items.uniquedByID().filter { !folders.filedIds.contains($0.id) }) { card in
                                     ShelfCardView(card: card)
                                 }
                             }
@@ -283,8 +287,7 @@ struct SavedPlaylistsView: View {
                         ImportedPlaylistDetailView(playlist: playlist)
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "music.note.list")
-                                .foregroundStyle(.secondary)
+                            PlaylistMosaic(urls: playlist.tracks.map(\.thumbnailUrl))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(playlist.title).lineLimit(1)
                                 Text("\(playlist.matchedCount) of \(playlist.tracks.count) tracks · \(playlist.sourceName)")

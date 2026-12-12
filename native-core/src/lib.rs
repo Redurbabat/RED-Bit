@@ -1,4 +1,4 @@
-//! native-core — BitChord's analyzer + playback engine behind one UniFFI boundary.
+//! native-core — RedBit's analyzer + playback engine behind one UniFFI boundary.
 //!
 //! The FFI surface (spec §2/§3.1): a narrow `PlayerEngine` object for playback
 //! control, one callback interface for engine events, and the analyzer's
@@ -12,6 +12,7 @@ pub mod analyzer;
 pub mod decode;
 pub mod diagnostics;
 pub mod eq;
+pub mod karaoke;
 pub mod metadata;
 pub mod mixer;
 pub mod playback_regions;

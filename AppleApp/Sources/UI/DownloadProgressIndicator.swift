@@ -9,7 +9,7 @@ struct DownloadProgressIndicator: View {
                 if let fraction = activity.fraction {
                     ZStack {
                         Circle().stroke(.secondary.opacity(0.25), lineWidth: 2)
-                        Circle().trim(from: 0, to: fraction).stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
+                        Circle().trim(from: 0, to: fraction).stroke(Color.appAccent, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 15, height: 15)
                     Text("\(Int(fraction * 100))%").font(.caption.monospacedDigit())
                 } else { ProgressView().controlSize(.mini) }

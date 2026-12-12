@@ -17,3 +17,13 @@ Der getrennte [SideStore-Gerätetest](IPHONE_TESTSYSTEM.md) erzeugt eine unsigni
 5. Freigabe, signierte bzw. vorgesehene Artefakte, Prüfsummen, Commit, Geräteprüfung und Status im Versionsverlauf festhalten. Frühere Feedeinträge bleiben historische Releases.
 
 Der getrennte [SideStore-Gerätetest](IPHONE_TESTSYSTEM.md) erzeugt eine unsignierte iOS-Testvariante ohne Widget und iCloud-Freigaben. Er verwendet die vorhandenen Bauskripte, veröffentlicht kein Release und ersetzt weder die Geräteabnahme noch den unveränderten Codemagic-/Release-Ablauf.
+
+## Release per Tag
+
+Ein Tag `v…` (zum Beispiel `v1.4.0`) auf einem Commit, für den „BBT-Bit
+iPhone-Testversion“ und „RED Bit macOS-App prüfen“ schon grün gelaufen sind,
+legt über `.github/workflows/release-on-tag.yml` ein GitHub-Release mit IPA und
+DMG an. Der Lauf kompiliert nichts neu, er übernimmt die vorhandenen Artefakte.
+Fehlt ein grüner Lauf oder sind die Artefakte abgelaufen, bricht er mit einer
+Erklärung ab. Die DMG bleibt nicht notarisiert, bis Apple-Zugangsdaten
+hinterlegt sind.

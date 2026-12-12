@@ -24,7 +24,7 @@ import SwiftUI
 enum Theme {
     /// The app's tint. Matches the artwork-derived accent the player uses, so
     /// chrome and content agree rather than fighting.
-    static let accent = Color.accentColor
+    static var accent: Color { Color.appAccent }
 
     // MARK: - Metrics
 
@@ -89,9 +89,11 @@ enum Motion {
     static func once(
         _ reduceMotion: Bool,
         duration: Double = 0.25,
-        curve: Animation = .easeInOut
+        curve: Animation? = nil
     ) -> Animation {
-        reduceMotion ? .easeOut(duration: 0.12) : curve
+        // Ohne eigene Kurve gilt `duration`. Eine übergebene Kurve (etwa eine
+        // Feder) bringt ihr Timing selbst mit.
+        reduceMotion ? .easeOut(duration: 0.12) : (curve ?? .easeInOut(duration: duration))
     }
 
     /// A looping animation, or `nil` under Reduce Motion.
@@ -103,11 +105,12 @@ enum Motion {
     static func loop(
         _ reduceMotion: Bool,
         duration: Double,
-        curve: Animation = .easeInOut
+        curve: Animation? = nil
     ) -> Animation? {
-        reduceMotion ? nil : curve
+        // Früher skalierte `.speed(1 / duration)` die 0,35-s-Grundkurve; ein
+        // Zyklus dauerte dadurch nur 0,35 × duration Sekunden.
+        reduceMotion ? nil : (curve ?? .easeInOut(duration: duration))
             .repeatForever(autoreverses: true)
-            .speed(1.0 / max(duration, 0.01))
     }
 }
 
@@ -170,9 +173,21 @@ extension View {
 struct ChromeGlass<S: Shape>: ViewModifier {
     let shape: S
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        glass(content)
+            // „Kontrast erhöhen“: ein klarer Rand, damit die Fläche sich vom
+            // Hintergrund abhebt. Ohne die Einstellung bleibt alles wie bisher.
+            .overlay {
+                if contrast == .increased {
+                    shape.stroke(Color.primary.opacity(0.55), lineWidth: 1)
+                }
+            }
+    }
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    private func glass(_ content: Content) -> some View {
         if reduceTransparency {
             content.background(shape.fill(Theme.Materials.opaque))
         } else if #available(iOS 26.0, macOS 26.0, *) {
@@ -278,38 +293,5 @@ extension View {
     /// instead, via `accessibilityLabel`.
     func decorative() -> some View {
         accessibilityHidden(true)
-    }
-}
-
-/// A labelled, adjustable representation for the app's custom sliders.
-///
-/// The playback scrubber and the volume sliders are hand-drawn rather than
-/// `Slider` because a native slider cannot show the Automix transition window or
-/// the mix sheen behind the playhead. That is a fair trade — but only if the
-/// custom control then *behaves* like a slider to a screen reader, which it did
-/// not: the scrubber published an `accessibilityValue` with no label and no
-/// adjustable action, so a VoiceOver user could not seek at all.
-enum AdjustableAccessibility {
-    /// Apply label, value and increment/decrement behaviour to a custom slider.
-    static func apply<V: View>(
-        to view: V,
-        label: String,
-        value: Double,
-        formatted: String,
-        increment: Double = 1,
-        decrement: Double = 5,
-        onChange: @escaping (Double) -> Void
-    ) -> some View {
-        view
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityValue(formatted)
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: onChange(value + increment)
-                case .decrement: onChange(value - decrement)
-                @unknown default: break
-                }
-            }
     }
 }
