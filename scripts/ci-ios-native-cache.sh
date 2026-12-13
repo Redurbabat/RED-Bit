@@ -13,6 +13,12 @@ export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CACHE_ROOT="${BBT_IOS_FRAMEWORK_CACHE_DIR:-$HOME/.cache/bbt-bit/ios-frameworks}"
+variant="${BBT_IOS_NATIVE_VARIANT:-device}"
+case "$variant" in
+  device) kotlin_config=release; rust_targets="aarch64-apple-darwin aarch64-apple-ios" ;;
+  simulator) kotlin_config=debug; rust_targets="aarch64-apple-darwin aarch64-apple-ios-sim"; CACHE_ROOT="$CACHE_ROOT/simulator" ;;
+  *) echo "error: unsupported BBT_IOS_NATIVE_VARIANT: $variant" >&2; exit 2 ;;
+esac
 case "$kind" in
   kotlin)
     # Das Shared-Framework enthält auch das in settings.gradle.kts eingebundene
@@ -28,7 +34,7 @@ esac
 
 fingerprint="$(
   {
-    printf 'BBT-Bit native-cache v3\nkind=%s\n' "$kind"
+    printf 'BBT-Bit native-cache v4\nkind=%s\nvariant=%s\nkotlin=%s\nrust=%s\n' "$kind" "$variant" "$kotlin_config" "$rust_targets"
     uname -m
     xcodebuild -version
     if [[ "$kind" == "kotlin" ]]; then
@@ -95,11 +101,11 @@ fi
 case "$kind" in
   kotlin)
     export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
-    CONFIG=release "$ROOT/scripts/build-shared-framework.sh"
+    CONFIG="$kotlin_config" "$ROOT/scripts/build-shared-framework.sh"
     ;;
   rust)
     # UniFFI's current bindgen reads a host macOS static library.
-    export NATIVE_TARGETS="aarch64-apple-darwin aarch64-apple-ios"
+    export NATIVE_TARGETS="$rust_targets"
     "$ROOT/scripts/build-native-core.sh"
     ;;
 esac
