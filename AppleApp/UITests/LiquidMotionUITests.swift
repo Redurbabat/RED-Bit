@@ -287,8 +287,18 @@ final class LiquidMotionUITests: XCTestCase {
                                  "Mini-player overlaps the native keyboard")
         XCTAssertFalse(pill.frame.intersects(searchField.frame),
                        "Der Mini-Player überlagert das native Suchfeld")
-        XCTAssertLessThanOrEqual(pill.frame.maxY, searchField.frame.minY + 1,
-                                 "Der Player muss oberhalb der Suchleiste liegen")
+        // Die native Suchrolle legt das Feld je nach iOS-Version unterschiedlich:
+        // iOS 26 integriert es unten in die Tab-Leiste, iOS 27 zeigt es oben mit
+        // eigenem Schließen-Knopf (auch mit `.automatic`, im Simulator 27.2 geprüft).
+        // Der Player muss in beiden Fällen auf der Tastaturseite des Felds liegen.
+        let window = app.windows.firstMatch.frame
+        if searchField.frame.midY > window.midY {
+            XCTAssertLessThanOrEqual(pill.frame.maxY, searchField.frame.minY + 1,
+                                     "Der Player muss oberhalb der unteren Suchleiste liegen")
+        } else {
+            XCTAssertGreaterThanOrEqual(pill.frame.minY, searchField.frame.maxY - 1,
+                                        "Der Player muss unterhalb der oberen Suchleiste liegen")
+        }
         XCTAssertTrue(searchField.isHittable, "Das Suchfeld ist vom Player verdeckt")
 
         // Prefer the visible localized submit key. Keyboard accessibility
