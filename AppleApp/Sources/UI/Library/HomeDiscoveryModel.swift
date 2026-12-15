@@ -98,7 +98,7 @@ import Observation
     }
 
     func seedHistory(excluding videos: Set<String> = []) {
-        let summary = ListeningStore.shared.summary(includeGenres: false).songs
+        let summary: [QueueEntry] = ListeningStore.shared.summary(includeGenres: false).songs
             .filter { HomeMixBuilder.isYouTubeID($0.id) && !videos.contains($0.id) }
             .sorted { ($0.last ?? 0) > ($1.last ?? 0) }
             .prefix(100).map {
