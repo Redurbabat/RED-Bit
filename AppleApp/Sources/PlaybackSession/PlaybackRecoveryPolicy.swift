@@ -13,6 +13,16 @@ struct PlaybackRecoveryPolicy {
         return entrySource.hasPrefix("yt:") || entrySource.hasPrefix("src:") || entrySource.hasPrefix("saavn:")
     }
 
+    /// Nur eine fehlgeschlagene Quellenauflösung/Pufferung darf bei fehlendem
+    /// Netz warten. Ein Decoder-/Ausgabefehler oder eine bewusst abgebrochene
+    /// Auswahl wird dadurch nicht als Netzwerkunterbrechung umgedeutet.
+    static func shouldWaitForNetworkAfterLoadFailure(entrySource: String,
+        connected: Bool, cancelled: Bool, ownsBufferingSelection: Bool,
+        preparingSource: Bool) -> Bool {
+        guard !connected, !cancelled, ownsBufferingSelection, preparingSource else { return false }
+        return canRecover(entrySource: entrySource, loadedSource: entrySource, origin: nil)
+    }
+
     mutating func select(_ id: String, resetAttempts: Bool) {
         if trackID != id || resetAttempts { attempts = 0 }
         trackID = id

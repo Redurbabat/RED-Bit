@@ -6,6 +6,35 @@ import Foundation
         precondition(!PlaybackRecoveryPolicy.canRecover(entrySource: "/local/song.flac", loadedSource: "/local/song.flac", origin: "local"))
         precondition(!PlaybackRecoveryPolicy.canRecover(entrySource: "yt:track", loadedSource: "/downloads/saved.flac", origin: "local"))
         precondition(PlaybackRecoveryPolicy.canRecover(entrySource: "yt:track", loadedSource: "/cache/growing", origin: "cache"))
+        for source in ["yt:track", "src:track", "saavn:track", "https://example.test/track"] {
+            precondition(PlaybackRecoveryPolicy.shouldWaitForNetworkAfterLoadFailure(
+                entrySource: source, connected: false, cancelled: false,
+                ownsBufferingSelection: true, preparingSource: true))
+        }
+        for source in ["/local/song.flac", "file:///song.flac"] {
+            precondition(!PlaybackRecoveryPolicy.shouldWaitForNetworkAfterLoadFailure(
+                entrySource: source, connected: false, cancelled: false,
+                ownsBufferingSelection: true, preparingSource: true))
+        }
+        for flags in [(true, false, true, true), (false, true, true, true),
+                      (false, false, false, true), (false, false, true, false)] {
+            precondition(!PlaybackRecoveryPolicy.shouldWaitForNetworkAfterLoadFailure(
+                entrySource: "yt:track", connected: flags.0, cancelled: flags.1,
+                ownsBufferingSelection: flags.2, preparingSource: flags.3))
+        }
+        var offlineWait = PlaybackRecoveryPolicy()
+        offlineWait.select("one", resetAttempts: true)
+        for _ in 0..<100 {
+            precondition(PlaybackRecoveryPolicy.shouldWaitForNetworkAfterLoadFailure(
+                entrySource: "yt:track", connected: false, cancelled: false,
+                ownsBufferingSelection: true, preparingSource: true))
+        }
+        precondition(offlineWait.claimRetry(position: 42, duration: 0, confirmedFailure: true))
+        offlineWait.select("one", resetAttempts: false)
+        precondition(offlineWait.claimRetry(position: 42, duration: 0, confirmedFailure: true))
+        precondition(!offlineWait.claimRetry(position: 42, duration: 0, confirmedFailure: true))
+        offlineWait.select("two", resetAttempts: false)
+        precondition(offlineWait.claimRetry(position: 0, duration: 200))
         var policy = PlaybackRecoveryPolicy()
         policy.select("one", resetAttempts: true)
         precondition(!policy.observe(position: 10, now: 0, playing: true, bufferedFrames: 0))

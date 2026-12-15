@@ -121,6 +121,7 @@ extension PlaybackController {
         let prefs = ResolvePrefs.current()
         let resume = startAt ?? 0
         let task = Task.detached(priority: .utility) {
+            var preparingSource = false
             do {
                 // In particular, after a cold restore the output task and the
                 // track resolver used to race. A quick local/cache resolve
@@ -132,10 +133,12 @@ extension PlaybackController {
                     outcome = ResolveOutcome(source: repeatedSource, leftover: nil)
                     await latencyRecorder(ProcessInfo.processInfo.systemUptime, "cached", "repeat")
                 } else {
+                    preparingSource = true
                     let selected = try await Self.resolveSource(
                         entry, prefs: prefs, freshResolution: requiresFreshResolution, latencyResolved: latencyRecorder
                     )
                     outcome = try await Self.bufferPreparedSource(selected, mediaId: entry.id)
+                    preparingSource = false
                 }
                 let stillCurrent = await MainActor.run { [weak self] in
                     self?.playGeneration == generation
@@ -240,7 +243,7 @@ extension PlaybackController {
             } catch {
                 await MainActor.run { [weak self] in
                     guard let self, self.playGeneration == generation else { return }
-                    self.loadDidFail(entry: entry, error: error)
+                    self.loadDidFail(entry: entry, error: error, preparingSource: preparingSource)
                 }
             }
         }

@@ -151,7 +151,7 @@ extension PlaybackController {
         }
     }
 
-    func loadDidFail(entry: QueueEntry, error: Error) {
+    func loadDidFail(entry: QueueEntry, error: Error, preparingSource: Bool = false) {
         let cancelled = error is CancellationError
         if let pending = pendingPlaybackLatency, pending.entryID == entry.id {
             if !cancelled {
@@ -172,6 +172,22 @@ extension PlaybackController {
         // Ersatz lädt bereit und spielt auf den nächsten Tipp, statt ungefragt.
         let heldByListener = holdAfterLoad && state == .paused
         holdAfterLoad = false
+        // Ein Netzausfall beim ersten Laden ist kein dauerhaft unspielbarer Titel.
+        // Dieselbe Auswahl und Position bleiben erhalten; erst ein tatsächlicher
+        // erneuter Load nach der Rückkehr des Netzes verbraucht Retrybudget.
+        if recoveringEntryID != entry.id,
+           PlaybackRecoveryPolicy.shouldWaitForNetworkAfterLoadFailure(
+               entrySource: entry.source,
+               connected: NetworkQuality.shared.connected,
+               cancelled: cancelled,
+               ownsBufferingSelection: state == .buffering && current?.id == entry.id
+                   && queue.indices.contains(playingIndex) && queue[playingIndex].id == entry.id,
+               preparingSource: preparingSource) {
+            recoveringEntryID = entry.id
+            deferredNetworkRecovery = (entry.id, position, playGeneration)
+            reportPlaybackFailure(.networkWait, message: "Waiting for the network to return.")
+            return
+        }
         if recoveringEntryID == entry.id, current?.id == entry.id {
             if !cancelled && retryFailedRecoveryLoad(entry: entry) { return }
             // Auch nach dem letzten fehlgeschlagenen Load muss Play an der
