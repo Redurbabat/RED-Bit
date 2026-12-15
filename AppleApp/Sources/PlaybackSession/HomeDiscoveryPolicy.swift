@@ -39,15 +39,85 @@ enum HomeDayPart: String {
     }
 }
 
+/// Lokale Signale aus dem bestehenden Abspielprotokoll. Kein Konto- oder
+/// Netzwerkzugriff in der Auswahlfunktion.
+struct HomeListeningSignal {
+    let entry: QueueEntry
+    let start: Double
+    let end: Double
+    let milliseconds: Double
+    let completed: Bool
+}
+
+struct HomeTasteProfile {
+    var artistAffinity: [String: Double] = [:]
+    var skipCounts: [String: Int] = [:]
+    var lastHeard: [String: Double] = [:]
+    var heardRecordings: Set<String> = []
+    var priorRecommendations: [String: Double] = [:]
+
+    static func learn(_ input: [HomeListeningSignal], now: Date) -> HomeTasteProfile {
+        let time = now.timeIntervalSince1970
+        let signals = Array(input.filter {
+            $0.start.isFinite && $0.end.isFinite && $0.milliseconds.isFinite &&
+            $0.start >= time - 30 * 86400 && $0.end <= time && $0.end >= $0.start &&
+            $0.milliseconds >= 5000 && HomeMixBuilder.isYouTubeID($0.entry.id)
+        }.sorted { $0.start < $1.start }.suffix(1000))
+        var profile = HomeTasteProfile()
+        for (i, signal) in signals.enumerated() {
+            let entry = signal.entry
+            profile.lastHeard[entry.id] = max(profile.lastHeard[entry.id] ?? 0, signal.end)
+            profile.heardRecordings.insert(HomeMixBuilder.recordingKey(entry))
+            let artist = HomeMixBuilder.artistKey(entry)
+            let age = max(0, time - signal.end)
+            let weight = exp(-age / (14 * 86400))
+            // Nur kurze, abgeschlossene Wechsel zählen als negatives Signal.
+            // Eine Pause, der laufende Titel oder ein Fehlstart allein nicht.
+            let next = i + 1 < signals.count ? signals[i + 1] : nil
+            let switched = next.map {
+                $0.entry.id != entry.id && $0.start >= signal.end &&
+                $0.start - signal.end <= 120
+            } ?? false
+            if !signal.completed && signal.milliseconds < 30_000 && switched {
+                profile.skipCounts[entry.id, default: 0] += 1
+                continue
+            }
+            guard signal.completed || signal.milliseconds >= 30_000, !artist.isEmpty else { continue }
+            let minutes = min(8, signal.milliseconds / 60_000)
+            profile.artistAffinity[artist, default: 0] += weight * (minutes + (signal.completed ? 1 : 0))
+        }
+        return profile
+    }
+
+    func score(_ entry: QueueEntry, now: Date) -> Double {
+        let time = now.timeIntervalSince1970
+        let affinity = artistAffinity[HomeMixBuilder.artistKey(entry), default: 0]
+        let taste = min(6, log1p(max(0, affinity)) * 2)
+        let skips = Double(min(4, skipCounts[entry.id, default: 0])) * 4
+        let recent = lastHeard[entry.id].map { max(0, 1 - max(0, time - $0) / (3 * 86400)) * 4 } ?? 0
+        let shown = priorRecommendations[entry.id].map { max(0, 1 - max(0, time - $0) / (7 * 86400)) * 5 } ?? 0
+        return taste - skips - recent - shown
+    }
+
+    static func exposure(_ old: [String: Double], adding ids: [String], now: Date) -> [String: Double] {
+        let time = now.timeIntervalSince1970
+        var result = old.filter { HomeMixBuilder.isYouTubeID($0.key) && $0.value.isFinite &&
+            $0.value <= time && $0.value >= time - 7 * 86400 }
+        for id in ids where HomeMixBuilder.isYouTubeID(id) { result[id] = time }
+        let bounded = result.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(300)
+        return Dictionary(uniqueKeysWithValues: bounded.map { ($0.key, $0.value) })
+    }
+}
+
 enum HomeMixBuilder {
     /// Die Mischung bleibt beim Lesen stabil. Nur ein bewusstes Aktualisieren
     /// dreht die Auswahl weiter; ein Timeline-Tick startet keinen neuen Mix.
     static func build(history: [QueueEntry], feed: [QueueEntry], mood: HomeMixMood,
                       date: Date, calendar: Calendar = .current, rotation: Int = 0,
-                      limit: Int = 24) -> [QueueEntry] {
+                      limit: Int = 24, taste: HomeTasteProfile = .init()) -> [QueueEntry] {
         guard limit > 0 else { return [] }
-        let known = Set(history.map(\.id))
-        let knownRecordings = Set(history.map(recordingKey))
+        let known = Set(history.map(\.id)).union(taste.lastHeard.keys)
+        let knownRecordings = Set(history.map(recordingKey)).union(taste.heardRecordings)
         let seed = "\(calendar.startOfDay(for: date).timeIntervalSince1970)-\(HomeDayPart.at(date, calendar: calendar).rawValue)"
         func ordered(_ entries: [QueueEntry]) -> [QueueEntry] {
             let sorted = entries.sorted {
@@ -87,9 +157,9 @@ enum HomeMixBuilder {
             // Bei gleicher Eignung gilt die stabile Reihenfolge. Falls möglich,
             // bekommt ein bisher seltener vertretener Künstler den Vortritt.
             let index = pool.indices.min {
-                let a = artistCounts[artistKey(pool[$0]), default: 0]
-                let b = artistCounts[artistKey(pool[$1]), default: 0]
-                return a == b ? $0 < $1 : a < b
+                let a = taste.score(pool[$0], now: date) - 3 * Double(artistCounts[artistKey(pool[$0]), default: 0])
+                let b = taste.score(pool[$1], now: date) - 3 * Double(artistCounts[artistKey(pool[$1]), default: 0])
+                return a == b ? $0 < $1 : a > b
             }!
             return pool.remove(at: index)
         }
@@ -111,7 +181,7 @@ enum HomeMixBuilder {
         return result
     }
 
-    private static func artistKey(_ entry: QueueEntry) -> String {
+    static func artistKey(_ entry: QueueEntry) -> String {
         entry.artist.trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
     }
@@ -124,7 +194,7 @@ enum HomeMixBuilder {
         value.utf8.reduce(UInt64(14695981039346656037)) { ($0 ^ UInt64($1)) &* 1099511628211 }
     }
 
-    private static func recordingKey(_ entry: QueueEntry) -> String {
+    static func recordingKey(_ entry: QueueEntry) -> String {
         (entry.title + "|" + entry.artist).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
     }
 }

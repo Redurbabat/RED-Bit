@@ -46,7 +46,31 @@ import Foundation
         assert(HomeMixBuilder.build(history: oldSongs, feed: [], mood: .curious, date: date).isEmpty)
         assert(HomeMixBuilder.build(history: [], feed: newSongs, mood: .familiar, date: date).count == 24)
         assert(HomeMixBuilder.build(history: [], feed: newSongs + newSongs, mood: .curious, date: date, limit: 100).count == 60)
-        print("BESTANDEN: Home-Filter, Tageszeit, stabile Auswahl, Modi, Video-/Aufnahme-Deduplikation, neue Anteile, Künstlerstreuung und Rotation")
+        let now = date.timeIntervalSince1970
+        let liked = QueueEntry.youtube(videoId: "track000501", title: "Liked", artist: "Favorite")
+        let skipped = QueueEntry.youtube(videoId: "track000502", title: "Skipped", artist: "Favorite")
+        let next = QueueEntry.youtube(videoId: "track000503", title: "Next", artist: "Other")
+        let unfinished = QueueEntry.youtube(videoId: "track000504", title: "Current", artist: "Other")
+        let learned = HomeTasteProfile.learn([
+            .init(entry: liked, start: now - 900, end: now - 600, milliseconds: 300_000, completed: true),
+            .init(entry: skipped, start: now - 400, end: now - 390, milliseconds: 10_000, completed: false),
+            .init(entry: next, start: now - 389, end: now - 100, milliseconds: 289_000, completed: true),
+            .init(entry: unfinished, start: now - 10, end: now, milliseconds: 10_000, completed: false)
+        ], now: date)
+        assert(learned.artistAffinity["favorite", default: 0] > 0)
+        assert(learned.skipCounts[skipped.id] == 1 && learned.skipCounts[unfinished.id] == nil)
+        assert(learned.score(liked, now: date) > learned.score(skipped, now: date))
+        let freshFavorite = QueueEntry.youtube(videoId: "track000505", title: "New Favorite", artist: "Favorite")
+        let unknown = QueueEntry.youtube(videoId: "track000506", title: "Unknown", artist: "Unknown")
+        assert(HomeMixBuilder.build(history: [], feed: [liked, unknown, freshFavorite], mood: .curious,
+            date: date, limit: 1, taste: learned).first?.id == freshFavorite.id)
+        var exposed = learned
+        exposed.priorRecommendations = HomeTasteProfile.exposure([unknown.id: now - 8 * 86400],
+            adding: [freshFavorite.id], now: date)
+        assert(exposed.priorRecommendations[unknown.id] == nil)
+        assert(exposed.score(freshFavorite, now: date) < learned.score(freshFavorite, now: date))
+        assert(HomeTasteProfile.exposure([:], adding: (1000..<1400).map { song($0).id }, now: date).count == 300)
+        print("BESTANDEN: Home-Filter, Tageszeit, stabile Auswahl, Modi, Video-/Aufnahme-Deduplikation, neue Anteile, Künstlerstreuung und Rotation, lokale Hörsignale und begrenzte Empfehlungshistorie")
 
         var registry = QueueDragRegistry()
         let ticket = registry.register(.track(song(1)), session: 1, now: 10)
@@ -147,8 +171,14 @@ import Foundation
             ShelfCard(title: "Song", videoId: song(2).id), card])]
         await model.refresh(shelves: shelves, session: PageSession.generation())
         assert(model.history.isEmpty && model.feedTracks.count == 1 && model.collections.count == 1)
+        InnertubeFeed.shared.shelves = [FeedShelf(title: "Explore", items: [ShelfCard(title: "New", videoId: song(8).id)])]
+        await model.discoverMore(session: PageSession.generation())
+        assert(model.recommendationTracks.contains { $0.id == song(8).id })
+        await model.discoverMore(session: PageSession.generation() - 1)
+        assert(model.extraTracks.count == 1)
+        InnertubeFeed.shared.shelves = []
         await model.refresh(shelves: shelves, session: PageSession.generation() - 1)
-        assert(model.feedTracks.isEmpty && model.history.isEmpty && model.collections.isEmpty)
+        assert(model.feedTracks.isEmpty && model.history.isEmpty && model.collections.isEmpty && model.extraTracks.isEmpty)
         reset([page([song(3)])]); PlaylistPinning.ids = ["VLone", "VLtwo", "VLthree"]
         await model.refresh(shelves: [], session: PageSession.generation())
         assert(model.pins.count == 2 && model.pins[0].title == "Album")

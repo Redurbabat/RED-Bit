@@ -2,7 +2,27 @@ import Foundation
 
 // Kontrollierte Netzwerk-, Konto- und Ausgabeadapter; Auswahl, Loader,
 // Request-Gates und Einfügen stammen aus den Produktionsdateien.
-@MainActor enum PageSession { static var value: Int64 = 1; static func generation() -> Int64 { value } }
+struct HomeFixturePageContext { var partition: String }
+@MainActor enum PageSession {
+    static var value: Int64 = 1
+    static func generation() -> Int64 { value }
+    static func capture() -> HomeFixturePageContext { .init(partition: "home-fixture-\(value)") }
+}
+struct HomeFixturePlayEvent: Sendable {
+    let trackId: String, title: String, artist: String
+    let art: String? = nil, album: String? = nil
+    let start: Double, end: Double, ms: Double, completed: Bool
+}
+final class PlayHistoryLog: @unchecked Sendable {
+    static let shared = PlayHistoryLog()
+    func events(from: Date, to: Date) -> [HomeFixturePlayEvent] { [] }
+}
+struct HomeFixtureFeedResult { let shelves: [FeedShelf] }
+@MainActor final class InnertubeFeed {
+    static let shared = InnertubeFeed()
+    var shelves: [FeedShelf] = []
+    func explore() async throws -> HomeFixtureFeedResult { .init(shelves: shelves) }
+}
 @MainActor final class NetworkQuality { static let shared = NetworkQuality(); var connected = true }
 @MainActor final class PartyStore { static let shared = PartyStore(); var inParty = false }
 @MainActor final class DownloadStore { static let shared = DownloadStore() }
@@ -37,6 +57,7 @@ struct DetailPageModel {
     var onPage: (() -> Void)?
     var calls = 0
     func browse(browseId: String) async throws -> DetailPageModel { try await take() }
+    func browseArtist(browseId: String) async throws -> DetailPageModel { try await take() }
     func more(token: String) async throws -> DetailPageModel { try await take() }
     private func take() async throws -> DetailPageModel {
         calls += 1

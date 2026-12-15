@@ -151,6 +151,9 @@ struct HomeView: View {
     private func refreshRecommendations() async {
         let generation = PageSession.generation()
         let epoch = auth.sessionEpoch
+        let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
+        discovery.rememberMix(HomeMixBuilder.build(history: discovery.history, feed: discovery.recommendationTracks,
+            mood: mood, date: .now, rotation: discovery.mixRotation, taste: discovery.taste), session: generation)
         await loadFeed(force: true)
         guard !Task.isCancelled, PageSession.generation() == generation, auth.sessionEpoch == epoch else { return }
         discovery.seedHistory()
@@ -169,6 +172,8 @@ struct HomeView: View {
             guard candidates.count < 48 else { break }
             await feed.loadMore()
         }
+        guard !Task.isCancelled, PageSession.generation() == generation, auth.sessionEpoch == epoch else { return }
+        await discovery.discoverMore(session: generation)
     }
 
     @ViewBuilder
@@ -209,8 +214,8 @@ struct HomeView: View {
                     TimelineView(.periodic(from: .now, by: 60)) { timeline in
                         let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
                         let title = HomeDayPart.at(timeline.date).title
-                        let entries = HomeMixBuilder.build(history: discovery.history, feed: discovery.feedTracks,
-                            mood: mood, date: timeline.date, rotation: discovery.mixRotation)
+                        let entries = HomeMixBuilder.build(history: discovery.history, feed: discovery.recommendationTracks,
+                            mood: mood, date: timeline.date, rotation: discovery.mixRotation, taste: discovery.taste)
                         VStack(alignment: .leading, spacing: 26) {
                             HomeDiscoveryDashboard(model: discovery, mix: entries, mixTitle: title)
                             HomeDayMixSection(entries: entries, title: title, mood: mixMood)
