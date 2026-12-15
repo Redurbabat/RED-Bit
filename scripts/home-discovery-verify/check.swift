@@ -64,6 +64,16 @@ import Foundation
         let unknown = QueueEntry.youtube(videoId: "track000506", title: "Unknown", artist: "Unknown")
         assert(HomeMixBuilder.build(history: [], feed: [liked, unknown, freshFavorite], mood: .curious,
             date: date, limit: 1, taste: learned).first?.id == freshFavorite.id)
+        // Exakte Abnahme der beiden zeitlich abklingenden Abwertungen.
+        var decay = HomeTasteProfile()
+        decay.lastHeard[unknown.id] = now
+        decay.priorRecommendations[unknown.id] = now
+        assert(abs(decay.score(unknown, now: date) + 9.0) < 0.0001)
+        assert(abs(decay.score(unknown, now: date.addingTimeInterval(1.5 * 86400)) + (2.0 + 5.0 * (1.0 - 1.5 / 7.0))) < 0.0001)
+        assert(abs(decay.score(unknown, now: date.addingTimeInterval(7 * 86400))) < 0.0001)
+        decay.lastHeard[unknown.id] = .nan
+        decay.priorRecommendations[unknown.id] = .infinity
+        assert(decay.score(unknown, now: date) == 0)
         var exposed = learned
         exposed.priorRecommendations = HomeTasteProfile.exposure([unknown.id: now - 8 * 86400],
             adding: [freshFavorite.id], now: date)

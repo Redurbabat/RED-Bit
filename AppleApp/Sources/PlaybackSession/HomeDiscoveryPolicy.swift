@@ -94,9 +94,19 @@ struct HomeTasteProfile {
         let affinity = artistAffinity[HomeMixBuilder.artistKey(entry), default: 0]
         let taste = min(6, log1p(max(0, affinity)) * 2)
         let skips = Double(min(4, skipCounts[entry.id, default: 0])) * 4
-        let recent = lastHeard[entry.id].map { max(0, 1 - max(0, time - $0) / (3 * 86400)) * 4 } ?? 0
-        let shown = priorRecommendations[entry.id].map { max(0, 1 - max(0, time - $0) / (7 * 86400)) * 5 } ?? 0
+        let recent = Self.decayingPenalty(since: lastHeard[entry.id], time: time,
+                                          duration: 259_200.0, strength: 4.0)
+        let shown = Self.decayingPenalty(since: priorRecommendations[entry.id], time: time,
+                                         duration: 604_800.0, strength: 5.0)
         return taste - skips - recent - shown
+    }
+
+    private static func decayingPenalty(since timestamp: Double?, time: Double,
+                                        duration: Double, strength: Double) -> Double {
+        guard let timestamp, timestamp.isFinite else { return 0 }
+        let elapsed: Double = max(0.0, time - timestamp)
+        let remaining: Double = max(0.0, 1.0 - elapsed / duration)
+        return remaining * strength
     }
 
     static func exposure(_ old: [String: Double], adding ids: [String], now: Date) -> [String: Double] {
