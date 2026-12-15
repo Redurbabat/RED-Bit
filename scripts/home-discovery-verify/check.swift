@@ -98,6 +98,18 @@ import Foundation
         precondition(HomeMusicPreferences.load(Data("bad".utf8)) == .init())
         precondition(HomeMusicLanguage.fromLyrics("Hello hello") == nil)
         precondition(HomeMusicGenre.fromArtistTags(["Hip-Hop", "jazz", "unknown"]) == [.rap, .jazz])
+        // Synthetic, original language fixtures; no third-party lyrics.
+        let kurmanji = "Ez ji te re dibêjim ku ez dixwazim bi te re bim. Hûn hevalên min in. Ez xwe dibînim di xewn û evîn de."
+        let sorani = "تۆ خۆشەویستم من لە دڵم دەڵێم ئێمە هەموو ڕۆژ بە خۆشەویستی دەژین من تۆ دەبینم و دەگەڕێم بۆ تۆ"
+        let turkish = "Ben seni çok seviyorum sevgilim. Gözlerin benim kalbim için bir dünya. Seni özlüyorum ve yarın sana geliyorum. Ben seni unutamam."
+        precondition(HomeMusicLanguage.fromLyrics(kurmanji) == .kurdish)
+        precondition(HomeMusicLanguage.fromLyrics(sorani) == .kurdish)
+        precondition(HomeMusicLanguage.fromLyrics(turkish) == .turkish)
+        precondition(HomeMusicLanguage.fromLyrics(kurmanji + " " + turkish) == nil)
+        precondition(HomeMusicLanguage.fromLyrics("ez ez ez ez ez ez ez ez ez ez ez ez") == nil)
+        precondition(HomeMusicLanguage.fromLyrics("Kurdish music Turkish pop") == nil)
+        precondition(HomeMusicLanguage.fromLyrics("من به خانه می‌روم و امروز هوا خوب است. او دوست من است و ما در این شهر زندگی می‌کنیم. من می‌خواهم فردا به بازار بروم.") != .kurdish)
+        precondition(HomeMusicLanguage.fromLyrics("أنا أحب الحياة وأذهب إلى البيت في المساء. نحن نعيش في هذه المدينة ونحب أن نلتقي بالأصدقاء في كل يوم جميل.") != .kurdish)
         var decay = HomeTasteProfile()
         decay.lastHeard[unknown.id] = now
         decay.priorRecommendations[unknown.id] = now

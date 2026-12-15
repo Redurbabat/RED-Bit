@@ -65,7 +65,7 @@ struct HomeMusicFilterSheet: View {
                     }
                 }
                 Section {
-                    Text("Mehrfachauswahl möglich. Sprache und Musikrichtung werden kombiniert. Unbekannte Titel bleiben ausgeblendet. Sprachhinweise stammen aus gespeicherten Songtexten; Genres aus vorhandenen Künstler-Tags. Beides kann ungenau sein. Kurdisch, Workout und weitere fehlende Angaben kannst du selbst zuordnen.")
+                    Text("Mehrfachauswahl möglich. Sprache und Musikrichtung werden kombiniert. Unbekannte Titel bleiben ausgeblendet. Sprachhinweise stammen aus gespeicherten Songtexten; Genres aus vorhandenen Künstler-Tags. Beides kann ungenau sein. Kurmandschi, Sorani und Türkisch werden zusätzlich anhand lokaler Sprachmerkmale geschätzt. Unsichere oder fehlende Angaben kannst du selbst zuordnen.")
                         .font(.footnote).foregroundStyle(.secondary)
                     if scanning { ProgressView("Vorhandene Musikdaten prüfen …") }
                 }
