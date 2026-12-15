@@ -65,6 +65,20 @@ import Foundation
         assert(HomeMixBuilder.build(history: [], feed: [liked, unknown, freshFavorite], mood: .curious,
             date: date, limit: 1, taste: learned).first?.id == freshFavorite.id)
         // Exakte Abnahme der beiden zeitlich abklingenden Abwertungen.
+        // Tageszeit darf bei gleichen allgemeinen Vorlieben die Auswahl verbessern.
+        var context = HomeTasteProfile()
+        context.artistAffinity = ["favorite": 4, "unknown": 4]
+        context.dayPartAffinity = [.morning: ["favorite": 4], .evening: ["unknown": 4]]
+        let morning = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: date)!
+        assert(context.score(freshFavorite, now: morning, calendar: calendar) > context.score(unknown, now: morning, calendar: calendar))
+        assert(context.score(unknown, now: date, calendar: calendar) > context.score(freshFavorite, now: date, calendar: calendar))
+        assert(HomeMixBuilder.build(history: [], feed: [freshFavorite, unknown], mood: .curious,
+            date: morning, calendar: calendar, limit: 1, taste: context).first?.id == freshFavorite.id)
+        let learnedContext = HomeTasteProfile.learn([
+            .init(entry: liked, start: morning.timeIntervalSince1970 - 300, end: morning.timeIntervalSince1970,
+                  milliseconds: 300_000, completed: true)
+        ], now: date, calendar: calendar)
+        assert(learnedContext.dayPartAffinity[.morning]?["favorite"] ?? 0 > 0)
         var decay = HomeTasteProfile()
         decay.lastHeard[unknown.id] = now
         decay.priorRecommendations[unknown.id] = now
