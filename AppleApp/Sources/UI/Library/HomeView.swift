@@ -30,6 +30,82 @@ struct HomeView: View {
     @AppStorage("redbit.home.media_filter") private var mediaFilterRaw = HomeMediaFilter.all.rawValue
     @AppStorage("redbit.home.mix_mood") private var mixMoodRaw = HomeMixMood.balanced.rawValue
     @State private var discovery = HomeDiscoveryModel()
+    @State private var musicPreferences = HomeMusicPreferences()
+    @State private var musicEstimates: [String: HomeMusicTags] = [:]
+    @State private var filterPartition: String?
+    @State private var musicFilterPresented = false
+    @State private var scanningMusic = false
+    @State private var scanRequest = UUID()
+
+    private struct MusicScanKey: Hashable {
+        let partition: String?
+        let ids: [String]
+        let enabled: Bool
+    }
+    private var musicPreferenceBinding: Binding<HomeMusicPreferences> {
+        let partition = filterPartition
+        return Binding(get: { musicPreferences }, set: { value in
+            guard let partition, partition == filterPartition, partition == PageSession.capture().partition else { return }
+            musicPreferences = value
+            persistMusicPreferences(value)
+        })
+    }
+    private var musicFilter: HomeMusicFilter { musicPreferences.filter }
+    private func musicIncludes(_ id: String) -> Bool {
+        musicFilter.includes(musicPreferences.tags(for: id, estimates: musicEstimates))
+    }
+    private func preferencesKey(_ partition: String) -> String { "redbit.home.music_filter.v1." + partition }
+    private func restoreMusicPreferences() {
+        musicFilterPresented = false
+        scanRequest = UUID(); scanningMusic = false; musicEstimates = [:]
+        let partition = PageSession.capture().partition
+        filterPartition = partition
+        musicPreferences = HomeMusicPreferences.load(UserDefaults.standard.data(forKey: preferencesKey(partition)))
+    }
+    private func persistMusicPreferences(_ value: HomeMusicPreferences) {
+        guard let partition = filterPartition, partition == PageSession.capture().partition else { return }
+        if let data = try? JSONEncoder().encode(value) {
+            UserDefaults.standard.set(data, forKey: preferencesKey(partition))
+        }
+    }
+    private func musicCandidates(_ shelves: [FeedShelf]) -> [QueueEntry] {
+        let feedEntries = shelves.flatMap(\.items).compactMap { card -> QueueEntry? in
+            guard let id = card.videoId, HomeMixBuilder.isYouTubeID(id) else { return nil }
+            return .youtube(videoId: id, title: card.title, artist: card.subtitle ?? "", thumbnailUrl: card.thumbnailUrl, isVideo: card.isVideo)
+        }
+        var seen: Set<String> = []
+        return Array((discovery.history + discovery.recommendationTracks + feedEntries)
+            .filter { seen.insert($0.id).inserted }.prefix(250))
+    }
+    private func estimateMusic(_ candidates: [QueueEntry]) async {
+        let generation = PageSession.generation()
+        let request = UUID(); scanRequest = request; scanningMusic = true
+        let worker = Task.detached(priority: .utility) {
+            var values: [String: HomeMusicTags] = [:]
+            for entry in candidates {
+                if Task.isCancelled { break }
+                var tags = HomeMusicTags()
+                if let sample = OfflineLyricsStore.shared.cachedTextForLanguage(id: entry.id) {
+                    if let language = HomeMusicLanguage.fromLyrics(sample) { tags.languages.insert(language) }
+                }
+                if ArtistFacts.genresEnabled {
+                    tags.genres = HomeMusicGenre.fromArtistTags(await ArtistFacts.shared.genresFor(entry.artist))
+                }
+                if !tags.languages.isEmpty || !tags.genres.isEmpty { values[entry.id] = tags }
+            }
+            return values
+        }
+        let estimates = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
+        guard scanRequest == request, PageSession.generation() == generation else { return }
+        scanningMusic = false
+        guard !Task.isCancelled else { return }
+        musicEstimates = estimates
+    }
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Regale, die schon hereingeglitten sind. Ein Regal, das beim Scrollen neu
     /// aufgebaut wird, erscheint dann sofort statt erneut zu gleiten.
@@ -90,7 +166,7 @@ struct HomeView: View {
                     ToolbarItem(placement: .topBarTrailing) { TopBarAccountButton() }
                     #endif
                 }
-                .refreshable { await loadFeed(force: true) }
+                .refreshable { await refreshRecommendations() }
                 // Zurück in die App: Ist der Feed älter als FeedLoader.freshness,
                 // kommen frische Empfehlungen und Neuheiten statt der alten.
                 .onChange(of: scenePhase) { _, phase in
@@ -98,6 +174,7 @@ struct HomeView: View {
                     Task { await loadFeed(force: false) }
                 }
                 .task(id: auth.sessionEpoch) {
+                    restoreMusicPreferences()
                     discovery.clear(); discovery.seedHistory()
                     await loadFeed(force: false)
                     if case .failed = feed.phase {
@@ -145,6 +222,38 @@ struct HomeView: View {
         feed.noteLoaded(duringTrackId: controller.current?.id)
     }
 
+    /// Nur beim bewussten Aktualisieren: Auswahl rotieren und bei kleinem
+    /// Kandidatenpool höchstens zwei weitere vorhandene Feed-Seiten laden.
+    /// Keine neuen Dienste, kein Eingriff in Wiedergabe oder Layout.
+    private func refreshRecommendations() async {
+        let generation = PageSession.generation()
+        let epoch = auth.sessionEpoch
+        let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
+        discovery.rememberMix(HomeMixBuilder.build(history: discovery.history, feed: discovery.recommendationTracks,
+            mood: mood, date: .now, rotation: discovery.mixRotation, taste: discovery.taste)
+            .filter { musicIncludes($0.id) }, session: generation)
+        await loadFeed(force: true)
+        guard !Task.isCancelled, PageSession.generation() == generation, auth.sessionEpoch == epoch else { return }
+        discovery.seedHistory()
+        discovery.advanceMix()
+        for _ in 0..<2 {
+            guard !Task.isCancelled, PageSession.generation() == generation,
+                  auth.sessionEpoch == epoch, feed.sessionGeneration == generation,
+                  feed.refreshError == nil, feed.canLoadMore,
+                  case .loaded(let shelves) = feed.phase else { break }
+            let heard = Set(discovery.history.map(\.id))
+            let candidates = Set(shelves.flatMap(\.items).compactMap { card -> String? in
+                guard !card.isVideo, let id = card.videoId,
+                      HomeMixBuilder.isYouTubeID(id), !heard.contains(id) else { return nil }
+                return id
+            })
+            guard candidates.count < 48 else { break }
+            await feed.loadMore()
+        }
+        guard !Task.isCancelled, PageSession.generation() == generation, auth.sessionEpoch == epoch else { return }
+        await discovery.discoverMore(session: generation)
+    }
+
     @ViewBuilder
     private var content: some View {
         switch feed.phase {
@@ -163,34 +272,48 @@ struct HomeView: View {
     private func filtered(_ shelves: [FeedShelf]) -> [FeedShelf] {
         shelves.compactMap { shelf in
             if hideRecents && isRecentsShelf(shelf) { return nil }
-            let cards = shelf.items.filter { (!(hideHomeVideos || focusCalm) || !$0.isVideo) && mediaFilter.includes(video: $0.isVideo) }
+            let cards = shelf.items.filter { card in
+                (!(hideHomeVideos || focusCalm) || !card.isVideo) && mediaFilter.includes(video: card.isVideo)
+                    && (!musicFilter.isActive || (card.videoId != nil && musicIncludes(card.id)))
+            }
             return cards.isEmpty ? nil : FeedShelf(title: shelf.title, items: cards, subtitle: shelf.subtitle)
         }
     }
 
     private func homeScroll(shelves: [FeedShelf], loading: Bool = false, failure: String? = nil) -> some View {
         let visible = filtered(shelves)
+        let candidates = musicCandidates(shelves)
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 26) {
-                Picker("Inhalt", selection: $mediaFilterRaw) {
-                    ForEach(HomeMediaFilter.allCases) { Text(LocalizedStringKey($0.title)).tag($0.rawValue) }
+                HStack(spacing: 10) {
+                    Picker("Inhalt", selection: $mediaFilterRaw) {
+                        ForEach(HomeMediaFilter.allCases) { Text(LocalizedStringKey($0.title)).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("red.home.filter")
+                    HomeMusicFilterButton(active: musicFilter.isActive) { musicFilterPresented = true }
                 }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("red.home.filter")
+                if musicFilter.isActive {
+                    Text(musicFilter.summary).font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("home.music.activeSummary")
+                    Text("Nur zugeordnete Titel. Deine aktuelle Wiedergabe bleibt unverändert.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if scanningMusic { ProgressView("Musikdaten prüfen …") }
+                }
                 if !auth.signedIn { SignInBanner { auth.loginPresented = true } }
                 if mediaFilter != .videos {
-                    if personalFirst { personalRows }
+                    if personalFirst && !musicFilter.isActive { personalRows }
                     TimelineView(.periodic(from: .now, by: 60)) { timeline in
                         let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
                         let title = HomeDayPart.at(timeline.date).title
-                        let entries = HomeMixBuilder.build(history: discovery.history, feed: discovery.feedTracks,
-                            mood: mood, date: timeline.date)
+                        let entries = HomeMixBuilder.build(history: discovery.history.filter { musicIncludes($0.id) },
+                            feed: discovery.recommendationTracks.filter { musicIncludes($0.id) }, mood: mood, date: timeline.date, rotation: discovery.mixRotation, taste: discovery.taste)
                         VStack(alignment: .leading, spacing: 26) {
-                            HomeDiscoveryDashboard(model: discovery, mix: entries, mixTitle: title)
+                            if !musicFilter.isActive { HomeDiscoveryDashboard(model: discovery, mix: entries, mixTitle: title) }
                             HomeDayMixSection(entries: entries, title: title, mood: mixMood)
                         }
                     }
-                    if !personalFirst { personalRows }
+                    if !personalFirst && !musicFilter.isActive { personalRows }
                 }
                 if loading {
                     // Platzhalter in Regalform statt Drehscheibe: Die Seite
@@ -202,7 +325,7 @@ struct HomeView: View {
                 } else if visible.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(mediaFilter == .videos && hideHomeVideos ? "Videos sind in deinen Einstellungen ausgeblendet."
-                            : "Für diesen Filter sind noch keine Inhalte geladen.")
+                            : (musicFilter.isActive ? "Keine passend zugeordneten Titel. Öffne den Musikfilter, um Titel zuzuordnen." : "Für diesen Filter sind noch keine Inhalte geladen."))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if feed.canLoadMore, !(mediaFilter == .videos && hideHomeVideos) {
                             Button("Weitere Inhalte laden") { Task { await feed.loadMore() } }
@@ -221,7 +344,7 @@ struct HomeView: View {
                         }
                     }
                     .onAppear {
-                        if shelf.id == visible.last?.id { Task { await feed.loadMore() } }
+                        if !musicFilter.isActive, shelf.id == visible.last?.id { Task { await feed.loadMore() } }
                     }
                     .modifier(ShelfArrival(index: index,
                                            alreadyShown: arrivedShelves.contains(shelf.id),
@@ -237,6 +360,14 @@ struct HomeView: View {
             }
             .padding(.horizontal, 24).padding(.vertical, 20)
         }
+        .sheet(isPresented: $musicFilterPresented) {
+            HomeMusicFilterSheet(preferences: musicPreferenceBinding, tracks: candidates, estimates: musicEstimates, scanning: scanningMusic)
+        }
+        .task(id: MusicScanKey(partition: filterPartition, ids: candidates.map(\.id),
+                               enabled: musicFilterPresented || musicFilter.isActive)) {
+            guard filterPartition != nil, musicFilterPresented || musicFilter.isActive else { return }
+            await estimateMusic(candidates)
+        }
         .modifier(ExternalScrollPosition(position: scrollPosition))
         #if os(iOS)
         .modifier(DockScrollDirectionObserver())
@@ -245,7 +376,7 @@ struct HomeView: View {
             // Bei einem leeren Filter begrenzt vorblättern; weitere Seiten
             // bleiben bewusst über den sichtbaren Ladebutton erreichbar.
             for _ in 0..<3 {
-                guard !Task.isCancelled, !(mediaFilter == .videos && hideHomeVideos), case .loaded(let current) = feed.phase,
+                guard !musicFilter.isActive, !Task.isCancelled, !(mediaFilter == .videos && hideHomeVideos), case .loaded(let current) = feed.phase,
                       filtered(current).isEmpty, feed.canLoadMore, !feed.loadingMore else { return }
                 await feed.loadMore()
             }
