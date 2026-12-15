@@ -97,7 +97,7 @@ import Foundation
         precondition(HomeMusicPreferences.load(encodedPreferences) == preferences)
         precondition(HomeMusicPreferences.load(Data("bad".utf8)) == .init())
         precondition(HomeMusicLanguage.fromLyrics("Hello hello") == nil)
-        precondition(HomeMusicGenre.fromArtistTags(["Hip-Hop", "jazz", "unknown"]) == [.rap, .jazz])
+        precondition(HomeMusicGenre.fromArtistTags(["Hip-Hop", "jazz", "unknown"]) == [.rap, .hiphop, .jazz])
         // Synthetic, original language fixtures; no third-party lyrics.
         let kurmanji = "Ez ji te re dibêjim ku ez dixwazim bi te re bim. Hûn hevalên min in. Ez xwe dibînim di xewn û evîn de."
         let sorani = "تۆ خۆشەویستم من لە دڵم دەڵێم ئێمە هەموو ڕۆژ بە خۆشەویستی دەژین من تۆ دەبینم و دەگەڕێم بۆ تۆ"
@@ -110,6 +110,16 @@ import Foundation
         precondition(HomeMusicLanguage.fromLyrics("Kurdish music Turkish pop") == nil)
         precondition(HomeMusicLanguage.fromLyrics("من به خانه می‌روم و امروز هوا خوب است. او دوست من است و ما در این شهر زندگی می‌کنیم. من می‌خواهم فردا به بازار بروم.") != .kurdish)
         precondition(HomeMusicLanguage.fromLyrics("أنا أحب الحياة وأذهب إلى البيت في المساء. نحن نعيش في هذه المدينة ونحب أن نلتقي بالأصدقاء في كل يوم جميل.") != .kurdish)
+        precondition(HomeMusicLanguage.allCases.count == 38)
+        precondition(HomeMusicGenre.allCases.count == 42)
+        precondition(HomeMusicGenre.fromArtistTags(["House", "Folk", "K-Pop"]) == [.house, .traditional, .folk, .pop, .kpop])
+        var expandedPreferences = HomeMusicPreferences()
+        expandedPreferences.filter.languages = [.persian, .korean, .kurdish]
+        expandedPreferences.filter.genres = [.soundtrack, .house]
+        let expandedData = try JSONEncoder().encode(expandedPreferences)
+        precondition(HomeMusicPreferences.load(expandedData) == expandedPreferences)
+        precondition(expandedPreferences.filter.includes(.init(languages: [.korean], genres: [.house])))
+        precondition(!expandedPreferences.filter.includes(.init(languages: [.english], genres: [.house])))
         var decay = HomeTasteProfile()
         decay.lastHeard[unknown.id] = now
         decay.priorRecommendations[unknown.id] = now

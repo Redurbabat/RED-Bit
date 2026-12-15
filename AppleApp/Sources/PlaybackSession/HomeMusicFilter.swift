@@ -3,6 +3,9 @@ import NaturalLanguage
 
 enum HomeMusicLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
     case kurdish, turkish, german, english, arabic, french, spanish, instrumental
+    case persian, italian, portuguese, russian, ukrainian, dutch, greek, hindi, urdu, punjabi
+    case chinese, japanese, korean, hebrew, polish, romanian, swedish, danish, norwegian, finnish
+    case azerbaijani, armenian, georgian, albanian, bosnian, croatian, serbian, indonesian, vietnamese, thai
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -14,6 +17,36 @@ enum HomeMusicLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
         case .french: "Französisch"
         case .spanish: "Spanisch"
         case .instrumental: "Instrumental"
+        case .persian: "Persisch"
+        case .italian: "Italienisch"
+        case .portuguese: "Portugiesisch"
+        case .russian: "Russisch"
+        case .ukrainian: "Ukrainisch"
+        case .dutch: "Niederländisch"
+        case .greek: "Griechisch"
+        case .hindi: "Hindi"
+        case .urdu: "Urdu"
+        case .punjabi: "Punjabi"
+        case .chinese: "Chinesisch"
+        case .japanese: "Japanisch"
+        case .korean: "Koreanisch"
+        case .hebrew: "Hebräisch"
+        case .polish: "Polnisch"
+        case .romanian: "Rumänisch"
+        case .swedish: "Schwedisch"
+        case .danish: "Dänisch"
+        case .norwegian: "Norwegisch"
+        case .finnish: "Finnisch"
+        case .azerbaijani: "Aserbaidschanisch"
+        case .armenian: "Armenisch"
+        case .georgian: "Georgisch"
+        case .albanian: "Albanisch"
+        case .bosnian: "Bosnisch"
+        case .croatian: "Kroatisch"
+        case .serbian: "Serbisch"
+        case .indonesian: "Indonesisch"
+        case .vietnamese: "Vietnamesisch"
+        case .thai: "Thai"
         }
     }
     // Local, conservative hints, not a claim of verified sung language.
@@ -103,6 +136,36 @@ enum HomeMusicLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
         case "ar": return .arabic
         case "fr": return .french
         case "es": return .spanish
+        case "fa": return .persian
+        case "it": return .italian
+        case "pt": return .portuguese
+        case "ru": return .russian
+        case "uk": return .ukrainian
+        case "nl": return .dutch
+        case "el": return .greek
+        case "hi": return .hindi
+        case "ur": return .urdu
+        case "pa": return .punjabi
+        case "zh", "zh-Hans", "zh-Hant": return .chinese
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "he": return .hebrew
+        case "pl": return .polish
+        case "ro": return .romanian
+        case "sv": return .swedish
+        case "da": return .danish
+        case "nb", "nn", "no": return .norwegian
+        case "fi": return .finnish
+        case "az": return .azerbaijani
+        case "hy": return .armenian
+        case "ka": return .georgian
+        case "sq": return .albanian
+        case "bs": return .bosnian
+        case "hr": return .croatian
+        case "sr": return .serbian
+        case "id": return .indonesian
+        case "vi": return .vietnamese
+        case "th": return .thai
         default: return nil
         }
     }
@@ -110,6 +173,7 @@ enum HomeMusicLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
 
 enum HomeMusicGenre: String, CaseIterable, Codable, Identifiable, Sendable {
     case rap, pop, chill, workout, traditional, rock, jazz, classical, techno, party
+    case hiphop, metal, electronic, house, trance, drumBass, soul, rnb, blues, country, reggae, reggaeton, latin, afrobeats, folk, indie, punk, soundtrack, ambient, lofi, acoustic, dance, kpop, jpop, arabesque, kurdishFolk, turkishFolk, romantic, sad, focus, sleep, phonk
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -123,10 +187,42 @@ enum HomeMusicGenre: String, CaseIterable, Codable, Identifiable, Sendable {
         case .classical: "Klassik"
         case .techno: "Techno"
         case .party: "Party"
+        case .hiphop: "Hip-Hop"
+        case .metal: "Metal"
+        case .electronic: "Electronic"
+        case .house: "House"
+        case .trance: "Trance"
+        case .drumBass: "Drum & Bass"
+        case .soul: "Soul"
+        case .rnb: "R&B"
+        case .blues: "Blues"
+        case .country: "Country"
+        case .reggae: "Reggae"
+        case .reggaeton: "Reggaeton"
+        case .latin: "Latin"
+        case .afrobeats: "Afrobeats"
+        case .folk: "Folk"
+        case .indie: "Indie"
+        case .punk: "Punk"
+        case .soundtrack: "Filmmusik"
+        case .ambient: "Ambient"
+        case .lofi: "Lo-Fi"
+        case .acoustic: "Akustik"
+        case .dance: "Dance"
+        case .kpop: "K-Pop"
+        case .jpop: "J-Pop"
+        case .arabesque: "Arabesk"
+        case .kurdishFolk: "Kurdische Volksmusik"
+        case .turkishFolk: "Türkische Volksmusik"
+        case .romantic: "Romantisch"
+        case .sad: "Traurig"
+        case .focus: "Fokus"
+        case .sleep: "Schlafen"
+        case .phonk: "Phonk"
         }
     }
     static func fromArtistTags(_ tags: [String]) -> Set<Self> {
-        Set(tags.compactMap { tag in
+        let base: Set<Self> = Set(tags.compactMap { tag in
             switch tag.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) {
             case "rap", "hip-hop", "hip hop", "trap", "drill": return .rap
             case "pop", "indie pop", "synthpop", "k-pop", "j-pop": return .pop
@@ -139,6 +235,38 @@ enum HomeMusicGenre: String, CaseIterable, Codable, Identifiable, Sendable {
             default: return nil
             }
         })
+        var result = base
+        for tag in tags.map({ $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }) {
+            switch tag {
+            case "hip-hop", "hip hop": result.insert(.hiphop)
+            case "folk": result.insert(.folk)
+            case "metal", "heavy metal", "death metal", "black metal", "metalcore": result.insert(.metal)
+            case "electronic", "edm", "electronica": result.insert(.electronic)
+            case "house", "deep house": result.insert(.house)
+            case "trance": result.insert(.trance)
+            case "drum & bass": result.insert(.drumBass)
+            case "soul": result.insert(.soul)
+            case "r&b": result.insert(.rnb)
+            case "blues": result.insert(.blues)
+            case "country": result.insert(.country)
+            case "reggae", "ska": result.insert(.reggae)
+            case "reggaeton": result.insert(.reggaeton)
+            case "latin", "salsa", "bossa nova": result.insert(.latin)
+            case "afrobeats", "afrobeat": result.insert(.afrobeats)
+            case "indie", "indie pop", "indie rock": result.insert(.indie)
+            case "punk", "punk rock": result.insert(.punk)
+            case "soundtrack": result.insert(.soundtrack)
+            case "ambient": result.insert(.ambient)
+            case "lo-fi": result.insert(.lofi)
+            case "acoustic": result.insert(.acoustic)
+            case "disco", "dancehall": result.insert(.dance)
+            case "k-pop": result.insert(.kpop)
+            case "j-pop": result.insert(.jpop)
+            case "phonk": result.insert(.phonk)
+            default: break
+            }
+        }
+        return result
     }
 }
 
