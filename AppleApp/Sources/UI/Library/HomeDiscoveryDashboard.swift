@@ -144,8 +144,8 @@ struct HomeDiscoveryDashboard: View {
             return QuickMix(title: "Zufallsmix", context: "Zufallsmix", symbol: "shuffle",
                             entries: entries, shuffle: true, identifier: "red.home.quick.shuffle")
         }
-        let heard = Set(model.history.map(\.id))
-        let entries = Array(model.feedTracks.filter { !heard.contains($0.id) }.uniquedByID().prefix(50))
+        let entries = HomeMixBuilder.build(history: model.history, feed: model.feedTracks,
+            mood: .curious, date: .now, rotation: model.mixRotation, limit: 50)
         guard entries.count >= 3 else { return nil }
         return QuickMix(title: "Neu für dich", context: "Neu für dich", symbol: "sparkles",
                         entries: entries, shuffle: false, identifier: "red.home.quick.fresh")

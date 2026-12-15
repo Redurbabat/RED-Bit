@@ -8,9 +8,12 @@ import Observation
     private(set) var collections: [ShelfCard] = []
     private(set) var pinsLoading = false
     private var requestID = UUID()
+    private(set) var mixRotation = 0
+
+    func advanceMix() { mixRotation = (mixRotation + 1) % 1_000_000 }
 
     func clear() {
-        requestID = UUID(); pins = []; history = []; feedTracks = []; collections = []; pinsLoading = false
+        requestID = UUID(); pins = []; history = []; feedTracks = []; collections = []; pinsLoading = false; mixRotation = 0
     }
 
     func seedHistory(excluding videos: Set<String> = []) {

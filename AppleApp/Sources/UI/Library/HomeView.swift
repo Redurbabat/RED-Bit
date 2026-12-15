@@ -90,7 +90,7 @@ struct HomeView: View {
                     ToolbarItem(placement: .topBarTrailing) { TopBarAccountButton() }
                     #endif
                 }
-                .refreshable { await loadFeed(force: true) }
+                .refreshable { await refreshRecommendations() }
                 // Zurück in die App: Ist der Feed älter als FeedLoader.freshness,
                 // kommen frische Empfehlungen und Neuheiten statt der alten.
                 .onChange(of: scenePhase) { _, phase in
@@ -145,6 +145,32 @@ struct HomeView: View {
         feed.noteLoaded(duringTrackId: controller.current?.id)
     }
 
+    /// Nur beim bewussten Aktualisieren: Auswahl rotieren und bei kleinem
+    /// Kandidatenpool höchstens zwei weitere vorhandene Feed-Seiten laden.
+    /// Keine neuen Dienste, kein Eingriff in Wiedergabe oder Layout.
+    private func refreshRecommendations() async {
+        let generation = PageSession.generation()
+        let epoch = auth.sessionEpoch
+        await loadFeed(force: true)
+        guard !Task.isCancelled, PageSession.generation() == generation, auth.sessionEpoch == epoch else { return }
+        discovery.seedHistory()
+        discovery.advanceMix()
+        for _ in 0..<2 {
+            guard !Task.isCancelled, PageSession.generation() == generation,
+                  auth.sessionEpoch == epoch, feed.sessionGeneration == generation,
+                  feed.refreshError == nil, feed.canLoadMore,
+                  case .loaded(let shelves) = feed.phase else { break }
+            let heard = Set(discovery.history.map(\.id))
+            let candidates = Set(shelves.flatMap(\.items).compactMap { card -> String? in
+                guard !card.isVideo, let id = card.videoId,
+                      HomeMixBuilder.isYouTubeID(id), !heard.contains(id) else { return nil }
+                return id
+            })
+            guard candidates.count < 48 else { break }
+            await feed.loadMore()
+        }
+    }
+
     @ViewBuilder
     private var content: some View {
         switch feed.phase {
@@ -184,7 +210,7 @@ struct HomeView: View {
                         let mood = focusCalm ? HomeMixMood.familiar : (HomeMixMood(rawValue: mixMoodRaw) ?? .balanced)
                         let title = HomeDayPart.at(timeline.date).title
                         let entries = HomeMixBuilder.build(history: discovery.history, feed: discovery.feedTracks,
-                            mood: mood, date: timeline.date)
+                            mood: mood, date: timeline.date, rotation: discovery.mixRotation)
                         VStack(alignment: .leading, spacing: 26) {
                             HomeDiscoveryDashboard(model: discovery, mix: entries, mixTitle: title)
                             HomeDayMixSection(entries: entries, title: title, mood: mixMood)

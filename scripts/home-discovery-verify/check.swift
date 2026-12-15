@@ -24,7 +24,29 @@ import Foundation
         assert(HomeMixBuilder.build(history: [], feed: [], mood: .familiar, date: date).isEmpty)
         assert(HomeMixBuilder.build(history: history, feed: feed, mood: .balanced, date: date, limit: 0).isEmpty)
         assert(HomeMixBuilder.build(history: history, feed: feed, mood: .balanced, date: date, limit: 2).count == 2)
-        print("BESTANDEN: Home-Filter, Tageszeit, stabile Auswahl, Modi, Video-/Aufnahme-Deduplikation und leere Daten")
+        let oldSongs = (10..<40).map { song($0) }
+        let newSongs = (40..<100).map { index in
+            QueueEntry.youtube(videoId: String(format: "track%06d", index), title: "Song \(index)", artist: "Artist \(index % 6)")
+        }
+        let oldIDs = Set(oldSongs.map(\.id))
+        let varied = HomeMixBuilder.build(history: oldSongs, feed: newSongs, mood: .balanced,
+            date: date, calendar: calendar, limit: 24)
+        assert(varied.count == 24 && varied.filter { !oldIDs.contains($0.id) }.count == 17)
+        let familiarMix = HomeMixBuilder.build(history: oldSongs, feed: newSongs, mood: .familiar,
+            date: date, calendar: calendar, limit: 24)
+        assert(familiarMix.filter { !oldIDs.contains($0.id) }.count == 8)
+        let rotated = HomeMixBuilder.build(history: oldSongs, feed: newSongs, mood: .balanced,
+            date: date, calendar: calendar, rotation: 1, limit: 24)
+        assert(rotated.map(\.id) != varied.map(\.id))
+        let newOnly = HomeMixBuilder.build(history: oldSongs, feed: newSongs, mood: .curious,
+            date: date, calendar: calendar, limit: 6)
+        assert(Set(newOnly.map(\.artist)).count == 6)
+        let scarce = HomeMixBuilder.build(history: oldSongs, feed: [], mood: .balanced, date: date, limit: 24)
+        assert(scarce.count == 24 && Set(scarce.map(\.id)).count == 24)
+        assert(HomeMixBuilder.build(history: oldSongs, feed: [], mood: .curious, date: date).isEmpty)
+        assert(HomeMixBuilder.build(history: [], feed: newSongs, mood: .familiar, date: date).count == 24)
+        assert(HomeMixBuilder.build(history: [], feed: newSongs + newSongs, mood: .curious, date: date, limit: 100).count == 60)
+        print("BESTANDEN: Home-Filter, Tageszeit, stabile Auswahl, Modi, Video-/Aufnahme-Deduplikation, neue Anteile, Künstlerstreuung und Rotation")
 
         var registry = QueueDragRegistry()
         let ticket = registry.register(.track(song(1)), session: 1, now: 10)
@@ -117,6 +139,8 @@ import Foundation
         await peek.load(card)
         if case .loaded = peek.phase { assertionFailure("Fremde Kontoantwort übernommen") }
         let model = HomeDiscoveryModel()
+        model.advanceMix(); assert(model.mixRotation == 1)
+        model.clear(); assert(model.mixRotation == 0)
         reset([]); PlaylistPinning.ids = []
         ListeningStore.shared.songs = [.init(id: song(1).id, title: "History", artist: "Artist", last: 10)]
         let shelves = [FeedShelf(title: "Feed", items: [ShelfCard(title: "Video", videoId: song(1).id, isVideo: true),
