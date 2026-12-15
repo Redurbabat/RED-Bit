@@ -26,6 +26,7 @@ sources=(
   AppleApp/Sources/App/AppTestEvidence.swift
   AppleApp/Sources/PlaybackSession/QueueEntry.swift
   AppleApp/Sources/PlaybackSession/HomeDiscoveryPolicy.swift
+  AppleApp/Sources/PlaybackSession/HomeMusicFilter.swift
   AppleApp/Sources/PlaybackSession/QueueDragRegistry.swift
   AppleApp/Sources/PlaybackSession/QueueNextAction.swift
   "$check_dir/Models.swift" "$check_dir/Targets.swift" "$check_dir/Adapters.swift"

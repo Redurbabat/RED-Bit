@@ -66,6 +66,14 @@ final class OfflineLyricsStore: @unchecked Sendable {
         return folder.appendingPathComponent(String(safe.prefix(120)) + ".json")
     }
 
+    /// Read original cached text for local classification without updating LRU
+    /// timestamps, converting to Kotlin objects or fetching a new lyric.
+    func cachedTextForLanguage(id: String) -> String? {
+        guard let data = try? Data(contentsOf: url(for: id)),
+              let entry = try? JSONDecoder().decode(Entry.self, from: data) else { return nil }
+        return entry.lines.prefix(160).map(\.text).joined(separator: " ")
+    }
+
     /// Liest gespeicherte Zeilen; `nil`, wenn es keine gibt.
     func load(id: String) -> (label: String, lines: [LyricLineDto])? {
         let file = url(for: id)

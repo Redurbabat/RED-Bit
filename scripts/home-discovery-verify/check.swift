@@ -79,6 +79,25 @@ import Foundation
                   milliseconds: 300_000, completed: true)
         ], now: date, calendar: calendar)
         assert(learnedContext.dayPartAffinity[.morning]?["favorite"] ?? 0 > 0)
+        var musicFilter = HomeMusicFilter()
+        precondition(musicFilter.includes(nil))
+        musicFilter.languages = [.kurdish, .turkish]
+        precondition(!musicFilter.includes(nil))
+        precondition(!musicFilter.includes(.init(languages: [.english])))
+        precondition(musicFilter.includes(.init(languages: [.kurdish])))
+        musicFilter.genres = [.rap]
+        precondition(!musicFilter.includes(.init(languages: [.kurdish])))
+        precondition(musicFilter.includes(.init(languages: [.turkish], genres: [.rap])))
+        var preferences = HomeMusicPreferences(filter: musicFilter)
+        preferences.overrides["track"] = .init(languages: [.kurdish], genres: [])
+        let tags = preferences.tags(for: "track", estimates: ["track": .init(languages: [.english], genres: [.rap])])
+        precondition(tags?.languages == [.kurdish] && tags?.genres == [])
+        precondition(!musicFilter.includes(tags))
+        let encodedPreferences = try JSONEncoder().encode(preferences)
+        precondition(HomeMusicPreferences.load(encodedPreferences) == preferences)
+        precondition(HomeMusicPreferences.load(Data("bad".utf8)) == .init())
+        precondition(HomeMusicLanguage.fromLyrics("Hello hello") == nil)
+        precondition(HomeMusicGenre.fromArtistTags(["Hip-Hop", "jazz", "unknown"]) == [.rap, .jazz])
         var decay = HomeTasteProfile()
         decay.lastHeard[unknown.id] = now
         decay.priorRecommendations[unknown.id] = now

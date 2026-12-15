@@ -37,6 +37,19 @@ struct HomeView: View {
     @State private var scanningMusic = false
     @State private var scanRequest = UUID()
 
+    private struct MusicScanKey: Hashable {
+        let partition: String?
+        let ids: [String]
+        let enabled: Bool
+    }
+    private var musicPreferenceBinding: Binding<HomeMusicPreferences> {
+        let partition = filterPartition
+        return Binding(get: { musicPreferences }, set: { value in
+            guard let partition, partition == filterPartition, partition == PageSession.capture().partition else { return }
+            musicPreferences = value
+            persistMusicPreferences(value)
+        })
+    }
     private var musicFilter: HomeMusicFilter { musicPreferences.filter }
     private func musicIncludes(_ id: String) -> Bool {
         musicFilter.includes(musicPreferences.tags(for: id, estimates: musicEstimates))
@@ -67,13 +80,12 @@ struct HomeView: View {
     private func estimateMusic(_ candidates: [QueueEntry]) async {
         let generation = PageSession.generation()
         let request = UUID(); scanRequest = request; scanningMusic = true
-        let estimates = await Task.detached(priority: .utility) {
+        let worker = Task.detached(priority: .utility) {
             var values: [String: HomeMusicTags] = [:]
             for entry in candidates {
                 if Task.isCancelled { break }
                 var tags = HomeMusicTags()
-                if let lyrics = OfflineLyricsStore.shared.load(id: entry.id) {
-                    let sample = lyrics.lines.prefix(160).map(\.text).joined(separator: " ")
+                if let sample = OfflineLyricsStore.shared.cachedTextForLanguage(id: entry.id) {
                     if let language = HomeMusicLanguage.fromLyrics(sample) { tags.languages.insert(language) }
                 }
                 if ArtistFacts.genresEnabled {
@@ -82,9 +94,16 @@ struct HomeView: View {
                 if !tags.languages.isEmpty || !tags.genres.isEmpty { values[entry.id] = tags }
             }
             return values
-        }.value
-        guard !Task.isCancelled, scanRequest == request, PageSession.generation() == generation else { return }
-        musicEstimates = estimates; scanningMusic = false
+        }
+        let estimates = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
+        guard scanRequest == request, PageSession.generation() == generation else { return }
+        scanningMusic = false
+        guard !Task.isCancelled else { return }
+        musicEstimates = estimates
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -162,7 +181,6 @@ struct HomeView: View {
                         await discovery.refresh(shelves: [], session: PageSession.generation())
                     }
                 }
-                .onChange(of: musicPreferences) { _, value in persistMusicPreferences(value) }
                 .onReceive(NotificationCenter.default.publisher(for: PlaylistPinning.didChange)) { _ in
                     if case .loaded(let shelves) = feed.phase {
                         Task { await discovery.refresh(shelves: shelves, session: feed.sessionGeneration) }
@@ -326,7 +344,7 @@ struct HomeView: View {
                         }
                     }
                     .onAppear {
-                        if shelf.id == visible.last?.id { Task { await feed.loadMore() } }
+                        if !musicFilter.isActive, shelf.id == visible.last?.id { Task { await feed.loadMore() } }
                     }
                     .modifier(ShelfArrival(index: index,
                                            alreadyShown: arrivedShelves.contains(shelf.id),
@@ -343,10 +361,11 @@ struct HomeView: View {
             .padding(.horizontal, 24).padding(.vertical, 20)
         }
         .sheet(isPresented: $musicFilterPresented) {
-            HomeMusicFilterSheet(preferences: $musicPreferences, tracks: candidates, estimates: musicEstimates, scanning: scanningMusic)
+            HomeMusicFilterSheet(preferences: musicPreferenceBinding, tracks: candidates, estimates: musicEstimates, scanning: scanningMusic)
         }
-        .task(id: "\(filterPartition ?? \"\")-\(candidates.map(\\.id).hashValue)-\(musicFilterPresented || musicFilter.isActive)") {
-            guard musicFilterPresented || musicFilter.isActive else { return }
+        .task(id: MusicScanKey(partition: filterPartition, ids: candidates.map(\.id),
+                               enabled: musicFilterPresented || musicFilter.isActive)) {
+            guard filterPartition != nil, musicFilterPresented || musicFilter.isActive else { return }
             await estimateMusic(candidates)
         }
         .modifier(ExternalScrollPosition(position: scrollPosition))
