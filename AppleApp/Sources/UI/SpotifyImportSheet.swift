@@ -621,7 +621,7 @@ struct ShazamSyncSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Shazam") {
+            Section {
                 Text("Connect Shazam to Spotify, enable song syncing, then copy the My Shazam Tracks playlist link here.")
                 TextField("Spotify playlist link", text: $input)
                     .textInputAutocapitalization(.never)
@@ -644,6 +644,8 @@ struct ShazamSyncSettingsView: View {
                     if sync.failed { Text("Shazam sync failed. Check the playlist access and try again.").foregroundStyle(.red) }
                     if let date = sync.lastSuccess { LabeledContent("Last Shazam sync") { Text(date, style: .relative) } }
                 }
+            } header: {
+                Text("Shazam")
             } footer: {
                 Text("New songs are added to the local Shazam playlist when RED Bit opens or returns to the foreground. No background or instant delivery is guaranteed.")
             }
