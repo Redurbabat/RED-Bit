@@ -150,6 +150,9 @@ struct RedBitApp: App {
                     ApplePoTokenWiring.install()
                     PlaybackCodecCapabilities.shared.setAppleDolbyAvailable(value: AppleDolbyRenderer.available)
                     SecretStoreWiring.install()
+                    #if os(iOS)
+                    Task { await ShazamPlaylistSync.shared.refresh() }
+                    #endif
                     ModuleEngineWiring.install()
                     PartySocket.register()
                     // Update checks are launch-level behavior rather than an About
@@ -276,6 +279,9 @@ struct RedBitApp: App {
                         }
                     } else if phase == .active {
                         MusicUnderstandingAnalyzer.noteForeground()
+                        #if os(iOS)
+                        Task { await ShazamPlaylistSync.shared.refresh() }
+                        #endif
                         controller.reactivateAudioSessionAfterForeground()
                     }
                 }

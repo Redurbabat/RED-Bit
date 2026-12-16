@@ -1,6 +1,96 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+"Connect Shazam to Spotify, enable song syncing, then copy the My Shazam Tracks playlist link here." : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Verbinde Shazam mit Spotify, aktiviere die Song-Synchronisierung und füge hier den Link zur Playlist „My Shazam Tracks“ ein."
+      }
+    }
+  }
+},
+"Spotify playlist link" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Spotify-Playlist-Link"
+      }
+    }
+  }
+},
+"Connect Shazam playlist" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Shazam-Playlist verbinden"
+      }
+    }
+  }
+},
+"Invalid Spotify playlist link" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Ungültiger Spotify-Playlist-Link"
+      }
+    }
+  }
+},
+"Sync Shazam now" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Shazam jetzt synchronisieren"
+      }
+    }
+  }
+},
+"Disconnect Shazam" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Shazam trennen"
+      }
+    }
+  }
+},
+"Shazam sync failed. Check the playlist access and try again." : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Shazam-Abgleich fehlgeschlagen. Prüfe den Playlist-Zugriff und versuche es erneut."
+      }
+    }
+  }
+},
+"Last Shazam sync" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Letzter Shazam-Abgleich"
+      }
+    }
+  }
+},
+"New songs are added to the local Shazam playlist when RED Bit opens or returns to the foreground. No background or instant delivery is guaranteed." : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Neue Songs werden beim Öffnen von RED Bit in die lokale Shazam-Playlist übernommen. Keine garantierte Echtzeit- oder Hintergrund-Synchronisierung."
+      }
+    }
+  }
+},
     "" : {
 
     },

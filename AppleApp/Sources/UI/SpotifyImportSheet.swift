@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 import RedBitShared
 
 /// Import a Spotify playlist, matched track by track to YouTube Music.
@@ -533,3 +534,121 @@ private final class BridgeCallback: SpotifyImportBridgeResultCallback {
         handler(json, message)
     }
 }
+
+#if os(iOS)
+@MainActor
+@Observable
+final class ShazamPlaylistSync {
+    static let shared = ShazamPlaylistSync()
+    private static let storageKey = "shazam_spotify_playlist_id"
+    private(set) var playlistID = UserDefaults.standard.string(forKey: "shazam_spotify_playlist_id") ?? ""
+    private(set) var syncing = false
+    private(set) var failed = false
+    private(set) var lastSuccess: Date?
+    private var generation = UUID()
+
+    func connect(_ input: String) -> Bool {
+        guard let id = ShazamSyncIdentity.playlistID(input) else { return false }
+        generation = UUID()
+        playlistID = id
+        UserDefaults.standard.set(id, forKey: Self.storageKey)
+        failed = false
+        lastSuccess = nil
+        return true
+    }
+
+    func disconnect() {
+        generation = UUID()
+        playlistID = ""
+        UserDefaults.standard.removeObject(forKey: Self.storageKey)
+        failed = false
+        lastSuccess = nil
+    }
+
+    func refresh() async {
+        guard !playlistID.isEmpty, !syncing else { return }
+        let id = playlistID
+        let run = generation
+        syncing = true
+        defer { syncing = false }
+        let loaded = await withCheckedContinuation { (cont: CheckedContinuation<SpotifyPlaylistPayload?, Never>) in
+            SpotifyImportBridge.shared.playlist(input: id, callback: BridgeCallback { json, _ in
+                cont.resume(returning: json.flatMap(SpotifyPlaylistPayload.decode))
+            })
+        }
+        guard generation == run else { return }
+        guard let loaded, loaded.id == id else { failed = true; return }
+
+        // Nur neue Titel ergaenzen. Bestehende lokale Titel bleiben erhalten.
+        let store = ImportedPlaylistStore.shared
+        let title = "Shazam"
+        let source = "Shazam"
+        func existing() -> [ImportedPlaylistTrack] {
+            store.playlists.first { $0.title == title && $0.sourceName == source }?.tracks ?? []
+        }
+        var seen = Set(existing().map(\.id))
+        let pending: [PlaylistImportRow] = loaded.tracks.compactMap { track in
+            let key = ShazamSyncIdentity.trackID(title: track.title, artist: track.artists, durationMs: track.durationMs)
+            guard !track.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  seen.insert(key).inserted else { return nil }
+            let seconds = max(0, track.durationMs) / 1000
+            return PlaylistImportRow(id: key, title: track.title, artist: track.artists,
+                album: track.album, durationText: seconds > 0 ? String(format: "%lld:%02lld", seconds / 60, seconds % 60) : nil)
+        }
+        let draft = PlaylistImportDraft(title: title, sourceName: source, rows: Array(pending.prefix(100)))
+        let matched = await PlaylistFileImport.match(draft)
+        guard generation == run else { return }
+        let current = existing()
+        var currentIDs = Set(current.map(\.id))
+        let additions = matched.rows.map(\.importedTrack).filter { currentIDs.insert($0.id).inserted }
+        do {
+            if !additions.isEmpty {
+                _ = try store.save(title: title, sourceName: source, tracks: additions + current)
+                NotificationCenter.default.post(name: .libraryPlaylistsChanged, object: nil)
+            }
+            failed = false
+            lastSuccess = Date()
+        } catch {
+            failed = true
+        }
+    }
+}
+
+struct ShazamSyncSettingsView: View {
+    @State private var sync = ShazamPlaylistSync.shared
+    @State private var input = ShazamPlaylistSync.shared.playlistID
+    @State private var invalid = false
+
+    var body: some View {
+        Form {
+            Section("Shazam") {
+                Text("Connect Shazam to Spotify, enable song syncing, then copy the My Shazam Tracks playlist link here.")
+                TextField("Spotify playlist link", text: $input)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .disabled(sync.syncing)
+                    .accessibilityIdentifier("shazamPlaylistLink")
+                Button("Connect Shazam playlist") {
+                    invalid = !sync.connect(input)
+                    if !invalid { Task { await sync.refresh() } }
+                }
+                .disabled(sync.syncing)
+                if invalid { Text("Invalid Spotify playlist link").foregroundStyle(.red) }
+                if !sync.playlistID.isEmpty {
+                    Button("Sync Shazam now") { Task { await sync.refresh() } }
+                        .disabled(sync.syncing)
+                    Button("Disconnect Shazam", role: .destructive) { sync.disconnect(); input = "" }
+                        .disabled(sync.syncing)
+                    if sync.syncing { ProgressView() }
+                    if sync.failed { Text("Shazam sync failed. Check the playlist access and try again.").foregroundStyle(.red) }
+                    if let date = sync.lastSuccess { LabeledContent("Last Shazam sync") { Text(date, style: .relative) } }
+                }
+            } footer: {
+                Text("New songs are added to the local Shazam playlist when RED Bit opens or returns to the foreground. No background or instant delivery is guaranteed.")
+            }
+        }
+        .navigationTitle("Shazam")
+    }
+}
+#endif

@@ -44,6 +44,13 @@ struct AccountIntegrationsView: View {
 
     var body: some View {
         Form {
+            #if os(iOS)
+            Section {
+                PushLink { ShazamSyncSettingsView() } label: {
+                    Label("Shazam", systemImage: "waveform")
+                }
+            }
+            #endif
             Section("RED ID") {
                 PushLink {
                     RedHomeIdentityView(
